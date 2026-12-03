@@ -987,7 +987,7 @@ function renderPortaleCliente() {
   if (!PORTAL_CLIENTE || !attivi.find(c=>c.id===PORTAL_CLIENTE)) PORTAL_CLIENTE = attivi[0].id;
   const cliente = clienteById(PORTAL_CLIENTE);
 
-  const tabellaAccesso = avvisoBasePortale() + tabellaAccessoPortaleClienti(attivi);
+  const tabellaAccesso = avvisoBasePortale() + tabellaAccessoPortaleClienti(attivi) + (typeof cardElencoFatturazionePortale === 'function' ? cardElencoFatturazionePortale(attivi) : '');
 
   const banner = `<div class="portal-banner"><span class="tag-anteprima">Anteprima</span> Per dare a un cliente un accesso VERO (un link che apre solo i suoi dati, utilizzabile da computer o telefono) usa la tabella qui sopra, o scegli il cliente qui sotto per il suo link e — se vuoi vedere esattamente cosa vedrebbe lui — l'anteprima a schermo intero.</div>`;
 

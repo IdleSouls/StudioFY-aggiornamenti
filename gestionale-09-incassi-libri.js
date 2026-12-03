@@ -321,6 +321,24 @@ function prossimaFatturazioneCliente(c) {
   return `${ny}-${String(nm + 1).padStart(2, '0')}-${String(Math.min(g, ultimo)).padStart(2, '0')}`;
 }
 /* Segna fatturate le attività indicate; se "periodica" aggiorna anche l'ultima fatturazione del cliente. */
+/* Numeri di fattura dello studio già usati in un anno (dalle attività segnate fatturate e dagli incassi):
+   servono a proporre il prossimo numero e ad avvisare dei doppioni (lo SdI scarta i duplicati, errore 00404). */
+function numeriFatturaStudioUsati(anno) {
+  const a = String(anno);
+  const n = [];
+  (STATE.attivitaFatturabili || []).forEach(x => { if (x.fatturaNumero && String(x.fatturaData || '').slice(0, 4) === a) n.push(String(x.fatturaNumero).trim()); });
+  (STATE.incassi || []).forEach(x => { if (x.numero && String(x.dataEmissione || '').slice(0, 4) === a) n.push(String(x.numero).trim()); });
+  return n;
+}
+function prossimoNumeroFatturaStudio(anno) {
+  // «15», «15/2026», «2026/15», «FT 15»: tolgo l'anno e prendo il primo numero rimasto
+  const nums = numeriFatturaStudioUsati(anno).map(x => { const m = x.split(String(anno)).join(' ').match(/(\d+)/); return m ? Number(m[1]) : 0; }).filter(n => n < 100000);
+  return (nums.length ? Math.max(...nums) : 0) + 1;
+}
+function numeroFatturaStudioGiaUsato(numero, anno) {
+  const norm = (x) => String(x || '').trim().toUpperCase().replace(/\s+/g, '');
+  return !!numero && numeriFatturaStudioUsati(anno).some(x => norm(x) === norm(numero));
+}
 function segnaAttivitaFatturate(ids, opz) {
   opz = opz || {};
   const data = opz.data || oggiISO();
@@ -404,6 +422,8 @@ function modalAttivitaFatturabile() {
 }
 function modalSegnaFatturate(clienteId, ids) {
   const c = clienteById(clienteId);
+  ULTIMO_XML_FATTURA = null;
+  if (typeof caricaStatoOpenapi === 'function') caricaStatoOpenapi(false);
   if (!c) return;
   const sel = (STATE.attivitaFatturabili || []).filter(a => ids.includes(a.id));
   const tot = sel.reduce((t, a) => t + (Number(a.importo) || 0), 0);
@@ -414,11 +434,14 @@ function modalSegnaFatturate(clienteId, ids) {
         <button class="icon-x" data-action="chiudi-modal" title="Chiudi">✕</button>
       </div>
       <form id="formSegnaFatt" onsubmit="return false;"><div class="grid2">
-        <div class="field"><label>N. fattura</label><input id="sfNumero"></div>
+        <div class="field"><label>N. fattura</label><input id="sfNumero" value="${prossimoNumeroFatturaStudio(oggiISO().slice(0, 4))}" title="Proposto: il successivo all'ultimo numero registrato quest'anno"></div>
         <div class="field"><label>Data fattura</label><input type="date" id="sfData" value="${oggiISO()}"></div>
         <div class="field full" style="grid-column:1/-1;"><label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="sfPeriodica" checked> È la fattura periodica (${escapeHtml(c.fatturazione || 'periodicità non impostata')}): aggiorna "ultima fatturazione"</label></div>
         ${moduloAttivo('incassi') ? `<div class="field full" style="grid-column:1/-1;"><label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="sfIncasso"> Crea l'incasso da riscuotere</label></div>
-        <div class="field"><label>Importo fattura (€)</label><input type="number" step="0.01" min="0" id="sfImporto" value="${tot || ''}"></div>` : ''}
+        <div class="field"><label>Compenso / imponibile (€)</label><input type="number" step="0.01" min="0" id="sfImporto" value="${tot || ''}"></div>
+        <div class="field full helptext" style="grid-column:1/-1;margin-top:-4px;">L'incasso viene creato per il totale da incassare: compenso più IVA, contributi e bollo, meno l'eventuale ritenuta.</div>` : ''}
+        ${(() => { const em = emittenteById(emittentePredefinitoPerCliente(clienteId)) || emittentiFatturanti()[0]; return em && em.regime === 'ordinario' ? `<div class="field full" style="grid-column:1/-1;"><label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="sfSplit" ${c && c.splitPayment ? 'checked' : ''}> Split payment (scissione dei pagamenti): il cliente è una PA o una società obbligata e versa lui l'IVA</label></div>` : ''; })()}
+        ${(() => { const em = emittenteById(emittentePredefinitoPerCliente(clienteId)) || emittentiFatturanti()[0]; return em && em.regime === 'ordinario' && em.ritenuta ? `<div class="field full" style="grid-column:1/-1;"><label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="sfRitenuta" ${ritenutaApplicabile(em, c) ? 'checked' : ''}> Applica la ritenuta d'acconto del 20% ${ritenutaApplicabile(em, c) ? '' : '(il cliente non risulta con partita IVA)'}</label></div>` : ''; })()}
       </div></form>
       ${typeof generaFatturaPA === 'function' ? `<div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
         <div style="font-weight:700;margin-bottom:4px;">Fattura elettronica</div>
@@ -442,7 +465,13 @@ function scomponiIndirizzo(riga) {
   if (!prov) { const p = comune.match(/^(.*\S)\s+([A-Z]{2})$/); if (p) { comune = p[1]; prov = p[2]; } }
   return { indirizzo: m[1].replace(/[\s,–-]+$/, ''), cap: m[2], comune, provincia: prov.toUpperCase() };
 }
-const CASSE_PREVIDENZIALI = { '': 'Nessuna', TC06: 'CNPR ragionieri (TC06)', TC02: 'CNPADC dottori commercialisti (TC02)', TC22: 'INPS gestione separata (TC22)' };
+const CASSE_PREVIDENZIALI = { '': 'Nessuno', TC06: 'CNPR ragionieri 4% (TC06)', TC02: 'CNPADC dottori commercialisti 4% (TC02)', TC22: 'Rivalsa INPS gestione separata 4% (TC22)', TC04: 'Inarcassa 4% (TC04)', TC03: 'Cassa geometri 5% (TC03)' };
+const ALIQUOTE_CASSE = { TC03: 5 }; // le altre 4%
+function cassaFattura(tipo) { return tipo ? { tipo, aliquota: ALIQUOTE_CASSE[tipo] || 4, ritenuta: tipo === 'TC22' } : null; } // la rivalsa INPS è soggetta a ritenuta, il contributo integrativo delle casse no
+/* Ritenuta d'acconto: solo per posizioni in regime ordinario che la prevedono, e solo verso clienti con partita IVA
+   (sostituti d'imposta). RT01 = persona fisica, RT02 = persona giuridica; aliquota 20% su compensi (causale A). */
+const RITENUTE_EMITTENTE = { '': 'Nessuna', RT01: '20% - professionista persona fisica (RT01)', RT02: '20% - persona giuridica (RT02)' };
+function ritenutaApplicabile(em, c) { return !!(em && em.regime === 'ordinario' && em.ritenuta && c && /^\d{11}$/.test(String(c.partitaIva || '').replace(/\s+/g, '').replace(/^IT/i, ''))); }
 function cedenteFatturaPA(em) {
   const sc = scomponiIndirizzo(em.indirizzo);
   const cf = String(em.cf || '').replace(/\s+/g, '').toUpperCase();
@@ -465,10 +494,13 @@ function datiFatturaPADaAttivita(clienteId, ids, opz) {
   const somma = righe.reduce((t, r) => t + r.prezzoUnitario, 0);
   const totale = Number(opz.importo) || 0;
   if (totale - somma > 0.004) righe.unshift({ descrizione: opz.periodica ? 'Compenso per assistenza contabile e fiscale' + (c.fatturazione ? ' (' + c.fatturazione.toLowerCase() + ')' : '') : 'Compenso professionale', prezzoUnitario: Math.round((totale - somma) * 100) / 100, aliquotaIva: em.regime === 'forfettario' ? 0 : (Number(em.ivaPerc) || 22) });
-  const tipoCassa = em.tipoCassa != null ? em.tipoCassa : (em.regime === 'forfettario' ? 'TC06' : '');
+  const tipoCassa = em.tipoCassa || ''; // scelta esplicita in Impostazioni: nessun contributo se non indicato
   return { cedente: cedenteFatturaPA(em), cessionario: cessionarioFatturaPA(c, opz.codiceDestinatario), numero: opz.numero, data: opz.data, righe,
-    cassa: tipoCassa ? { tipo: tipoCassa, aliquota: 4 } : null, pagamento: em.iban ? { modalita: 'MP05', iban: em.iban } : null, progressivoInvio: opz.progressivoInvio };
+    cassa: cassaFattura(tipoCassa), pagamento: em.iban ? { modalita: 'MP05', iban: em.iban } : null, progressivoInvio: opz.progressivoInvio,
+    ritenuta: opz.ritenuta && em.regime === 'ordinario' && em.ritenuta ? { tipo: em.ritenuta, aliquota: 20, causale: 'A' } : null,
+    splitPayment: !!(opz.splitPayment && em.regime === 'ordinario') };
 }
+let ULTIMO_XML_FATTURA = null; // ultimo XML generato nella modale «Segna fatturate», per «Invia allo SdI»
 function prossimoProgressivoSdi() {
   STATE.meta.progressivoSdi = (Number(STATE.meta.progressivoSdi) || 0) + 1;
   return STATE.meta.progressivoSdi.toString(36).toUpperCase().padStart(5, '0');

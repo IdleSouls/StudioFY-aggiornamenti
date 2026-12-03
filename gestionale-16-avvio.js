@@ -510,6 +510,7 @@ function init() {
   generaComunicazioniRicorrentiDovute();
   document.body.addEventListener('click', onClickDelegato);
   document.body.addEventListener('change', onChangeDelegato);
+  attivaTastieraSuElementiCliccabili();
   // risposte alle richieste di documenti: primo controllo poco dopo l'avvio, poi ogni 5 minuti (solo con server e casella Google collegata)
   setTimeout(() => { controllaRisposteRichieste(true).catch(() => {}); }, 6000);
   setInterval(() => { controllaRisposteRichieste(true).catch(() => {}); }, 5 * 60 * 1000);

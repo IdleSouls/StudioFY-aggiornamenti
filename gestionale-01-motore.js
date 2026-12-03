@@ -661,9 +661,9 @@ const ONBOARDING_DEF = [
   { categoria: 'Procedura di studio', chiave: 'stampaA3', nome: 'Stampa A3' },
   { categoria: 'Procedura di studio', chiave: 'provaIb', nome: 'Attivazione prova gratuita IB' },
   { categoria: 'Procedura di studio', chiave: 'accountIbFt', nome: 'Abilitazione account IB per invio fatture elettroniche' },
-  { categoria: 'Procedura di studio', chiave: 'anagraficaIb', nome: 'Inserimento cliente in anagrafica clienti IB (Quadra/Federico)' },
+  { categoria: 'Procedura di studio', chiave: 'anagraficaIb', nome: 'Inserimento cliente nell\'anagrafica di fatturazione' },
   { categoria: 'Procedura di studio', chiave: 'fileClienti', nome: 'Inserimento in file clienti (comunicare a Sabrina nome e data di presa in carico)' },
-  { categoria: 'Procedura di studio', chiave: 'attivitaIb', nome: 'Clienti Quadra: inserire attività da fatturare in IB secondo rateizzazione' },
+  { categoria: 'Procedura di studio', chiave: 'attivitaIb', nome: 'Inserire le attività da fatturare secondo la rateizzazione' },
   { categoria: 'Procedura di studio', chiave: 'guidaDeleghe', nome: 'Invio guida per deleghe cassetto fiscale' },
 ];
 

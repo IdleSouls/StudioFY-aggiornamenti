@@ -767,6 +767,7 @@ function aggiornaFrecceNav() {
   if (a) a.disabled = !navPuoAvanti();
 }
 function setView(view, params) {
+  if (typeof document !== 'undefined' && document.body) document.body.classList.remove('menu-aperto'); // telefono: il menu si chiude quando si cambia pagina
   // Task #156: blocco centrale, non solo nascondere la voce di menu - copre anche i link/scorciatoie
   // sparsi per l'app (es. "Vai agli adempimenti annuali →", risultati di Azioni, link da un task/
   // scadenza) che potrebbero altrimenti aprire direttamente una sezione non consentita a un
@@ -901,7 +902,7 @@ function renderDashboard() {
   const nClientiIncompleti = STATE.clienti.filter(c => campiMancantiCliente(c).length > 0).length;
   const nClientiGraviDash = nClientiGravi();
   const avvisoIncompleti = nClientiIncompleti ? `<div class="card" style="border-left:4px solid ${nClientiGraviDash?'var(--rosso)':'var(--giallo)'};padding:10px 14px;cursor:pointer;margin-bottom:16px;" data-action="goto-clienti-incompleti">${nClientiGraviDash?'⚠':'ℹ'} <strong>${nClientiIncompleti} client${nClientiIncompleti===1?'e':'i'} con anagrafica da completare</strong>${nClientiGraviDash ? ` — <strong>${nClientiGraviDash} con dati importanti mancanti</strong>` : ' — solo dati utili'}. Clicca per vederli.</div>` : '';
-  const kpi = avvisoIncompleti + `<div class="kpi-grid">
+  const kpi = (typeof avvisoScartiSdiHome === 'function' ? avvisoScartiSdiHome() : '') + avvisoIncompleti + `<div class="kpi-grid">
     <div class="kpi scaduti" data-action="goto-scadenze" data-filtro="scaduti"><div class="n">${scaduti.length}</div><div class="l">SCADUTI</div></div>
     <div class="kpi inscadenza" data-action="goto-scadenze" data-filtro="inscadenza"><div class="n">${inScadenza.length}</div><div class="l">IN SCADENZA (30GG)</div></div>
     <div class="kpi futuri" data-action="goto-scadenze" data-filtro="futuri"><div class="n">${futuri.length}</div><div class="l">FUTURI</div></div>
@@ -1183,7 +1184,7 @@ function renderOggi() {
 
   const altro = operatorePuoVedere('dashboard') ? `<div style="margin-top:6px;"><button class="btn small" data-action="nav" data-nav="dashboard">Vai alla Dashboard dello studio →</button></div>` : '';
 
-  return hero + renderChecklistSetup() + renderPrimaCosa() + tiles + sezUrgenti + sezAnnuali + sezTask + chatRiga + sezNotizie + altro;
+  return hero + (typeof avvisoScartiSdiHome === 'function' ? avvisoScartiSdiHome() : '') + renderChecklistSetup() + renderPrimaCosa() + tiles + sezUrgenti + sezAnnuali + sezTask + chatRiga + sezNotizie + altro;
 }
 
 /* -------------------- PAGINAZIONE LISTE --------------------

@@ -262,6 +262,30 @@ function cardAggiornamentiELog() {
     </div>
   </div>`;
 }
+/* Verifica dei backup: il server fa un giro di backup e poi rilegge le copie (dati, documenti, fatture
+   ricevute, registro SdI, chiave delle password, copia esterna). null = mai fatta in questa sessione. */
+let BACKUP_VERIFICA = null;
+function verificaBackupServer() {
+  if (!HTTP_SYNC_ATTIVO) return;
+  BACKUP_VERIFICA = 'caricamento'; render();
+  fetch('/api/backup/verifica', { method: 'POST' }).then(r => r.json())
+    .then(d => { BACKUP_VERIFICA = d && d.ok ? d : { esito: 'errore', controlli: [{ voce: 'Verifica', esito: 'errore', dettaglio: (d && d.errore) || 'Non riuscita.' }] }; BACKUP_SERVER_ELENCO = null; })
+    .catch(() => { BACKUP_VERIFICA = { esito: 'errore', controlli: [{ voce: 'Verifica', esito: 'errore', dettaglio: 'Non sono riuscito a contattare il server locale.' }] }; })
+    .finally(() => { if (VIEW === 'impostazioni') render(); });
+}
+function riquadroVerificaBackup() {
+  const v = BACKUP_VERIFICA;
+  const bottone = `<button class="btn small" data-action="backup-verifica" ${v === 'caricamento' ? 'disabled' : ''}>${v === 'caricamento' ? 'Verifica in corso…' : 'Fai un backup ora e verificalo'}</button>`;
+  if (!v || v === 'caricamento') return `<div style="margin:0 0 12px;">${bottone}</div>`;
+  const icona = { ok: '✓', avviso: '!', errore: '✕' }, colore = { ok: 'var(--verde,#1c8c4e)', avviso: 'var(--arancio,#b26a00)', errore: 'var(--rosso,#b00020)' };
+  const titolo = v.esito === 'ok' ? 'I backup sono a posto.' : (v.esito === 'avviso' ? 'I backup funzionano, con un consiglio.' : 'Attenzione: qualcosa nei backup non va.');
+  return `<div role="status" style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:0 0 12px;">
+    <div style="font-weight:700;margin-bottom:6px;color:${colore[v.esito] || 'inherit'};">${titolo}</div>
+    <ul style="list-style:none;margin:0 0 8px;padding:0;font-size:13px;line-height:1.5;">${(v.controlli || []).map(c => `<li><span aria-hidden="true" style="display:inline-block;width:18px;font-weight:700;color:${colore[c.esito]};">${icona[c.esito] || ''}</span><b>${escapeHtml(c.voce)}</b>: ${escapeHtml(c.dettaglio)}</li>`).join('')}</ul>
+    ${v.data ? `<div class="helptext" style="margin-bottom:6px;">Verifica del ${fmtDataOra(v.data)}${v.cartellaBackup ? ' · cartella: ' + escapeHtml(v.cartellaBackup) : ''}</div>` : ''}
+    ${bottone}
+  </div>`;
+}
 function cardBackupAutomatici() {
   if (!HTTP_SYNC_ATTIVO) {
     return `<div class="card">
@@ -288,6 +312,7 @@ function cardBackupAutomatici() {
   }
   return `<div class="card">
     <div class="section-title">Backup automatici (server locale)<span class="cnt">ultimi 30 giorni</span></div>
+    ${riquadroVerificaBackup()}
     <div class="helptext" style="margin-bottom:10px;">Snapshot automatici di dati-studio.json creati dal server locale alle 8:00, alle 12:00, alle 16:00 e a ogni avvio del server — indipendenti dal backup manuale qui sopra. Servono per tornare a un punto preciso nel tempo se un dato viene cancellato per sbaglio o un import va storto.</div>
     ${corpo}
   </div>`;
@@ -352,8 +377,8 @@ function cardBackupEsterno() {
     </div>
     <div style="margin-top:8px;font-size:13px;">${stato}</div>
     <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
-      <div class="helptext" style="margin-bottom:8px;">Hai cancellato dei documenti dei clienti per sbaglio? Recupera quelli mancanti dallo specchio di backup (i file esistenti non vengono toccati).</div>
-      <button class="btn small" data-action="ripristina-documenti-mancanti">Recupera documenti mancanti</button>
+      <div class="helptext" style="margin-bottom:8px;">Hai cancellato per sbaglio dei documenti dei clienti o delle fatture ricevute? Recupera quelli mancanti dallo specchio di backup (i file esistenti non vengono toccati).</div>
+      <button class="btn small" data-action="ripristina-documenti-mancanti">Recupera documenti e fatture mancanti</button>
     </div>
   </div>`;
 }
@@ -1503,7 +1528,7 @@ function cardCasellaMail() {
     <div class="helptext" style="margin-bottom:10px;">Le mail ai clienti partono dalla tua casella Gmail e restano in «Posta inviata». Collegala una volta sola.</div>
     ${corpo}${cambiaCred}${alternativo}
     <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;"><div class="field"><label>La mia firma <span style="font-weight:400;color:var(--text-mut);">(finisce in fondo alle mail che prepari da Studiofy)</span></label>
-      <textarea id="impFirmaMail" rows="4" placeholder="es. Matteo Palombo&#10;Quadra Studio · tel. 0444 000000">${escapeHtml(((STATE.meta.firmeMail || {})[op]) || '')}</textarea></div>
+      <textarea id="impFirmaMail" rows="4" placeholder="es. Matteo Palombo&#10;FiscoYoung · tel. 0444 000000">${escapeHtml(((STATE.meta.firmeMail || {})[op]) || '')}</textarea></div>
       <div class="helptext" style="margin:4px 0 8px;">Se la lasci vuota uso il tuo nome e quello dello studio. Anteprima: <span style="white-space:pre-wrap;">${escapeHtml(firmaMail(op))}</span></div>
       <button class="btn small" data-action="mail-firma-salva">Salva la firma</button></div>
   </div>`;
@@ -1516,7 +1541,8 @@ function renderPosizioniFatturanti() {
       <div style="font-weight:700;margin-bottom:8px;">${escapeHtml(e.nome)} <span class="badge ${e.regime === 'ordinario' ? 'info' : 'stato-da-fare'}">${e.regime === 'ordinario' ? 'con IVA' : 'forfettario, senza IVA'}</span></div>
       <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
         ${campo(e, 'nome', 'Denominazione / nome')}${campo(e, 'cf', 'Codice fiscale')}
-        ${campo(e, 'piva', 'Partita IVA')}<div class="field"><label>Cassa previdenziale (4%)</label><select data-emittente="${e.id}" data-campo="tipoCassa">${Object.keys(CASSE_PREVIDENZIALI).map(k => `<option value="${k}" ${(e.tipoCassa != null ? e.tipoCassa : (e.regime === 'forfettario' ? 'TC06' : '')) === k ? 'selected' : ''}>${CASSE_PREVIDENZIALI[k]}</option>`).join('')}</select></div>
+        ${campo(e, 'piva', 'Partita IVA')}<div class="field"><label>Contributo previdenziale in fattura</label><select data-emittente="${e.id}" data-campo="tipoCassa">${Object.keys(CASSE_PREVIDENZIALI).map(k => `<option value="${k}" ${(e.tipoCassa || '') === k ? 'selected' : ''}>${CASSE_PREVIDENZIALI[k]}</option>`).join('')}</select></div>
+        <div class="field"><label>Ritenuta d'acconto (solo regime ordinario)</label><select data-emittente="${e.id}" data-campo="ritenuta" ${e.regime === 'ordinario' ? '' : 'disabled'}>${Object.keys(RITENUTE_EMITTENTE).map(k => `<option value="${k}" ${(e.ritenuta || '') === k ? 'selected' : ''}>${RITENUTE_EMITTENTE[k]}</option>`).join('')}</select><div class="helptext">Proposta in automatico solo ai clienti con partita IVA.</div></div>
         ${campo(e, 'iscrizione', 'Iscrizione albo')}<div class="field"><label>Regime</label><select data-emittente="${e.id}" data-campo="regime"><option value="ordinario" ${e.regime === 'ordinario' ? 'selected' : ''}>Ordinario (con IVA)</option><option value="forfettario" ${e.regime === 'forfettario' ? 'selected' : ''}>Forfettario (senza IVA, con C.P.)</option></select></div>
         ${campo(e, 'indirizzo', 'Indirizzo (via e numero)', 'text', true)}
         ${campo(e, 'cap', 'CAP')}${campo(e, 'comune', 'Comune')}${campo(e, 'provincia', 'Provincia (sigla)')}
@@ -1528,7 +1554,7 @@ function renderPosizioniFatturanti() {
     <button class="btn primary" data-action="emittenti-salva">Salva posizioni fatturanti</button></div>`;
 }
 function renderImpostazioniStudio() {
-  return renderPosizioniFatturanti() + `
+  return renderPosizioniFatturanti() + (typeof cardInvioSdi === 'function' ? cardInvioSdi() + cardRegistroSdi() : '') + `
   <div class="card">
     <div class="section-title">Studio</div>
     <div class="helptext" style="margin-bottom:10px;">Usati anche come segnaposto automatici {{studio.*}} nei modelli documento (Preventivi, Mandati, Antiriciclaggio).</div>

@@ -814,7 +814,7 @@ function modalCliente(clienteId) {
             <div class="field"><label>Tipo</label><select id="fTipo" data-action="cli-tipo-cambia">${TIPI_CLIENTE.map(t=>`<option value="${t.v}" ${c.tipo===t.v?'selected':''}>${t.l}</option>`).join('')}</select></div>
             <div class="field full" style="grid-column:span 2;"><label>Ragione sociale / Nome *</label><input id="fRagioneSociale" required value="${escapeHtml(c.ragioneSociale)}"></div>
             <div class="field"><label>Codice fiscale</label><input id="fCodiceFiscale" value="${escapeHtml(c.codiceFiscale)}"></div>
-            <div class="field"><label>Partita IVA</label><input id="fPartitaIva" value="${escapeHtml(c.partitaIva)}"></div>
+            <div class="field"><label>Partita IVA</label><input id="fPartitaIva" value="${escapeHtml(c.partitaIva)}">${typeof bottoneCompilaDaPiva === 'function' ? bottoneCompilaDaPiva() : ''}<input type="hidden" id="fCodiceDestinatario" value="${escapeHtml(c.codiceDestinatario || '')}"></div>
             <div class="field" style="grid-column:span 2;"><label>Codici ATECO</label><input id="fAteco" value="${escapeHtml((c.atecoCodici||[]).join(', '))}" placeholder="es. 62.01.00, 47.91.10"><div class="helptext" style="margin-top:4px;">Più codici separati da virgola, se il cliente svolge più attività.</div></div>
             <div class="field"><label>Data inizio attività (apertura P.IVA)</label><input type="date" id="fDataInizioAttivita" value="${escapeHtml(c.dataInizioAttivita||'')}"><div class="helptext" style="margin-top:4px;">Prima di questa data non si generano scadenze. Nell'anno di apertura non si generano saldo e acconti imposte né i dichiarativi dell'anno stesso.</div></div>
             <div class="field"><label>Attività / Settore</label><input id="fSettore" value="${escapeHtml(c.settore||'')}" placeholder="es. Impiantistica elettrica"></div>
@@ -998,6 +998,7 @@ function leggiFormCliente(id, editing) {
     ragioneSociale,
     codiceFiscale: document.getElementById('fCodiceFiscale').value.trim(),
     partitaIva: document.getElementById('fPartitaIva').value.trim(),
+    ...(document.getElementById('fCodiceDestinatario') && document.getElementById('fCodiceDestinatario').value ? { codiceDestinatario: document.getElementById('fCodiceDestinatario').value } : {}),
     atecoCodici: Array.from(new Set(document.getElementById('fAteco').value.split(',').map(s => s.trim()).filter(Boolean))),
     settore: document.getElementById('fSettore').value.trim(),
     annoIngresso: document.getElementById('fAnnoIngresso').value ? Number(document.getElementById('fAnnoIngresso').value) : null,
@@ -1168,7 +1169,7 @@ async function scaricaTemplateClienti() {
     addebitoF24: (SCELTE_ADDEBITO_F24.find(o => o.v === 'NOI') || {}).l || 'Noi (studio)',
     previdenza: 'No previdenza', pmiInnovativa: 'No', startupInnovativa: 'No', organoControllo: 'Nessuno', email: 'info@esempio.it', pec: 'esempioimpianti@pec.it',
     telefono: '0444 123456', indirizzo: 'Via Roma 1', cap: '36100', localita: 'Vicenza', provincia: 'VI',
-    settore: 'Impiantistica elettrica', ateco: '43.21.01', mandatario: 'Quadra', annoIngresso: '2019', preventivoAnnuo: '3000', canaleAcquisizione: 'Contatto diretto', note: 'Riga di esempio: cancellala prima di importare',
+    settore: 'Impiantistica elettrica', ateco: '43.21.01', mandatario: 'Studio', annoIngresso: '2019', preventivoAnnuo: '3000', canaleAcquisizione: 'Contatto diretto', note: 'Riga di esempio: cancellala prima di importare',
   };
   const header = COLONNE_IMPORT_CLIENTI.map(c => c.intestazione);
   const rigaEsempio = COLONNE_IMPORT_CLIENTI.map(c => esempio[c.chiave] || '');

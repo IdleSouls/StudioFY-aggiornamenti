@@ -73,6 +73,74 @@ function chiudiConfermaChiusuraModal() {
   if (el) el.remove();
 }
 
+/* Accessibilità (controllo 2026-12-03): molte righe cliccabili (scadenze, adempimenti, task in Home...) sono <div>
+   con data-action, che con la tastiera non si raggiungevano né si aprivano. Qui diventano raggiungibili con Tab
+   (tabindex=0, role=button) e si aprono con Invio o Spazio, senza toccare i singoli render. Sono esclusi gli sfondi
+   delle finestre e del menu (si chiudono già con Esc) e gli elementi nativi (button, link, campi). */
+const TAG_INTERATTIVI = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|OPTION|SUMMARY)$/;
+function eCliccabileNonNativo(el) {
+  return el && el.dataset && el.dataset.action && !TAG_INTERATTIVI.test(el.tagName) && !el.classList.contains('modal-backdrop') && el.id !== 'menuVelo' && el.getAttribute('role') !== 'presentation' && !el.closest('button, a');
+}
+function rendiCliccabiliRaggiungibili(radice) {
+  (radice || document).querySelectorAll('[data-action]:not([tabindex])').forEach(el => {
+    if (!eCliccabileNonNativo(el)) return;
+    el.setAttribute('tabindex', '0');
+    if (!el.getAttribute('role')) el.setAttribute('role', 'button');
+  });
+}
+function attivaTastieraSuElementiCliccabili() {
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const el = e.target;
+    if (!eCliccabileNonNativo(el) || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    el.click();
+  });
+  let inAttesa = false;
+  const aggiorna = () => { inAttesa = false; rendiCliccabiliRaggiungibili(document); };
+  if (window.MutationObserver) new MutationObserver(() => { if (!inAttesa) { inAttesa = true; setTimeout(aggiorna, 30); } }).observe(document.body, { childList: true, subtree: true });
+  aggiorna();
+  seguiFinestreConLaTastiera();
+}
+/* Finestre (#modalRoot): quando se ne apre una il fuoco ci entra (prima il primo campo, altrimenti la finestra), Tab
+   resta dentro, e alla chiusura il fuoco torna dove si era. Il lettore di schermo la annuncia come finestra di dialogo. */
+const SEL_FOCUSABILI = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+function seguiFinestreConLaTastiera() {
+  const root = document.getElementById('modalRoot');
+  if (!root || !window.MutationObserver) return;
+  let primaDellaFinestra = null, finestraAttuale = null;
+  new MutationObserver(() => {
+    const modali = root.querySelectorAll('.modal');
+    const m = modali[modali.length - 1] || null;
+    if (m && m !== finestraAttuale) {
+      if (!finestraAttuale && document.activeElement && !root.contains(document.activeElement)) primaDellaFinestra = document.activeElement;
+      finestraAttuale = m;
+      if (!m.getAttribute('role')) m.setAttribute('role', 'dialog');
+      m.setAttribute('aria-modal', 'true');
+      const titolo = m.querySelector('h1, h2, h3, .modal-title');
+      if (titolo && !m.getAttribute('aria-labelledby') && !m.getAttribute('aria-label')) { if (!titolo.id) titolo.id = 'titoloFinestra' + Date.now(); m.setAttribute('aria-labelledby', titolo.id); }
+      if (!m.contains(document.activeElement)) {
+        const campo = m.querySelector('input:not([type=hidden]):not([disabled]):not([readonly]), select:not([disabled]), textarea:not([disabled])');
+        const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches; // sul telefono niente tastiera che si apre da sola
+        if (campo && !touch && campo.offsetParent !== null && !campo.closest('[hidden]')) { try { campo.focus({ preventScroll: true }); } catch (e) { /* ignora */ } }
+        else { if (!m.hasAttribute('tabindex')) m.setAttribute('tabindex', '-1'); try { m.focus({ preventScroll: true }); } catch (e) { /* ignora */ } }
+      }
+    } else if (!m && finestraAttuale) {
+      finestraAttuale = null;
+      const torna = primaDellaFinestra; primaDellaFinestra = null;
+      if (torna && document.contains(torna) && (!document.activeElement || document.activeElement === document.body)) { try { torna.focus({ preventScroll: true }); } catch (e) { /* ignora */ } }
+    }
+  }).observe(root, { childList: true, subtree: true });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !finestraAttuale || !document.contains(finestraAttuale)) return;
+    const el = [...finestraAttuale.querySelectorAll(SEL_FOCUSABILI)].filter(x => x.offsetParent !== null);
+    if (!el.length) { e.preventDefault(); return; }
+    const primo = el[0], ultimo = el[el.length - 1];
+    if (e.shiftKey && (document.activeElement === primo || document.activeElement === finestraAttuale)) { e.preventDefault(); ultimo.focus(); }
+    else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primo.focus(); }
+    else if (!finestraAttuale.contains(document.activeElement)) { e.preventDefault(); primo.focus(); }
+  });
+}
 function onClickDelegato(e) {
   const prev = CONFERMA_CTX;
   CONFERMA_CTX = { replay: () => onClickDelegato(e) };
@@ -1046,8 +1114,51 @@ function onClickDelegatoInterno(e) {
       const ids = (modalEl && modalEl.dataset.ids ? modalEl.dataset.ids.split(',') : []).filter(Boolean);
       const periodica = !!(h('sfPeriodica') && h('sfPeriodica').checked);
       if (!ids.length && !periodica) { toast('Nessuna attività selezionata.'); return; }
-      const r = segnaAttivitaFatturate(ids, { clienteId: el.dataset.cliente, numero: h('sfNumero').value.trim(), data: h('sfData').value || oggiISO(), periodica, creaIncasso: !!(h('sfIncasso') && h('sfIncasso').checked), importoIncasso: h('sfImporto') ? h('sfImporto').value : 0 });
-      chiudiModal(); render(); toast(`${r.segnate} attività segnate come fatturate${r.incasso ? ' · incasso creato' : ''}.`);
+      { const num = h('sfNumero').value.trim(), dt = h('sfData').value || oggiISO();
+        if (numeroFatturaStudioGiaUsato(num, dt.slice(0, 4)) && !confermaAzione('Il numero ' + num + ' risulta già usato per un\'altra fattura del ' + dt.slice(0, 4) + '. Confermi lo stesso?')) return; }
+      // l'incasso è il totale da incassare (IVA, contributi, bollo, meno ritenuta), calcolato come nell'XML
+      let importoDaIncassare = null;
+      if (h('sfIncasso') && h('sfIncasso').checked && typeof generaFatturaPA === 'function') {
+        const cc = clienteById(el.dataset.cliente);
+        const datiTot = cc ? datiFatturaPADaAttivita(cc.id, ids, { numero: h('sfNumero').value.trim() || '1', data: h('sfData').value || oggiISO(), importo: h('sfImporto') ? h('sfImporto').value : 0, periodica, codiceDestinatario: '0000000', progressivoInvio: 'X', ritenuta: !!(h('sfRitenuta') && h('sfRitenuta').checked), splitPayment: !!(h('sfSplit') && h('sfSplit').checked) }) : null;
+        // per il calcolo basta un cliente formalmente valido: i totali non dipendono dai suoi dati
+        if (datiTot) { datiTot.cessionario = { denominazione: 'x', partitaIva: '01234567897', indirizzo: 'x', cap: '00000', comune: 'x' }; if (datiTot.cedente && String(datiTot.cedente.partitaIva) === '01234567897') datiTot.cessionario.partitaIva = '00000000000'; }
+        const calc = datiTot ? generaFatturaPA(datiTot) : null;
+        if (calc && calc.ok) importoDaIncassare = calc.totali.netto;
+      }
+      const r = segnaAttivitaFatturate(ids, { clienteId: el.dataset.cliente, numero: h('sfNumero').value.trim(), data: h('sfData').value || oggiISO(), periodica, creaIncasso: !!(h('sfIncasso') && h('sfIncasso').checked), importoIncasso: importoDaIncassare != null ? importoDaIncassare : h('sfImporto') ? h('sfImporto').value : 0 });
+      chiudiModal(); render(); toast(`${r.segnate} attività segnate come fatturate${r.incasso ? ' · incasso creato per ' + fmtEuroCent(r.incasso.importo) : ''}.`);
+      break;
+    }
+    case 'cli-compila-piva': compilaClienteDaPiva(el); break;
+    case 'menu-mobile': document.body.classList.toggle('menu-aperto'); break;
+    case 'menu-mobile-chiudi': document.body.classList.remove('menu-aperto'); break;
+    case 'fattcli-dettagli': PORTAL_CLIENTE = id; render(); setTimeout(() => { const c = document.getElementById('cardFatturePortale'); if (c) c.scrollIntoView({ behavior: 'smooth' }); }, 100); break;
+    case 'oa-salva': case 'oa-prova': case 'oa-configura': case 'oa-cancella': azioneOpenapi(action, el); break;
+    case 'oa-scarti-apri': IMP_SEZIONE = 'studio'; setView('impostazioni'); setTimeout(() => { const c = document.getElementById('cardRegistroSdi'); if (c) c.scrollIntoView({ behavior: 'smooth' }); }, 150); break;
+    case 'oa-sincronizza': case 'oa-registro-tutte': case 'oa-inv-risolta': case 'oa-ric-xml': case 'oa-ric-apri': azioneRegistroSdi(action, el); break;
+    case 'fatt-xml-sdi': { if (!ULTIMO_XML_FATTURA) break; el.disabled = true; const daInviare = ULTIMO_XML_FATTURA; inviaXmlAlloSdi(daInviare.xml, 'fattura ' + daInviare.descrizione, { tipo: 'studio' }).then(r => { if (!r) { el.disabled = false; return; } if (ULTIMO_XML_FATTURA === daInviare) ULTIMO_XML_FATTURA = null; if (h('sfXmlEsito')) h('sfXmlEsito').innerHTML = h('sfXmlEsito').innerHTML.replace(/<button[^>]*fatt-xml-sdi[sS]*$/, '') + '<div style="color:var(--verde,#1b7f3b);font-weight:600;">Inviata allo SdI' + (r.ambiente === 'produzione' ? '' : ' in prova (sandbox)') + ' tramite Openapi: ora premi Conferma.</div>'; }); break; }
+    case 'fattcli-sdi-registra': {
+      const c = clienteById(id); if (!c) break;
+      const q = datiRegistrazioneSdiCliente(c);
+      if (q.errori) { toast(q.errori.join(' ').replace(/chiedi allo studio di completarla/g, 'completala qui nella scheda'), true); break; }
+      if (!confermaAzione('Registrare ' + c.ragioneSociale + ' (P.IVA ' + q.richiesta.fiscal_id + ', ' + q.richiesta.email + ') sull\'account Openapi dello studio? Le sue fatture potranno partire allo SdI.')) break;
+      el.disabled = true;
+      postOpenapi('openapi-configura-azienda', q.richiesta).then(r => {
+        if (!r.ok && !/already|esiste|exists|duplic/i.test(r.errore || '')) { el.disabled = false; toast(r.errore || 'Registrazione non riuscita.', true); return; }
+        segnaClienteSdiAttivo(c.id, (OPENAPI_STATO && OPENAPI_STATO.ambiente) || 'sandbox', false); render(); toast('Cliente registrato su Openapi: ora le sue fatture possono partire allo SdI.');
+      });
+      break;
+    }
+    case 'oa-tariffe-salva': {
+      const v = (k) => { const x = h(k); return x ? x.value : ''; };
+      STATE.meta.sdiTariffe = { costoOpenapi: v('oaCostoOpenapi') === '' ? null : Number(v('oaCostoOpenapi')), tariffaStudio: v('oaTariffaStudio') === '' ? null : Number(v('oaTariffaStudio')), addebita: !!(h('oaAddebita') && h('oaAddebita').checked), portale: !!(h('oaPortale') && h('oaPortale').checked) };
+      salvaStato(); render(); toast('Costi del servizio SdI salvati.');
+      break;
+    }
+    case 'fattcli-sdi': {
+      const f = (STATE.fattureClienti || []).find(x => x.id === id); if (!f) break;
+      inviaXmlAlloSdi(f.xml, 'fattura n. ' + f.numero + '/' + f.anno + ' di ' + nomeCliente(f.clienteId), { tipo: 'fattcli', id: f.id }).then(r => { if (r) { registraInvioSdiFatturaCliente(f.id, r.uuid, r.ambiente); render(); } });
       break;
     }
     case 'fattcli-xml': { const f = (STATE.fattureClienti || []).find(x => x.id === id); if (f) salvaFileScaricabile(f.nomeFile, f.xml); break; }
@@ -1057,16 +1168,24 @@ function onClickDelegatoInterno(e) {
       const c = clienteById(el.dataset.cliente); if (!c) break;
       const codDest = (h('sfCodDest').value || '').trim().toUpperCase();
       const tot = h('sfImporto') ? h('sfImporto').value : (STATE.attivitaFatturabili || []).filter(a => ids.includes(a.id)).reduce((t, a) => t + (Number(a.importo) || 0), 0);
-      const dati = datiFatturaPADaAttivita(c.id, ids, { numero: h('sfNumero').value.trim(), data: h('sfData').value || oggiISO(), importo: tot, periodica: !!(h('sfPeriodica') && h('sfPeriodica').checked), codiceDestinatario: codDest, progressivoInvio: 'X' });
+      const esitoXml = h('sfXmlEsito');
+      { const num = h('sfNumero').value.trim(), dt = h('sfData').value || oggiISO();
+        const somma = (STATE.attivitaFatturabili || []).filter(a => ids.includes(a.id)).reduce((t, a) => t + (Number(a.importo) || 0), 0);
+        if (Number(tot) > 0 && Number(tot) < somma - 0.004) { esitoXml.innerHTML = '<div style="color:var(--danger,#b00020);font-weight:600;">L\'importo della fattura (' + fmtEuroCent(Number(tot)) + ') è più basso della somma delle attività selezionate (' + fmtEuroCent(somma) + '): correggi l\'importo o togli qualche attività.</div>'; break; }
+        if (numeroFatturaStudioGiaUsato(num, dt.slice(0, 4)) && !confermaAzione('Il numero ' + num + ' risulta già usato per un\'altra fattura del ' + dt.slice(0, 4) + ': lo SdI scarta le fatture doppie. Creare lo stesso l\'XML?')) break; }
+      const dati = datiFatturaPADaAttivita(c.id, ids, { numero: h('sfNumero').value.trim(), data: h('sfData').value || oggiISO(), importo: tot, periodica: !!(h('sfPeriodica') && h('sfPeriodica').checked), codiceDestinatario: codDest, progressivoInvio: 'X', ritenuta: !!(h('sfRitenuta') && h('sfRitenuta').checked), splitPayment: !!(h('sfSplit') && h('sfSplit').checked) });
       const prova = generaFatturaPA(dati);
       const esito = h('sfXmlEsito');
       if (!prova.ok) { esito.innerHTML = '<div style="color:var(--danger,#b00020);font-weight:600;">Da sistemare prima di creare l\'XML:</div><ul style="margin:4px 0 0 18px;">' + prova.errori.map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ul><div>I dati dello studio si completano in Impostazioni → Studio → Posizioni fatturanti; quelli del cliente nella sua scheda.</div>'; break; }
       dati.progressivoInvio = prossimoProgressivoSdi();
       const r = generaFatturaPA(dati);
       if (codDest && c.codiceDestinatario !== codDest) c.codiceDestinatario = codDest;
+      if (h('sfSplit')) c.splitPayment = !!h('sfSplit').checked; // ricorda la scelta per le prossime fatture
       salvaStato();
       salvaFileScaricabile(r.nomeFile, r.xml);
-      esito.innerHTML = 'Scaricato <b>' + escapeHtml(r.nomeFile) + '</b> · totale documento ' + fmtEuro(r.totali.totaleDocumento) + (r.totali.bollo ? ' (compresi 2 € di bollo)' : '') + '. Caricalo su Fatture e Corrispettivi, poi premi Conferma.';
+      ULTIMO_XML_FATTURA = { xml: r.xml, descrizione: dati.numero + ' a ' + c.ragioneSociale + ' (' + fmtEuroCent(r.totali.totaleDocumento) + ')' };
+      esito.innerHTML = 'Scaricato <b>' + escapeHtml(r.nomeFile) + '</b> · totale documento ' + fmtEuroCent(r.totali.totaleDocumento) + (r.totali.bollo ? ' (compresi 2 € di bollo)' : '') + (r.totali.ivaScissa ? ' · split payment: il cliente paga ' + fmtEuroCent(r.totali.netto) + ' e versa lui ' + fmtEuroCent(r.totali.ivaScissa) + ' di IVA' : '') + '. '
+        + (sdiInvioDisponibile() ? '<button class="btn small primary" data-action="fatt-xml-sdi">Invia allo SdI</button> oppure caricalo a mano; poi premi Conferma.' : 'Caricalo su Fatture e Corrispettivi, poi premi Conferma.');
       break;
     }
     case 'preventivo-accetta-apri': modalAccettazionePreventivo(id); break;
@@ -1252,6 +1371,7 @@ function onClickDelegatoInterno(e) {
       render();
       break;
 
+    case 'task-aggiorna': { const n = Object.keys(TASK_POS_CONGELATE).length; sbloccaPosizioniTask(); render(); toast(n ? 'Task spostati nel gruppo del loro stato.' : 'Elenco dei task aggiornato.'); break; }
     case 'nuovo-task-team': modalTaskTeam(null, el.dataset.cliente || null); break;
 
     case 'cessa-cliente-apri': modalCessazioneCliente(id); break;
@@ -2127,6 +2247,7 @@ function onClickDelegatoInterno(e) {
         .catch(() => toast('Non sono riuscito a contattare il server.', true));
       break;
     }
+    case 'backup-verifica': verificaBackupServer(); break;
     case 'ripristina-documenti-mancanti':
       if (!confermaAzione('Recuperare i documenti dei clienti mancanti dallo specchio di backup? I file già presenti non vengono toccati.')) return;
       fetch('/api/backup/ripristina-documenti', { method: 'POST' }).then(r => r.json())
@@ -2371,8 +2492,10 @@ function onChangeDelegato(e) {
     }
     case 'sito-richieste-toggle': { richiesteSitoConfig().attivo = !!el.checked; salvaStato(); render(); toast(el.checked ? 'Richieste di preventivo dal sito attive.' : 'Richieste dal sito disattivate.'); break; }
     case 'sito-richieste-risposta': { richiesteSitoConfig().rispostaAutomatica = !!el.checked; salvaStato(); break; }
-    case 'fattcli-toggle': { aggiornaCliente(el.dataset.id, { fatturePortale: !!el.checked }); render(); toast(el.checked ? 'Il cliente ora può emettere fatture dal portale.' : 'Fatture dal portale disattivate: quelle già emesse restano.'); break; }
+    case 'fattcli-toggle': { aggiornaCliente(el.dataset.id, { fatturePortale: !!el.checked }); render(); const cc = clienteById(el.dataset.id); toast(el.checked ? 'Il cliente ora può emettere fatture dal portale.' + (cc && !cc.portaleToken ? ' Ricordati di attivargli il link del portale.' : '') + (cc && !(cc.partitaIva && (cc.contatti || {}).indirizzo) ? ' Completa P.IVA e indirizzo nella scheda: servono in fattura.' : '') : 'Fatture dal portale disattivate: quelle già emesse restano.'); break; }
+    case 'fattcli-base': { const n = Math.max(0, Math.floor(Number(el.value) || 0)); aggiornaCliente(el.dataset.id, { fattureNumeroBase: n ? { anno: oggiISO().slice(0, 4), numero: n } : null }); render(); toast(n ? 'Il portale continuerà dal n. ' + (prossimoNumeroFatturaCliente(el.dataset.id, oggiISO().slice(0, 4))) + '.' : 'Numerazione dal portale ripartita da 1.'); break; }
     case 'fattcli-cassa': { aggiornaCliente(el.dataset.id, { fattureCassa: el.value || null }); toast('Contributo previdenziale salvato.'); break; }
+    case 'oa-ric-registrata': azioneRegistroSdi(action, el); break;
     case 'fattcli-inviata': { segnaFatturaClienteInviata(el.dataset.id, !!el.checked); render(); break; }
     case 'portale-pacchetto-toggle': { aggiornaCliente(el.dataset.id, { pacchettoPortale: !!el.checked }); render(); toast(el.checked ? 'Portale avanzato attivato per questo cliente.' : 'Portale avanzato disattivato: i dati restano, ma non compaiono più.'); break; }
     case 'compenso-pratica-default': { const v = Number(el.value); STATE.meta.compensoPraticaDefault = v > 0 ? v : null; salvaStato(); toast('Compenso predefinito della pratica salvato.'); break; }

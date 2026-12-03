@@ -432,7 +432,7 @@ html,body{max-width:100%;overflow-x:hidden;}
   .com-wrap .com-lista{order:1;}
 }
 /* Fatture elettroniche emesse dal cliente (forfettari) */
-.ft-riga{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border);}
+.ft-riga{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border);}
 .ft-riga:first-child{border-top:0;}
 .ft-riga .num{font-weight:800;color:var(--blu-scuro);min-width:58px;}
 .ft-riga .chi{flex:1;min-width:0;}
@@ -454,6 +454,12 @@ html,body{max-width:100%;overflow-x:hidden;}
 .ft-totali .tot{font-weight:800;font-size:15px;border-top:1px solid var(--border);margin-top:4px;padding-top:6px;}
 .ft-errori{color:var(--rosso);font-size:13px;margin-top:8px;}
 @media (max-width:699px){ .ft-form .grid{grid-template-columns:1fr;} .ft-linea{grid-template-columns:1fr 52px 84px 32px;} }
+/* telefono: nome del cliente su tutta la riga, importo e pulsanti sotto; descrizione della riga a tutta larghezza */
+@media (max-width:520px){ .ft-riga .chi{flex-basis:calc(100% - 78px);} .ft-riga .imp{margin-left:68px;margin-right:auto;} .ft-linea{grid-template-columns:1fr 1fr 32px;} .ft-linea input[data-k="descrizione"]{grid-column:1/-1;} }
+/* Accessibilità: contorno visibile sul fuoco da tastiera; animazioni ridotte per chi lo chiede al sistema. */
+:focus-visible{outline:3px solid var(--blu-mid,#0D4C87);outline-offset:2px;}
+#hero :focus-visible{outline-color:#FFC300;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}}
 </style>
 </head>
 <body>
@@ -483,6 +489,7 @@ html,body{max-width:100%;overflow-x:hidden;}
   <div id="tabbarWrap">
     <div id="hero">
       <div class="hero-azioni">
+        <button id="btnGuida" class="btn-notifiche" aria-label="Guida al portale" title="Come si usa il portale">?</button>
         <button id="btnInstalla" class="btn-notifiche" hidden aria-label="Installa l'app" title="Aggiungi il portale alla schermata Home">⤓</button>
         <button id="btnNotifiche" class="btn-notifiche" hidden aria-label="Notifiche">🔕</button>
       </div>
@@ -498,7 +505,7 @@ html,body{max-width:100%;overflow-x:hidden;}
       </div>
       <div class="stats" id="heroStats"></div>
     </div>
-    <div id="tabbar"></div>
+    <nav id="tabbar" aria-label="Sezioni del portale"></nav>
   </div>
   <div id="bannerCoda" hidden></div>
   <div id="corpo"></div>
@@ -604,7 +611,55 @@ function mostraIstruzioniInstallazione() {
   ov.addEventListener('click', (e) => { if (e.target === ov || e.target.id === 'chiudiOvInstalla') ov.remove(); });
   document.body.appendChild(ov);
 }
+// ---------- Guida al portale (pulsante "?" in alto) ----------
+// Una pagina sola con tutto quello che serve al cliente: installare il portale sul telefono, messaggi, documenti,
+// scadenze, notifiche e, se lo studio gli ha attivato la fatturazione, come si emette una fattura e quanto costa l'invio.
+function testoGuidaPortale() {
+  const sez = (titolo, corpo) => '<div style="margin:0 0 14px;"><div style="font-weight:800;color:var(--blu-scuro);margin-bottom:4px;">' + titolo + '</div>' + corpo + '</div>';
+  const lista = (voci) => '<ol style="margin:0 0 0 18px;padding:0;line-height:1.6;">' + voci.map(v => '<li>' + v + '</li>').join('') + '</ol>';
+  let h = sez('Mettere il portale sul telefono',
+    '<div style="margin-bottom:4px;"><b>iPhone</b> (usa Safari):</div>' + lista(['Apri il link del portale in <b>Safari</b> (se l\'hai aperto da WhatsApp o dalla mail, scegli «Apri in Safari»).', 'Tocca <b>Condividi</b> (il quadrato con la freccia).', 'Scegli <b>Aggiungi alla schermata Home</b> e conferma.'])
+    + '<div style="margin:6px 0 4px;"><b>Android</b> (usa Chrome):</div>' + lista(['Apri il link del portale in <b>Chrome</b>.', 'Tocca i tre puntini in alto a destra.', 'Scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b> e conferma.'])
+    + '<div style="font-size:12px;color:var(--text-mut);margin-top:4px;">Da quel momento lo apri dall\'icona, come un\'app. Il link è personale: non condividerlo.</div>');
+  h += sez('Notifiche', '<div>Tocca la campanella in alto per ricevere un avviso quando lo studio ti scrive o ti chiede un documento. Su iPhone le notifiche funzionano solo dopo aver aggiunto il portale alla schermata Home.</div>');
+  h += sez('Messaggi, documenti e scadenze', '<div>In <b>Da fare</b> trovi quello che lo studio ti chiede: carica il file o scatta una foto direttamente dal telefono. In <b>Comunicazioni</b> scrivi allo studio e leggi le risposte. In <b>Scadenze</b> vedi le prossime date e gli importi; in <b>Documenti</b> scarichi quello che lo studio ti ha messo a disposizione.</div>');
+  const F = VISTA && VISTA.fatture;
+  if (F) {
+    const costi = F.sdi ? F.sdi.costi : null;
+    h += sez('Fare una fattura', lista([
+      'Apri <b>Fatture</b> e tocca <b>+ Nuova fattura</b>.',
+      'Scegli il cliente dalla rubrica o scrivi i suoi dati: partita IVA o codice fiscale, indirizzo e codice destinatario (o la PEC). Se non li hai, chiedili al cliente.',
+      'Scrivi le righe (descrizione, quantità, prezzo). Il portale calcola da solo il totale' + (F.cassa ? ', il contributo previdenziale' : '') + ' e il bollo da 2 € quando serve: la fattura è senza IVA perché sei in regime ' + (F.regime === 'RF19' ? 'forfettario' : 'dei minimi') + '.',
+      'Tocca <b>Emetti fattura e scarica XML</b>: il portale prepara il file della fattura elettronica e lo studio la vede subito.']));
+    h += sez('Invio allo SdI', F.sdi && F.sdi.attivo
+      ? '<div>Accanto a ogni fattura emessa c\'è <b>Invia allo SdI</b>: la fattura parte subito e nell\'elenco vedi se è stata consegnata o scartata. Dopo l\'invio non si può annullare: se c\'è un errore si fa una nota di credito, chiedi allo studio.</div>'
+        + (costi ? '<div style="margin-top:6px;">Costo per ogni fattura inviata: <b>' + fmtEuroCent(costi.totale) + '</b> + IVA, addebitato dallo studio nella sua fattura periodica.</div>' : '')
+        + (F.sdi.ambiente === 'produzione' ? '' : '<div style="font-size:12px;color:var(--text-mut);margin-top:4px;">Per ora l\'invio è in prova: le fatture non hanno valore fiscale.</div>')
+      : '<div>Per ora l\'invio allo SdI non è attivo: tocca <b>XML</b> per scaricare la fattura e caricala sul sito dell\'Agenzia delle Entrate (Fatture e Corrispettivi), oppure chiedi allo studio di attivarti l\'invio diretto.</div>');
+  }
+  h += sez('Serve aiuto?', '<div>Scrivi allo studio da <b>Comunicazioni</b>: ti rispondiamo lì.</div>');
+  return h;
+}
+function mostraGuidaPortale() {
+  if (document.getElementById('ovGuida')) return;
+  const ov = document.createElement('div');
+  ov.id = 'ovGuida';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(10,18,38,.55);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;';
+  ov.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Guida al portale" style="background:#fff;border-radius:16px;max-width:520px;width:100%;padding:20px;box-shadow:var(--shadow-md);font-size:13.5px;margin:auto 0;">'
+    + '<div style="font-size:17px;font-weight:800;margin-bottom:12px;color:var(--blu-scuro);">Come si usa il portale</div>'
+    + testoGuidaPortale()
+    + '<button class="btn-invia" style="width:100%;margin-top:4px;" id="chiudiOvGuida">Ho capito</button></div>';
+  const prima = document.activeElement;
+  const chiudi = () => { ov.remove(); document.removeEventListener('keydown', esc); if (prima && prima.focus) prima.focus(); };
+  const esc = (e) => { if (e.key === 'Escape') chiudi(); };
+  ov.addEventListener('click', (e) => { if (e.target === ov || e.target.id === 'chiudiOvGuida') chiudi(); });
+  document.addEventListener('keydown', esc);
+  document.body.appendChild(ov);
+  const b = document.getElementById('chiudiOvGuida'); if (b) b.focus({ preventScroll: true });
+}
 function inizializzaInstallazionePwa() {
+  const btnGuida = document.getElementById('btnGuida');
+  if (btnGuida) btnGuida.onclick = mostraGuidaPortale;
   const btn = document.getElementById('btnInstalla');
   if (!btn) return;
   if (giaInstallata()) { btn.hidden = true; return; }
@@ -1092,7 +1147,7 @@ function renderHero() {
 function renderTabbar() {
   const badgeTab = { comunicazioni: VISTA.numeri.comunicazioniDaLeggere, dafare: contaDaFare(), scadenze: VISTA.numeri.scadenzeAperte, documenti: VISTA.numeri.richiesteAperte || 0 };
   document.getElementById('tabbar').innerHTML = SCHERMATE.filter(s => (s.v !== 'andamento' || VISTA.pacchetto) && (s.v !== 'fatture' || VISTA.fatture)).map(s => `
-    <button class="tab ${TAB === s.v ? 'active' : ''} tab-${s.v}${s.v === 'panoramica' || s.v === 'andamento' ? ' solo-desk' : ''}" data-tab="${s.v}">
+    <button class="tab ${TAB === s.v ? 'active' : ''} tab-${s.v}${s.v === 'panoramica' || s.v === 'andamento' ? ' solo-desk' : ''}" data-tab="${s.v}"${TAB === s.v ? ' aria-current="page"' : ''}>
       ${badgeTab[s.v] > 0 ? `<span class="puntino ${s.v === 'comunicazioni' ? '' : 'blu'}">${badgeTab[s.v] > 99 ? '99+' : badgeTab[s.v]}</span>` : ''}
       ${ICONE[s.v]}
       ${s.v === 'comunicazioni' ? '<span class="l-desk">Comunicazioni</span><span class="l-mob">Messaggi</span>' : `<span>${escapeHtml(s.l)}</span>`}
@@ -1414,8 +1469,8 @@ function boxComponiMessaggio() {
   return `<div class="panel compose-box">
     ${panelHeader(ICONE.comunicazioni, 'var(--blu-light)', 'var(--blu-mid)', composePrefill ? 'Chiedi info su questa scadenza' : 'Scrivi allo studio')}
     ${rif}
-    <textarea id="testoNuovoMessaggio" placeholder="Scrivi qui il tuo messaggio..."></textarea>
-    <input type="file" id="fileNuovoMessaggio" style="margin-top:6px;font-size:12.5px;display:block;">
+    <textarea id="testoNuovoMessaggio" aria-label="Messaggio per lo studio" placeholder="Scrivi qui il tuo messaggio..."></textarea>
+    <input type="file" id="fileNuovoMessaggio" aria-label="Allega un file al messaggio" style="margin-top:6px;font-size:12.5px;display:block;">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
       <button class="btn-invia" data-action="invia-nuovo-messaggio">Invia</button>
       ${composePrefill ? `<button class="btn-secondario" data-action="annulla-prefill">Annulla riferimento</button>` : ''}
@@ -2193,6 +2248,8 @@ function renderDaFare() {
   return altreViste + intro + panelPagamentiInRitardo() + panelRichieste + panelF24Da + panelCom + panelScad + panelRecenti;
 }
 
+// importi delle fatture sempre con i centesimi (fmtEuro arrotonda all'euro)
+function fmtEuroCent(n) { return (Number(n) || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 3 }); }
 /* ---------- Fatture elettroniche (solo forfettari/minimi, attivate dallo studio) ---------- */
 let FT_NUOVA = null; // bozza della fattura in compilazione (resta anche se la vista si aggiorna in background)
 function bozzaFatturaVuota() {
@@ -2201,7 +2258,7 @@ function bozzaFatturaVuota() {
 function totaliBozzaFattura(b) {
   const r2 = (n) => Math.round(n * 100) / 100;
   const imponibile = r2(b.righe.reduce((t, r) => t + (Number(r.quantita) || 0) * (Number(r.prezzoUnitario) || 0), 0));
-  const cassa = VISTA.fatture.cassa ? r2(imponibile * 0.04) : 0;
+  const cassa = VISTA.fatture.cassa ? r2(imponibile * (VISTA.fatture.cassaAliquota || 4) / 100) : 0;
   const bollo = imponibile + cassa > 77.47 ? 2 : 0;
   return { imponibile, cassa, bollo, totale: r2(imponibile + cassa + bollo) };
 }
@@ -2211,12 +2268,20 @@ function renderFatture() {
   if (FT_NUOVA) return renderNuovaFattura();
   const righe = F.elenco.map(f => `<div class="ft-riga">
       <div class="num">n. ${escapeHtml(f.numero)}<div style="font-size:11.5px;font-weight:500;color:var(--text-mut);">${fmtData(f.data)}</div></div>
-      <div class="chi"><div class="t">${escapeHtml(f.cliente)}</div><div class="s"><span class="ft-stato ${f.stato === 'Inviata' ? 'ok' : 'da'}">${f.stato === 'Inviata' ? 'Inviata allo SdI' : 'Da inviare allo SdI'}</span></div></div>
-      <div class="imp">${fmtEuro(f.totale)}</div>
+      <div class="chi"><div class="t">${escapeHtml(f.cliente)}</div><div class="s">${f.inProva && f.esito === 'rejected' ? '<span class="ft-stato da" style="background:#fde2e1;color:#a4161a;">Scartata nella prova</span>' : f.esito === 'rejected' ? '<span class="ft-stato da" style="background:#fde2e1;color:#a4161a;">Scartata dallo SdI: sentire lo studio</span>' : (f.esito === 'not-delivered' ? '<span class="ft-stato ok">Inviata · nel cassetto fiscale del cliente</span>' : `<span class="ft-stato ${f.stato === 'Inviata' ? 'ok' : 'da'}">${f.stato === 'Inviata' ? (f.esito && /delivered|accepted|deadline/.test(f.esito) ? 'Consegnata' : 'Inviata allo SdI') : (f.inProva ? 'Inviata in prova' : 'Da inviare allo SdI')}</span>`)}</div></div>
+      <div class="imp">${fmtEuroCent(f.totale)}</div>
       <button class="btn-secondario" data-action="ft-scarica" data-id="${escapeHtml(f.id)}" title="Scarica il file XML">XML</button>
+      ${F.sdi && F.sdi.attivo && f.inviabile ? `<button class="btn-secondario" data-action="ft-sdi-invia" data-id="${escapeHtml(f.id)}" title="Invia la fattura allo SdI" style="background:var(--verde);color:#fff;border-color:var(--verde);">Invia allo SdI</button>` : ''}
+      ${f.inProva ? '<div style="flex-basis:100%;font-size:11.5px;color:var(--text-mut);">inviata in prova (non valida ai fini fiscali)</div>' : ''}
     </div>`).join('');
+  const costi = F.sdi ? F.sdi.costi : null;
+  const dettaglioCosti = costi ? `<div style="font-size:12.5px;color:var(--text-mut);line-height:1.5;">Costo per ogni fattura inviata: <b>${fmtEuroCent(costi.totale)}</b> + IVA, addebitati dallo studio nella sua fattura periodica.<br>· servizio di trasmissione Openapi: ${fmtEuroCent(costi.openapi)} (prezzo a consumo indicativo, secondo il listino Openapi in vigore)<br>· gestione dello studio: ${fmtEuroCent(costi.studio)}<br>Nessun canone e nessun costo di attivazione: paghi solo le fatture che invii.</div>` : '';
+  const boxSdi = !F.sdi ? '' : (F.sdi.attivo
+    ? `<div style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 12px;"><div style="font-weight:700;margin-bottom:4px;">Invio allo SdI attivo${F.sdi.ambiente === 'produzione' ? '' : ' (ambiente di prova)'}</div><div style="font-size:13px;margin-bottom:6px;">Accanto a ogni fattura da inviare trovi «Invia allo SdI»: la fattura parte subito e qui vedi se è stata consegnata o scartata.</div>${dettaglioCosti}</div>`
+    : `<div style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 12px;"><div style="font-weight:700;margin-bottom:4px;">Vuoi inviare le fatture allo SdI direttamente da qui?</div><div style="font-size:13px;margin-bottom:6px;">Lo studio trasmette le tue fatture tramite Openapi (intermediario accreditato): niente più file da caricare a mano sul sito dell'Agenzia.</div>${dettaglioCosti}<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:13px;"><input type="checkbox" id="ftSdiAccetto"> Ho letto i costi e attivo l'invio delle mie fatture allo SdI</label><button class="btn-invia" data-action="ft-sdi-attiva">Attiva l'invio allo SdI</button></div>`);
   return `<div class="panel">${panelHeader(ICONE.fatture, 'var(--verde-bg)', 'var(--verde)', 'Le tue fatture', F.elenco.length)}
     <div style="font-size:13px;color:var(--text-mut);margin:-4px 0 12px;">Compili la fattura qui: il portale prepara il file XML della fattura elettronica (regime ${F.regime === 'RF19' ? 'forfettario, senza IVA' : 'dei minimi'}, con il bollo da 2 € quando serve) e lo studio la vede subito.</div>
+    ${boxSdi}
     <button class="btn-invia" data-action="ft-nuova" style="margin:0 0 10px;">+ Nuova fattura n. ${F.prossimoNumero}</button>
     ${righe || '<div class="empty">Non hai ancora emesso fatture dal portale.</div>'}
     <div id="ftEsito" class="esito-invio"></div>
@@ -2257,7 +2322,7 @@ function renderNuovaFattura() {
   </div>`;
 }
 function htmlTotaliFattura(t) {
-  return `<div><span>Imponibile</span><span>${fmtEuro(t.imponibile)}</span></div>${t.cassa ? `<div><span>Contributo previdenziale 4%</span><span>${fmtEuro(t.cassa)}</span></div>` : ''}${t.bollo ? '<div><span>Rimborso bollo</span><span>' + fmtEuro(2) + '</span></div>' : ''}<div class="tot"><span>Totale fattura</span><span>${fmtEuro(t.totale)}</span></div><div style="font-size:11.5px;color:var(--text-mut);">Senza IVA: ${VISTA.fatture.regime === 'RF19' ? 'regime forfettario' : 'regime dei minimi'}.</div>`;
+  return `<div><span>Imponibile</span><span>${fmtEuroCent(t.imponibile)}</span></div>${t.cassa ? `<div><span>Contributo previdenziale ${VISTA.fatture.cassaAliquota || 4}%</span><span>${fmtEuroCent(t.cassa)}</span></div>` : ''}${t.bollo ? '<div><span>Rimborso bollo</span><span>' + fmtEuroCent(2) + '</span></div>' : ''}<div class="tot"><span>Totale fattura</span><span>${fmtEuroCent(t.totale)}</span></div><div style="font-size:11.5px;color:var(--text-mut);">Senza IVA: ${VISTA.fatture.regime === 'RF19' ? 'regime forfettario' : 'regime dei minimi'}.</div>`;
 }
 function scaricaXmlFattura(nomeFile, xml) {
   const url = URL.createObjectURL(new Blob([xml], { type: 'application/xml' }));
@@ -2291,6 +2356,25 @@ function azioneFatture(azione, el) {
       .then((d) => { if (d && d.xml) scaricaXmlFattura(d.nomeFile, d.xml); })
       .catch((err) => { const es = document.getElementById('ftEsito'); if (es) { es.textContent = err.message; es.className = 'esito-invio errore'; } })
       .finally(() => { el.disabled = false; });
+    return true;
+  }
+  if (azione === 'ft-sdi-attiva') {
+    const acc = document.getElementById('ftSdiAccetto');
+    const es = document.getElementById('ftEsito');
+    if (!acc || !acc.checked) { if (es) { es.textContent = 'Spunta la casella dopo aver letto i costi.'; es.className = 'esito-invio errore'; } return true; }
+    el.disabled = true; el.textContent = 'Attivo...';
+    postJSON('/api/portale-sdi-attiva', { token: TOKEN, accettaCosti: true })
+      .then((d) => ricaricaVista().then(() => toastEsitoInvio('Invio allo SdI attivato' + (d.ambiente === 'produzione' ? '' : ' (ambiente di prova)') + '.')))
+      .catch((err) => { el.disabled = false; el.textContent = 'Attiva l\'invio allo SdI'; if (es) { es.textContent = err.message; es.className = 'esito-invio errore'; } });
+    return true;
+  }
+  if (azione === 'ft-sdi-invia') {
+    const costi = VISTA.fatture && VISTA.fatture.sdi ? VISTA.fatture.sdi.costi : null;
+    if (!confirm('Invio la fattura allo SdI?' + (costi && VISTA.fatture.sdi.ambiente === 'produzione' ? ' Costo del servizio: ' + fmtEuroCent(costi.totale) + ' + IVA.' : '') + ' Dopo l\'invio non si può annullare.')) return true;
+    el.disabled = true; el.textContent = 'Invio...';
+    postJSON('/api/portale-sdi-invia', { token: TOKEN, id: el.dataset.id })
+      .then((d) => ricaricaVista().then(() => toastEsitoInvio(d.ambiente === 'produzione' ? 'Fattura inviata allo SdI: l\'esito arriva di solito entro qualche ora.' : 'Fattura inviata in prova (non arriva davvero allo SdI).')))
+      .catch((err) => { el.disabled = false; el.textContent = 'Invia allo SdI'; const es = document.getElementById('ftEsito'); if (es) { es.textContent = err.message; es.className = 'esito-invio errore'; } });
     return true;
   }
   if (azione === 'ft-emetti') {

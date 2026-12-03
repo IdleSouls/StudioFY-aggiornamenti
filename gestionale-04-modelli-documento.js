@@ -45,7 +45,7 @@ function emittentiDefault() {
   const mt = STATE.meta || {};
   const comuni = { indirizzo: mt.indirizzoStudio || '', pec: mt.pecStudio || '', email: mt.emailStudio || '', telefono: mt.telefonoStudio || '', polizza: mt.polizzaRc || '', iban: '' };
   return [
-    Object.assign({ id: 'studio', nome: (mt.studioNome && mt.studioNome !== 'Studio') ? mt.studioNome : 'Quadra Studio srl', iscrizione: mt.iscrizione || '', cf: mt.cfStudio || '',
+    Object.assign({ id: 'studio', nome: mt.studioNome || 'Studio', iscrizione: mt.iscrizione || '', cf: mt.cfStudio || '',
       regime: 'ordinario', ivaPerc: 22, suffisso: 'IVA',
       clausolaRegime: 'L\'incarico è fatturato dalla società con applicazione dell\'IVA nella misura di legge. I compensi si intendono al netto di IVA e di eventuali spese vive.',
       notaCompenso: 'oltre IVA di legge', notaMandato: 'oltre IVA di legge. Il compenso è fatturato con applicazione dell\'IVA nella misura di legge.' }, comuni)

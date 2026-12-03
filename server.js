@@ -412,7 +412,7 @@ scriviLog('Avvio di Studiofy...');
 // Licenza (task #139): questo controllo è ATTIVO SOLO nelle installazioni vendute a un cliente,
 // cioè quelle che hanno "licensing/chiave-pubblica.pem" accanto a server.js (ce la mette
 // l'installer sulla chiavetta USB - vedi licensing/installer.js). Se quel file non c'è - il caso
-// di Matteo che sviluppa/usa Studiofy per Studio Quadra, o di chiunque lavori su questo codice - il
+// di Matteo che sviluppa/usa Studiofy, o di chiunque lavori su questo codice - il
 // controllo è completamente saltato: nessuna licenza richiesta, comportamento identico a prima.
 // Il file di licenza stesso ("license.json", generato da licensing/genera-licenza.js) è legato
 // all'hardware di UNA macchina tramite fingerprint: copiare l'intera installazione su un altro PC
@@ -483,7 +483,7 @@ scriviLog('Avvio di Studiofy...');
 const URL_MANIFESTO_AGGIORNAMENTI = 'https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/main/versione.json';
 // Cambiala qui a ogni nuova versione pubblicata (deve combaciare con quella scritta nel
 // "versione.json" caricato su GitHub, altrimenti il confronto non ha senso).
-const VERSIONE_LOCALE = '1.28.0';
+const VERSIONE_LOCALE = '1.29.0';
 // Solo questi file possono essere sovrascritti da un aggiornamento - mai un nome libero/a piacere
 // del manifesto, per non correre il rischio (anche solo teorico, es. account GitHub compromesso)
 // di far scrivere un file arbitrario altrove sul PC del cliente.
@@ -1385,7 +1385,10 @@ function inviaPushNuoveComunicazioni(precedente, nuovo) {
 // NON resta sempre acceso (si avvia "ogni tanto"), c'è anche uno snapshot di sicurezza a ogni
 // avvio: se il PC si accende più tardi delle 8/12/16 di oggi, quell'orario non scatterebbe mai da
 // solo senza questo.
-const CARTELLA_BACKUP = process.env.STUDIOFY_DIR_BACKUP || path.join(CARTELLA, 'backup');
+// Se è indicata solo la cartella dei dati (STUDIOFY_DIR_DATI, es. un server di prova) i backup vanno accanto a quei dati,
+// non nella cartella backup/ dell'installazione: così le copie di prova non si mescolano a quelle vere (e
+// backup/config non viene sovrascritta con la chiave di un'altra cartella). Installazione piatta e installer: invariato.
+const CARTELLA_BACKUP = process.env.STUDIOFY_DIR_BACKUP || (process.env.STUDIOFY_DIR_DATI ? path.join(process.env.STUDIOFY_DIR_DATI, 'backup') : path.join(CARTELLA, 'backup'));
 const ORARI_BACKUP = [8, 12, 16]; // ore locali del giorno in cui si tenta uno snapshot fisso
 const GIORNI_DA_CONSERVARE_BACKUP = 30;
 let ultimaFasciaBackupFatta = null; // 'YYYY-MM-DD-<ora>' dell'ultima fascia oraria già tentata oggi
@@ -1510,7 +1513,12 @@ function eseguiBackupPiattaforma(motivo, suffisso) {
 // configurazione: finora il backup copriva solo dati-studio.json e il codice. Qui è uno "specchio
 // cumulativo": si copia solo ciò che manca o è cambiato e NON si cancella mai nulla, così anche un
 // documento eliminato per sbaglio dall'app resta recuperabile da backup/documenti-clienti/.
-const FILE_CONFIG_BACKUP = ['accesso-esterno.json', 'accesso-lan.json', 'push-abbonamenti.json', 'responsabili-password.json', 'mail-operatori.json', 'mail-google.json', 'mail-inviate.json', 'license.json', 'package.json', 'backup-esterno.json'];
+const FILE_CONFIG_BACKUP = ['accesso-esterno.json', 'accesso-lan.json', 'push-abbonamenti.json', 'responsabili-password.json', 'mail-operatori.json', 'mail-google.json', 'mail-inviate.json', 'license.json', 'package.json', 'backup-esterno.json', 'openapi-sdi-registro.json'];
+// Segreti: SOLO nella copia locale backup/config, mai nella copia esterna (che può essere un cloud).
+const FILE_CONFIG_SOLO_LOCALE = ['credenziali.key', 'openapi-sdi.json'];
+// Fatture passive scaricate dallo SdI (XML): stesso "specchio" dei documenti dei clienti. Le fatture emesse
+// (XML compreso) stanno già dentro dati-studio.json, quindi sono negli snapshot dei dati.
+function cartellaFatturePassive() { return path.join(CARTELLA_DATI, 'fatture-passive'); }
 function specchiaCartella(origine, destinazione) {
   if (!fs.existsSync(origine)) return 0;
   let copiati = 0;
@@ -1534,10 +1542,11 @@ function eseguiBackupDocumentiEConfig() {
     // credenziali.key SOLO nella copia locale: senza la chiave le password cifrate non si recuperano
     // dopo un ripristino; NON va nella copia esterna (può essere un cloud): lì resterebbe accanto ai dati
     // cifrati e annullerebbe la cifratura. Per un ripristino da copia esterna la chiave va conservata a parte.
-    for (const f of FILE_CONFIG_BACKUP.concat(['credenziali.key'])) {
+    for (const f of FILE_CONFIG_BACKUP.concat(FILE_CONFIG_SOLO_LOCALE)) {
       const o = path.join(f === 'package.json' ? CARTELLA : CARTELLA_DATI, f);
       if (fs.existsSync(o)) fs.copyFileSync(o, path.join(cfg, f));
     }
+    specchiaCartella(cartellaFatturePassive(), path.join(CARTELLA_BACKUP, 'fatture-passive'));
     if (n) console.log(`[gestionale] Backup documenti clienti: ${n} file copiati in backup/documenti-clienti`);
   } catch (err) {
     console.error('[gestionale] Errore nel backup di documenti/configurazione:', err.message);
@@ -1572,6 +1581,7 @@ function eseguiBackupEsterno() {
       });
     }
     const nDoc = specchiaCartella(CARTELLA_DOCUMENTI, path.join(dest, 'documenti-clienti'));
+    specchiaCartella(cartellaFatturePassive(), path.join(dest, 'fatture-passive'));
     const cfgDir = path.join(dest, 'config');
     fs.mkdirSync(cfgDir, { recursive: true });
     for (const f of FILE_CONFIG_BACKUP.concat(FILE_PIATTAFORMA_BACKUP)) {
@@ -1611,6 +1621,84 @@ function eseguiBackup(motivo) {
   } catch (err) {
     console.error('[gestionale] Errore creando il backup:', err.message);
   }
+}
+
+function contaFile(cartella) {
+  if (!fs.existsSync(cartella)) return 0;
+  let n = 0;
+  for (const v of fs.readdirSync(cartella, { withFileTypes: true })) n += v.isDirectory() ? contaFile(path.join(cartella, v.name)) : (v.isFile() ? 1 : 0);
+  return n;
+}
+// File di "origine" che NON hanno una copia nello specchio (stesso percorso relativo).
+function fileMancantiNelloSpecchio(origine, specchio) {
+  if (!fs.existsSync(origine)) return 0;
+  let n = 0;
+  for (const v of fs.readdirSync(origine, { withFileTypes: true })) {
+    const o = path.join(origine, v.name), d = path.join(specchio, v.name);
+    if (v.isDirectory()) n += fileMancantiNelloSpecchio(o, d);
+    else if (v.isFile() && !fs.existsSync(d)) n++;
+  }
+  return n;
+}
+function riepilogoDati(dati) {
+  const conta = (k) => Array.isArray(dati && dati[k]) ? dati[k].length : 0;
+  return { clienti: conta('clienti'), task: conta('taskTeam'), preventivi: conta('preventivi'), fattureEmesse: conta('fattureClienti'), incassi: conta('incassi'), documenti: conta('documenti') };
+}
+function verificaBackup() {
+  eseguiBackup('verifica dei backup');
+  const controlli = [];
+  const aggiungi = (voce, ok, dettaglio, avviso) => controlli.push({ voce, esito: ok ? 'ok' : (avviso ? 'avviso' : 'errore'), dettaglio });
+  // 1. ultimo snapshot dei dati
+  const attuale = fs.existsSync(FILE_DATI) ? fs.readFileSync(FILE_DATI, 'utf8') : '';
+  const elenco = elencoBackup();
+  const ultimo = elenco[0];
+  if (!ultimo) aggiungi('Copia dei dati', false, 'Nessuna copia dei dati nella cartella backup.');
+  else {
+    let dati = null;
+    try { dati = JSON.parse(fs.readFileSync(path.join(CARTELLA_BACKUP, ultimo.file), 'utf8')); } catch (e) { /* illeggibile */ }
+    if (!dati) aggiungi('Copia dei dati', false, 'L\'ultima copia (' + ultimo.file + ') non si riesce a leggere.');
+    else {
+      const r = riepilogoDati(dati);
+      const uguale = fs.readFileSync(path.join(CARTELLA_BACKUP, ultimo.file), 'utf8') === attuale;
+      aggiungi('Copia dei dati', true, (uguale ? 'Aggiornata ai dati di adesso' : 'Leggibile ma diversa dai dati attuali (modifiche nel frattempo)') + ': ' + r.clienti + ' clienti, ' + r.task + ' task, ' + r.preventivi + ' preventivi, ' + r.fattureEmesse + ' fatture emesse, ' + r.incassi + ' incassi. Copie conservate: ' + elenco.length + '.');
+    }
+  }
+  // 2. documenti dei clienti
+  const docTot = contaFile(CARTELLA_DOCUMENTI), docMancanti = fileMancantiNelloSpecchio(CARTELLA_DOCUMENTI, path.join(CARTELLA_BACKUP, 'documenti-clienti'));
+  aggiungi('Documenti dei clienti', docMancanti === 0, docMancanti === 0 ? docTot + ' file, tutti copiati.' : docMancanti + ' file su ' + docTot + ' non sono nella copia.');
+  // 3. fatturazione: fatture passive e registro SdI
+  const fpTot = contaFile(cartellaFatturePassive()), fpMancanti = fileMancantiNelloSpecchio(cartellaFatturePassive(), path.join(CARTELLA_BACKUP, 'fatture-passive'));
+  aggiungi('Fatture ricevute dallo SdI', fpMancanti === 0, fpTot ? (fpMancanti === 0 ? fpTot + ' file XML, tutti copiati.' : fpMancanti + ' file su ' + fpTot + ' non sono nella copia.') : 'Nessuna fattura ricevuta finora.');
+  const reg = path.join(CARTELLA_DATI, 'openapi-sdi-registro.json');
+  if (fs.existsSync(reg)) {
+    let okReg = false; try { JSON.parse(fs.readFileSync(path.join(CARTELLA_BACKUP, 'config', 'openapi-sdi-registro.json'), 'utf8')); okReg = true; } catch (e) { /* manca o illeggibile */ }
+    aggiungi('Registro degli invii allo SdI', okReg, okReg ? 'Copiato e leggibile.' : 'La copia manca o non si legge.');
+  }
+  // 4. chiave delle password
+  const chiave = path.join(CARTELLA_DATI, 'credenziali.key');
+  if (fs.existsSync(chiave)) {
+    const copia = path.join(CARTELLA_BACKUP, 'config', 'credenziali.key');
+    const ok = fs.existsSync(copia) && fs.readFileSync(copia).equals(fs.readFileSync(chiave));
+    aggiungi('Chiave delle password salvate', ok, ok ? 'Copiata (solo su questo PC, non nella copia esterna).' : 'La copia della chiave manca o è diversa.');
+  }
+  // 5. copia esterna
+  const cfgEst = leggiConfigBackupEsterno();
+  if (!cfgEst.cartella) aggiungi('Copia su un altro disco', false, 'Non impostata: se il disco di questo PC si rompe si perdono dati e backup insieme. Impostala qui sotto (altro disco, NAS o cartella OneDrive/Google Drive).', true);
+  else {
+    let okEst = false, dettaglio = '';
+    try {
+      const testo = fs.readFileSync(path.join(cfgEst.cartella, 'dati-studio.json'), 'utf8');
+      JSON.parse(testo);
+      okEst = testo === attuale;
+      dettaglio = okEst ? 'Dati copiati e leggibili in ' + cfgEst.cartella + '.' : 'Leggibile ma non aggiornata in ' + cfgEst.cartella + '.';
+      const mancEst = fileMancantiNelloSpecchio(CARTELLA_DOCUMENTI, path.join(cfgEst.cartella, 'documenti-clienti'));
+      if (mancEst) { okEst = false; dettaglio += ' Mancano ' + mancEst + ' documenti.'; }
+    } catch (e) { dettaglio = 'Non riesco a leggere la copia in ' + cfgEst.cartella + ': ' + e.message; }
+    aggiungi('Copia su un altro disco', okEst, dettaglio);
+  }
+  const esito = controlli.some(c => c.esito === 'errore') ? 'errore' : (controlli.some(c => c.esito === 'avviso') ? 'avviso' : 'ok');
+  scriviLog('Verifica backup: ' + esito + ' (' + controlli.map(c => c.voce + '=' + c.esito).join(', ') + ')');
+  return { esito, controlli, data: new Date().toISOString(), cartellaBackup: CARTELLA_BACKUP };
 }
 
 // Controllo ogni minuto se è scattato uno degli orari fissi: una sola volta al giorno per fascia
@@ -1753,13 +1841,38 @@ function leggiCorpoRichiesta(req, callback) {
       req.destroy();
     }
   });
-  req.on('end', () => callback(corpo));
+  // Rete di sicurezza: un errore non previsto dentro il callback (es. JSON non valido letto fuori da un try) non deve
+  // spegnere il server: si scrive nel log e si risponde con un errore (vedi gestisciRichiesta).
+  req.on('end', () => {
+    try { callback(corpo); } catch (err) {
+      scriviLog('Errore nella richiesta ' + req.method + ' ' + String(req.url).slice(0, 200) + ': ' + (err && err.stack ? err.stack : err));
+      const res = req.__risposta;
+      try { if (res && !res.headersSent) { res.writeHead(err instanceof SyntaxError ? 400 : 500, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, errore: err instanceof SyntaxError ? 'Richiesta non valida.' : 'Errore interno.' })); } } catch (e) { /* già chiusa */ }
+    }
+  });
 }
 
 // ---------------------------------------------------------------------------
 // Server HTTP
 // ---------------------------------------------------------------------------
+// SICUREZZA (controllo generale 2026-12-03): un errore sincrono durante una richiesta (es. un indirizzo con una
+// codifica % non valida, "/portale/%E0%A4%A", che fa lanciare decodeURIComponent) arrivava fino a
+// uncaughtException e SPEGNEVA tutto Studiofy: dall'accesso esterno bastava un link sbagliato, senza login.
+// Ora l'errore si scrive nel log e la richiesta riceve una risposta d'errore, il server resta su.
 function gestisciRichiesta(req, res) {
+  req.__risposta = res;
+  try {
+    gestisciRichiestaInterna(req, res);
+  } catch (err) {
+    const malformata = err instanceof URIError;
+    if (!malformata) scriviLog('Errore nella richiesta ' + req.method + ' ' + String(req.url).slice(0, 200) + ': ' + (err && err.stack ? err.stack : err));
+    try {
+      if (!res.headersSent) res.writeHead(malformata ? 400 : 500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end(malformata ? 'Indirizzo non valido.' : 'Errore interno.');
+    } catch (e) { /* connessione già chiusa */ }
+  }
+}
+function gestisciRichiestaInterna(req, res) {
   const url = req.url.split('?')[0];
 
   // SICUREZZA: header di difesa su OGNI risposta. nosniff = il browser non "indovina" il tipo di un file
@@ -2656,6 +2769,10 @@ function gestisciRichiesta(req, res) {
         }
       };
       ripristina(src, CARTELLA_DOCUMENTI);
+      ripristina(path.join(CARTELLA_BACKUP, 'fatture-passive'), cartellaFatturePassive());
+      // registro degli invii allo SdI: si rimette solo se manca del tutto (mai sopra a quello attuale)
+      const regBackup = path.join(CARTELLA_BACKUP, 'config', 'openapi-sdi-registro.json'), regAttuale = path.join(CARTELLA_DATI, 'openapi-sdi-registro.json');
+      if (fs.existsSync(regBackup) && !fs.existsSync(regAttuale)) { fs.copyFileSync(regBackup, regAttuale); n++; }
       scriviLog('Ripristino documenti mancanti dallo specchio di backup: ' + n + ' file.');
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: true, ripristinati: n }));
@@ -2666,6 +2783,15 @@ function gestisciRichiesta(req, res) {
     return;
   }
 
+  // Verifica dei backup (Impostazioni > Dati): fa subito un giro di backup e poi controlla che le copie si
+  // possano davvero rileggere: l'ultimo snapshot dei dati si apre ed è uguale ai dati attuali, nello specchio
+  // ci sono tutti i documenti e le fatture passive, c'è la chiave delle password, la copia esterna è leggibile.
+  if (url === '/api/backup/verifica' && req.method === 'POST') {
+    const rispondiV = (codice, obj) => { res.writeHead(codice, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
+    try { rispondiV(200, Object.assign({ ok: true }, verificaBackup())); }
+    catch (err) { rispondiV(500, { ok: false, errore: err.message }); }
+    return;
+  }
   if (url === '/api/backup/elenco' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify(elencoBackup()));
@@ -3703,6 +3829,9 @@ function gestisciRichiesta(req, res) {
     '/api/portale-fattura-xml': { fn: 'portaleScaricaFattura', scrive: false, args: (d) => [d.token, d.id], errore: 'Fattura non trovata.' },
     '/api/portale-fattura-anteprima': { fn: 'portaleAnteprimaFattura', scrive: false, args: (d) => [d.token, d.fattura], errore: 'La fatturazione dal portale non è attiva.' },
   };
+  // Il cliente attiva l'invio allo SdI e invia le sue fatture: il motore controlla il token e prepara i dati,
+  // il server chiama Openapi con la chiave dello studio (che non esce mai dal server).
+  if ((url === '/api/portale-sdi-attiva' || url === '/api/portale-sdi-invia') && req.method === 'POST') { gestisciPortaleSdi(url, req, res); return; }
   if (AZIONI_PORTALE_AVANZATO[url] && req.method === 'POST') {
     const az = AZIONI_PORTALE_AVANZATO[url];
     leggiCorpoRichiesta(req, (corpo) => {
@@ -3729,9 +3858,348 @@ function gestisciRichiesta(req, res) {
     return;
   }
 
+  // Invio fatture allo SdI tramite Openapi (solo dallo studio, mai dal portale esterno): la chiave sta in openapi-sdi.json.
+  if (url.indexOf('/api/openapi-') === 0) { gestisciOpenapiSdi(url, req, res); return; }
+
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
   res.end('Non trovato');
 }
+
+// ---------------------------------------------------------------------------
+// Openapi (intermediario SdI) - https://console.openapi.com/apis/sdi/documentation
+// La chiave (token Bearer) la inserisce lo studio da Impostazioni > Studio > Fattura elettronica: resta SOLO in
+// openapi-sdi.json accanto ai dati (escluso da git), non finisce in dati-studio.json né nei backup del browser,
+// e al browser torna solo "configurata sì/no" con le ultime 4 cifre.
+// ---------------------------------------------------------------------------
+const FILE_OPENAPI_SDI = path.join(CARTELLA_DATI, 'openapi-sdi.json');
+const DOMINI_OPENAPI_SDI = process.env.STUDIOFY_OPENAPI_SDI_FINTO ? { sandbox: process.env.STUDIOFY_OPENAPI_SDI_FINTO, produzione: process.env.STUDIOFY_OPENAPI_SDI_FINTO } : { sandbox: 'https://test.sdi.openapi.it', produzione: 'https://sdi.openapi.it' }; // il finto solo per i test locali
+// Openapi Company (dati delle aziende dal Registro Imprese): stesso account, chiave a parte facoltativa
+// (un token Openapi vale solo per i servizi/scope scelti quando lo si crea).
+const DOMINI_OPENAPI_COMPANY = process.env.STUDIOFY_OPENAPI_SDI_FINTO ? { sandbox: process.env.STUDIOFY_OPENAPI_SDI_FINTO, produzione: process.env.STUDIOFY_OPENAPI_SDI_FINTO } : { sandbox: 'https://test.company.openapi.com', produzione: 'https://company.openapi.com' };
+function datiAziendaOpenapi(x) {
+  const d = Array.isArray(x) ? x[0] : x;
+  if (!d || typeof d !== 'object') return null;
+  const sede = (d.address && d.address.registeredOffice) || {};
+  const s = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001F]/g, ' ').trim().slice(0, max || 200);
+  const via = s(sede.streetName) || [s(sede.toponym), s(sede.street), s(sede.streetNumber)].filter(Boolean).join(' ');
+  return { ragioneSociale: s(d.companyName, 200), partitaIva: s(d.vatCode, 16), codiceFiscale: s(d.taxCode, 16).toUpperCase(),
+    indirizzo: via.slice(0, 120), cap: s(sede.zipCode, 5), comune: s(sede.town, 80), provincia: s(sede.province, 2).toUpperCase(),
+    codiceDestinatario: /^[A-Z0-9]{7}$/i.test(s(d.sdiCode)) ? s(d.sdiCode).toUpperCase() : '', stato: s(d.activityStatus, 40) };
+}
+function leggiCfgOpenapi() { try { return JSON.parse(fs.readFileSync(FILE_OPENAPI_SDI, 'utf8')) || {}; } catch (e) { return {}; } }
+function chiamaOpenapi(cfg, metodo, percorso, corpo, tipo) {
+  const base = DOMINI_OPENAPI_SDI[cfg.ambiente] || DOMINI_OPENAPI_SDI.sandbox;
+  const headers = { Authorization: 'Bearer ' + cfg.token, Accept: 'application/json' };
+  if (corpo != null) headers['Content-Type'] = tipo || 'application/json';
+  return fetch(base + percorso, { method: metodo, headers, body: corpo == null ? undefined : (typeof corpo === 'string' ? corpo : JSON.stringify(corpo)), signal: AbortSignal.timeout(30000) })
+    .then(async (r) => { let dati = null; const testo = await r.text(); try { dati = JSON.parse(testo); } catch (e) { dati = { testo: testo.slice(0, 500) }; } return { stato: r.status, dati }; });
+}
+function messaggioErroreOpenapi(r) {
+  const d = r.dati || {};
+  if (r.stato === 401 || r.stato === 403) return 'Openapi rifiuta la chiave (' + r.stato + '): controlla che sia giusta, non scaduta, dell\'ambiente scelto (prova/reale) e con i permessi SDI.';
+  return 'Openapi ha risposto ' + r.stato + ': ' + String(d.message || d.error || d.detail || (d.data && d.data.message) || d.testo || 'errore sconosciuto').slice(0, 300);
+}
+function gestisciOpenapiSdi(url, req, res) {
+  const rispondi = (codice, obj) => { res.writeHead(codice, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
+  const statoPubblico = (cfg) => ({ ok: true, configurata: !!cfg.token, ambiente: cfg.ambiente || 'sandbox', fineChiave: cfg.token ? String(cfg.token).slice(-4) : '', salvataIl: cfg.salvataIl || null,
+    companyConfigurata: !!(cfg.tokenCompany || cfg.token), companyChiaveSeparata: !!cfg.tokenCompany, fineChiaveCompany: cfg.tokenCompany ? String(cfg.tokenCompany).slice(-4) : '' });
+  if (url === '/api/openapi-stato' && req.method === 'GET') return rispondi(200, statoPubblico(leggiCfgOpenapi()));
+  if (url === '/api/openapi-registro' && req.method === 'GET') return rispondi(200, registroSdiPubblico());
+  if (req.method !== 'POST') return rispondi(405, { ok: false, errore: 'Metodo non consentito.' });
+  leggiCorpoRichiesta(req, async (corpo) => {
+    let d = {}; try { d = JSON.parse(corpo || '{}') || {}; } catch (e) { return rispondi(400, { ok: false, errore: 'Richiesta non valida.' }); }
+    try {
+      if (url === '/api/openapi-chiave') {
+        const cfg = leggiCfgOpenapi();
+        if (d.cancella) { try { fs.unlinkSync(FILE_OPENAPI_SDI); } catch (e) { /* già assente */ } return rispondi(200, statoPubblico({})); }
+        const token = typeof d.token === 'string' ? d.token.trim() : '';
+        const ambiente = d.ambiente === 'produzione' ? 'produzione' : 'sandbox';
+        if (token && !/^[A-Za-z0-9._\-]{20,4096}$/.test(token)) return rispondi(400, { ok: false, errore: 'La chiave non sembra un token Openapi: copiala per intero dalla console.' });
+        const tokenCompany = typeof d.tokenCompany === 'string' ? d.tokenCompany.trim() : '';
+        if (tokenCompany && !/^[A-Za-z0-9._\-]{20,4096}$/.test(tokenCompany)) return rispondi(400, { ok: false, errore: 'La chiave per i dati aziende non sembra un token Openapi.' });
+        const nuova = { token: token || cfg.token || '', ambiente, salvataIl: new Date().toISOString(), tokenCompany: d.cancellaCompany ? '' : (tokenCompany || cfg.tokenCompany || '') };
+        if (!nuova.tokenCompany) delete nuova.tokenCompany;
+        if (!nuova.token) return rispondi(400, { ok: false, errore: 'Incolla la chiave (token) presa dalla console Openapi.' });
+        fs.writeFileSync(FILE_OPENAPI_SDI, JSON.stringify(nuova, null, 2), { encoding: 'utf8', mode: 0o600 });
+        return rispondi(200, statoPubblico(nuova));
+      }
+      const cfg = leggiCfgOpenapi();
+      if (!cfg.token) return rispondi(400, { ok: false, errore: 'Prima inserisci la chiave Openapi in Impostazioni > Studio > Fattura elettronica.' });
+      if (url === '/api/openapi-azienda') {
+        const id = String(d.id || '').replace(/\s+/g, '').replace(/^IT/i, '').toUpperCase();
+        if (!/^(\d{11}|[A-Z0-9]{16})$/.test(id)) return rispondi(400, { ok: false, errore: 'Scrivi una partita IVA (11 cifre) o un codice fiscale (16 caratteri).' });
+        const base = DOMINI_OPENAPI_COMPANY[cfg.ambiente] || DOMINI_OPENAPI_COMPANY.sandbox;
+        const r = await fetch(base + '/IT-start/' + encodeURIComponent(id), { headers: { Authorization: 'Bearer ' + (cfg.tokenCompany || cfg.token), Accept: 'application/json' }, signal: AbortSignal.timeout(20000) })
+          .then(async (x) => { const t = await x.text(); let j = null; try { j = JSON.parse(t); } catch (e) { j = { testo: t.slice(0, 300) }; } return { stato: x.status, dati: j }; });
+        if (r.stato === 401 || r.stato === 403) return rispondi(200, { ok: false, errore: 'Openapi rifiuta la chiave per i dati aziende: crea nella console Openapi un token con il permesso «GET company.openapi.com/IT-start» (ambiente ' + (cfg.ambiente === 'produzione' ? 'reale' : 'di prova') + ') e incollalo in Impostazioni > Studio > Fattura elettronica.' });
+        if (r.stato === 404) return rispondi(200, { ok: false, errore: 'Nessuna azienda trovata con ' + id + ' nel Registro Imprese.' });
+        if (r.stato >= 300) return rispondi(200, { ok: false, errore: messaggioErroreOpenapi(r) });
+        const az = datiAziendaOpenapi(r.dati && r.dati.data);
+        if (!az || !az.ragioneSociale) return rispondi(200, { ok: false, errore: 'Openapi non ha restituito dati per ' + id + '.' });
+        return rispondi(200, { ok: true, azienda: az, ambiente: cfg.ambiente || 'sandbox' });
+      }
+      if (url === '/api/openapi-prova') {
+        const r = await chiamaOpenapi(cfg, 'GET', '/business_registry_configurations');
+        if (r.stato >= 300) return rispondi(200, { ok: false, errore: messaggioErroreOpenapi(r) });
+        const lista = (r.dati && (r.dati.data || r.dati)) || [];
+        return rispondi(200, { ok: true, aziende: (Array.isArray(lista) ? lista : []).map(x => ({ fiscal_id: x.fiscal_id, name: x.name })) });
+      }
+      if (url === '/api/openapi-configura-azienda') {
+        const fiscalId = String(d.fiscal_id || '').replace(/\s+/g, '').replace(/^IT/i, '').toUpperCase();
+        if (!/^(\d{11}|[A-Z0-9]{16})$/.test(fiscalId) || !d.name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.email || ''))) return rispondi(400, { ok: false, errore: 'Servono P.IVA, nome ed email validi.' });
+        const r = await chiamaOpenapi(cfg, 'POST', '/business_registry_configurations', { fiscal_id: fiscalId, name: String(d.name).slice(0, 200), email: String(d.email).slice(0, 120), apply_signature: !!d.apply_signature, apply_legal_storage: !!d.apply_legal_storage });
+        if (r.stato >= 300) return rispondi(200, { ok: false, errore: messaggioErroreOpenapi(r) });
+        return rispondi(200, { ok: true });
+      }
+      if (url === '/api/openapi-invia-fattura') {
+        const xml = typeof d.xml === 'string' ? d.xml : '';
+        if (!/^<\?xml[\s\S]*<p:FatturaElettronica[\s\S]*<\/p:FatturaElettronica>\s*$/.test(xml) || xml.length > 5 * 1024 * 1024) return rispondi(400, { ok: false, errore: 'XML della fattura non valido.' });
+        const r = await chiamaOpenapi(cfg, 'POST', d.firma ? '/invoices_signature' : '/invoices', xml, 'application/xml');
+        if (r.stato >= 300) return rispondi(200, { ok: false, errore: messaggioErroreOpenapi(r) });
+        const uuid = (r.dati && ((r.dati.data && r.dati.data.uuid) || r.dati.uuid)) || null;
+        scriviLog('Fattura inviata allo SdI via Openapi (' + (cfg.ambiente || 'sandbox') + ')' + (uuid ? ' uuid ' + uuid : ''));
+        if (uuid) {
+          const rif = d.rif && typeof d.rif === 'object' ? { tipo: String(d.rif.tipo || '').slice(0, 30), id: String(d.rif.id || '').slice(0, 80) } : null;
+          registroSdi().inviate.unshift({ uuid, ambiente: cfg.ambiente || 'sandbox', inviataIl: new Date().toISOString(), descrizione: String(d.descrizione || '').slice(0, 300), rif, marking: null, notifiche: [] });
+          salvaRegistroSdi();
+        }
+        return rispondi(200, { ok: true, uuid, ambiente: cfg.ambiente || 'sandbox' });
+      }
+      if (url === '/api/openapi-sincronizza') {
+        const esito = await sincronizzaSdi('manuale');
+        if (esito && esito.errore) return rispondi(200, Object.assign(registroSdiPubblico(), { ok: false, errore: esito.errore }));
+        return rispondi(200, Object.assign(registroSdiPubblico(), { esito }));
+      }
+      if (url === '/api/openapi-inviata-risolta') {
+        const f = registroSdi().inviate.find(x => x.uuid === String(d.uuid || ''));
+        if (!f) return rispondi(404, { ok: false, errore: 'Invio non trovato.' });
+        f.risoltaIl = d.risolta === false ? null : new Date().toISOString(); salvaRegistroSdi();
+        return rispondi(200, { ok: true });
+      }
+      if (url === '/api/openapi-ricevuta') {
+        const f = registroSdi().ricevute.find(x => x.uuid === String(d.uuid || ''));
+        if (!f) return rispondi(404, { ok: false, errore: 'Fattura ricevuta non trovata.' });
+        if (d.registrata !== undefined) { f.registrataIl = d.registrata ? new Date().toISOString() : null; salvaRegistroSdi(); return rispondi(200, { ok: true }); }
+        if (d.formato === 'html') {
+          const r = await scaricaDocumentoOpenapi(cfg, f.uuid, 'text/html');
+          if (r.stato >= 300) return rispondi(200, { ok: false, errore: messaggioErroreOpenapi({ stato: r.stato, dati: { testo: r.testo } }) });
+          return rispondi(200, { ok: true, html: r.testo });
+        }
+        let xml = '';
+        try { xml = fs.readFileSync(path.join(CARTELLA_FATTURE_PASSIVE, f.file), 'utf8'); } catch (e) {
+          const r = await scaricaDocumentoOpenapi(cfg, f.uuid, 'application/xml');
+          if (r.stato >= 300) return rispondi(200, { ok: false, errore: messaggioErroreOpenapi({ stato: r.stato, dati: { testo: r.testo } }) });
+          xml = r.testo;
+        }
+        return rispondi(200, { ok: true, xml, nomeFile: path.basename(f.file || (f.uuid + '.xml')) });
+      }
+      if (url === '/api/openapi-esito') {
+        const uuid = String(d.uuid || '').replace(/[^A-Za-z0-9-]/g, '');
+        if (!uuid) return rispondi(400, { ok: false, errore: 'Fattura non indicata.' });
+        const r = await chiamaOpenapi(cfg, 'GET', '/invoices/' + uuid);
+        if (r.stato >= 300) return rispondi(200, { ok: false, errore: messaggioErroreOpenapi(r) });
+        const f = (r.dati && (r.dati.data || r.dati)) || {};
+        return rispondi(200, { ok: true, marking: f.marking || null, notifiche: f.notifications || null });
+      }
+      return rispondi(404, { ok: false, errore: 'Non trovato.' });
+    } catch (err) {
+      console.error('[openapi] errore:', err.message);
+      return rispondi(502, { ok: false, errore: 'Openapi non raggiungibile: ' + err.message });
+    }
+  });
+}
+
+// Portale: attivazione dell'invio allo SdI e invio di una fattura del cliente (vedi gestionale-23-fatture-clienti.js).
+const invioSdiPortaleInCorso = new Set(); // id fattura: niente doppi invii se il cliente tocca due volte
+function gestisciPortaleSdi(url, req, res) {
+  const rispondi = (codice, oggetto) => { res.writeHead(codice, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(oggetto)); };
+  leggiCorpoRichiesta(req, async (corpo) => {
+    let d; try { d = JSON.parse(corpo); } catch (e) { return rispondi(400, { ok: false, errore: 'Richiesta non valida.' }); }
+    if (!d || typeof d.token !== 'string' || !d.token.trim()) return rispondi(400, { ok: false, errore: 'Richiesta non valida.' });
+    const token = d.token.trim();
+    const cfg = leggiCfgOpenapi();
+    if (!cfg.token) return rispondi(503, { ok: false, errore: 'Il servizio di invio allo SdI non è ancora attivo presso lo studio.' });
+    const ambiente = cfg.ambiente || 'sandbox';
+    const { win, errore } = motorePortale();
+    if (!win) { console.error('[gestionale] Portale SdI non disponibile:', errore); return rispondi(503, { ok: false, errore: 'Il servizio non è al momento disponibile. Riprova più tardi.' }); }
+    const chiamaMotore = (fn, ...args) => { ricaricaDatiMotorePortale(win); return win[fn](...args); };
+    let idInCorso = null;
+    try {
+      if (url === '/api/portale-sdi-attiva') {
+        const r = chiamaMotore('portaleRichiestaAttivazioneSdi', token, !!d.accettaCosti);
+        if (!r) return rispondi(404, { ok: false, errore: 'Funzione non disponibile.' });
+        if (r.errori) return rispondi(400, { ok: false, errore: r.errori.join(' ') });
+        const q = r.richiesta;
+        const elenco = await chiamaOpenapi(cfg, 'GET', '/business_registry_configurations');
+        const gia = elenco.stato < 300 && Array.isArray(elenco.dati && elenco.dati.data) && elenco.dati.data.some(x => String(x.fiscal_id) === q.fiscal_id);
+        if (!gia) {
+          const c = await chiamaOpenapi(cfg, 'POST', '/business_registry_configurations', q);
+          if (c.stato >= 300) { console.error('[openapi] attivazione cliente:', messaggioErroreOpenapi(c)); return rispondi(400, { ok: false, errore: 'Registrazione non riuscita: ' + messaggioErroreOpenapi(c).replace(/^Openapi ha risposto d+: /, '') + ' Se il problema resta, scrivi allo studio.' }); }
+        }
+        const ok = chiamaMotore('portaleConfermaAttivazioneSdi', token, ambiente);
+        scriviDati(win.getSTATE()); notificaClientiSSE(null);
+        scriviLog('Portale: attivato invio SdI per P.IVA ' + q.fiscal_id + ' (' + ambiente + ')');
+        return rispondi(200, Object.assign({ ok: true, ambiente }, ok && ok.risposta));
+      }
+      // invio di una fattura
+      const id = String(d.id || '');
+      if (invioSdiPortaleInCorso.has(id)) return rispondi(409, { ok: false, errore: 'Invio già in corso per questa fattura.' });
+      invioSdiPortaleInCorso.add(id); idInCorso = id;
+      const p = chiamaMotore('portalePreparaInvioSdi', token, id, ambiente);
+      if (!p) return rispondi(404, { ok: false, errore: 'Fattura non trovata.' });
+      if (p.errori) return rispondi(400, { ok: false, errore: p.errori.join(' ') });
+      const r = await chiamaOpenapi(cfg, 'POST', '/invoices', p.risposta.xml, 'application/xml');
+      if (r.stato >= 300) return rispondi(400, { ok: false, errore: 'Lo SdI (tramite Openapi) non ha accettato la fattura: ' + messaggioErroreOpenapi(r).replace(/^Openapi ha risposto d+: /, '') });
+      const uuid = (r.dati && ((r.dati.data && r.dati.data.uuid) || r.dati.uuid)) || null;
+      if (uuid) { registroSdi().inviate.unshift({ uuid, ambiente, inviataIl: new Date().toISOString(), descrizione: p.risposta.descrizione, rif: { tipo: 'fattcli', id }, marking: null, notifiche: [] }); salvaRegistroSdi(); }
+      chiamaMotore('portaleRegistraInvioSdi', token, id, uuid, ambiente);
+      scriviDati(win.getSTATE()); notificaClientiSSE(null);
+      scriviLog('Portale: fattura ' + id + ' inviata allo SdI (' + ambiente + ')' + (uuid ? ' uuid ' + uuid : ''));
+      return rispondi(200, { ok: true, ambiente, uuid });
+    } catch (err) {
+      console.error('[openapi] portale:', err.message);
+      return rispondi(502, { ok: false, errore: 'Il servizio di invio non risponde: riprova tra qualche minuto.' });
+    } finally {
+      if (idInCorso) invioSdiPortaleInCorso.delete(idInCorso);
+    }
+  });
+}
+
+// Registro SdI: fatture inviate con il loro esito (consegnata, scartata...) e fatture passive dei fornitori.
+// Un solo oggetto in memoria (niente scritture perse tra invio e sincronizzazione), salvato in openapi-sdi-registro.json.
+// Gli XML ricevuti stanno in fatture-passive/ accanto ai dati (escluso da git, MAI nelle cartelle dei clienti).
+const FILE_REGISTRO_SDI = path.join(CARTELLA_DATI, 'openapi-sdi-registro.json');
+const CARTELLA_FATTURE_PASSIVE = path.join(CARTELLA_DATI, 'fatture-passive');
+const ESITI_SDI_FINALI = ['delivered', 'delivered-pa', 'rejected', 'not-delivered', 'accepted-pa', 'rejected-pa', 'deadline-terms'];
+let REGISTRO_SDI = null;
+let SDI_SYNC_IN_CORSO = null;
+function registroSdi() {
+  if (!REGISTRO_SDI) {
+    try { REGISTRO_SDI = JSON.parse(fs.readFileSync(FILE_REGISTRO_SDI, 'utf8')) || {}; } catch (e) { REGISTRO_SDI = {}; }
+    if (!Array.isArray(REGISTRO_SDI.inviate)) REGISTRO_SDI.inviate = [];
+    if (!Array.isArray(REGISTRO_SDI.ricevute)) REGISTRO_SDI.ricevute = [];
+  }
+  return REGISTRO_SDI;
+}
+function salvaRegistroSdi() {
+  const reg = registroSdi();
+  if (reg.inviate.length > 2000) reg.inviate.length = 2000;
+  const tmp = FILE_REGISTRO_SDI + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(reg, null, 2), 'utf8');
+  fs.renameSync(tmp, FILE_REGISTRO_SDI);
+}
+function registroSdiPubblico() {
+  const reg = registroSdi();
+  return { ok: true, inviate: reg.inviate.slice(0, 200), ricevute: reg.ricevute.slice(0, 500), ultimaSync: reg.ultimaSync || null, inCorso: !!SDI_SYNC_IN_CORSO };
+}
+function decodificaEntitaXml(s) {
+  return String(s || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(Number(n))).replace(/&amp;/g, '&');
+}
+function sezioneXml(xml, tag) { const m = new RegExp('<(?:[\\w-]+:)?' + tag + '(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w-]+:)?' + tag + '>').exec(xml || ''); return m ? m[1] : ''; }
+function testoXml(xml, tag) { return decodificaEntitaXml(sezioneXml(xml, tag).trim()); }
+function datiFatturaPassiva(xml) {
+  const ced = sezioneXml(xml, 'CedentePrestatore');
+  const ces = sezioneXml(xml, 'CessionarioCommittente');
+  const gen = sezioneXml(xml, 'DatiGeneraliDocumento');
+  const nome = testoXml(ced, 'Denominazione') || (testoXml(ced, 'Nome') + ' ' + testoXml(ced, 'Cognome')).trim();
+  const totale = Number(testoXml(gen, 'ImportoTotaleDocumento'));
+  return {
+    fornitore: nome || 'Fornitore', piva: testoXml(sezioneXml(ced, 'IdFiscaleIVA'), 'IdCodice') || testoXml(ced, 'CodiceFiscale'),
+    tipoDocumento: testoXml(gen, 'TipoDocumento'), numero: testoXml(gen, 'Numero'), dataFattura: testoXml(gen, 'Data'),
+    totale: Number.isFinite(totale) && testoXml(gen, 'ImportoTotaleDocumento') !== '' ? totale : null,
+    // a chi è intestata: se su Openapi ci sono più P.IVA (studio e clienti), il gestionale mostra allo studio solo le sue
+    destinatarioPiva: testoXml(sezioneXml(ces, 'IdFiscaleIVA'), 'IdCodice'), destinatarioCf: testoXml(ces, 'CodiceFiscale').toUpperCase(),
+  };
+}
+function scaricaDocumentoOpenapi(cfg, uuid, accept) {
+  const base = DOMINI_OPENAPI_SDI[cfg.ambiente] || DOMINI_OPENAPI_SDI.sandbox;
+  return fetch(base + '/invoices_download/' + encodeURIComponent(uuid), { headers: { Authorization: 'Bearer ' + cfg.token, Accept: accept }, signal: AbortSignal.timeout(30000) })
+    .then(async (r) => ({ stato: r.status, testo: await r.text() }));
+}
+function erroriNotificaSdi(msg) {
+  const e = msg && msg.lista_errori && msg.lista_errori.Errore;
+  return (Array.isArray(e) ? e : (e ? [e] : [])).map(x => ({ codice: String(x.Codice || ''), descrizione: String(x.Descrizione || '') }));
+}
+async function aggiornaEsitiSdi(cfg) {
+  const amb = cfg.ambiente || 'sandbox';
+  let cambiate = 0;
+  for (const f of registroSdi().inviate) {
+    if (f.ambiente !== amb || !f.uuid || ESITI_SDI_FINALI.includes(f.marking)) continue;
+    if (Date.now() - new Date(f.inviataIl).getTime() > 60 * 86400000) continue; // dopo 60 giorni senza esito smetto di chiedere (si vede comunque «in attesa»)
+    const r = await chiamaOpenapi(cfg, 'GET', '/invoices/' + encodeURIComponent(f.uuid));
+    f.controllataIl = new Date().toISOString();
+    if (r.stato >= 300) { f.ultimoErrore = messaggioErroreOpenapi(r); continue; }
+    const d = (r.dati && (r.dati.data || r.dati)) || {};
+    f.ultimoErrore = null;
+    if ((d.marking || null) === f.marking) continue;
+    f.marking = d.marking || null; f.notice = d.notice || null; f.esitoIl = new Date().toISOString(); cambiate++;
+    const n = await chiamaOpenapi(cfg, 'GET', '/invoices_notifications/' + encodeURIComponent(f.uuid));
+    const lista = n.stato < 300 && n.dati && Array.isArray(n.dati.data) ? n.dati.data : [];
+    if (lista.length) f.notifiche = lista.map(x => ({ tipo: x.type, data: x.created_at, errori: erroriNotificaSdi(x.message) }));
+    scriviLog('Esito SdI ' + f.uuid + ': ' + f.marking);
+  }
+  return cambiate;
+}
+async function scaricaFatturePassiveSdi(cfg) {
+  const reg = registroSdi();
+  const amb = cfg.ambiente || 'sandbox';
+  const note = new Set(reg.ricevute.filter(x => x.ambiente === amb).map(x => x.uuid));
+  const ultima = reg.ultimaRicezione && reg.ultimaRicezione[amb];
+  const dopo = ultima ? new Date(new Date(ultima).getTime() - 3 * 86400000).toISOString().slice(0, 10) : null;
+  let nuove = 0;
+  for (let pagina = 1; pagina <= 20; pagina++) {
+    const r = await chiamaOpenapi(cfg, 'GET', '/invoices?type=1&itemsPerPage=30&page=' + pagina + (dopo ? '&' + encodeURIComponent('createdAt[after]') + '=' + dopo : ''));
+    if (r.stato >= 300) throw new Error(messaggioErroreOpenapi(r));
+    const lista = (r.dati && Array.isArray(r.dati.data)) ? r.dati.data : [];
+    for (const f of lista) {
+      if (!f.uuid || note.has(f.uuid)) continue;
+      const x = await scaricaDocumentoOpenapi(cfg, f.uuid, 'application/xml');
+      if (x.stato >= 300 || x.testo.indexOf('FatturaElettronica') < 0) continue; // riprova alla prossima sincronizzazione
+      const info = datiFatturaPassiva(x.testo);
+      const anno = (info.dataFattura || String(f.created_at || '') || new Date().toISOString()).slice(0, 4);
+      const pulisci = (s) => String(s || '').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
+      const rel = path.join(amb === 'produzione' ? '' : 'prova', anno, [info.dataFattura || 'senza-data', pulisci(info.fornitore), pulisci(info.numero), f.uuid.slice(0, 8)].filter(Boolean).join('_') + '.xml');
+      fs.mkdirSync(path.dirname(path.join(CARTELLA_FATTURE_PASSIVE, rel)), { recursive: true });
+      fs.writeFileSync(path.join(CARTELLA_FATTURE_PASSIVE, rel), x.testo, 'utf8');
+      reg.ricevute.unshift(Object.assign({ uuid: f.uuid, ambiente: amb, ricevutaIl: f.created_at || new Date().toISOString(), scaricataIl: new Date().toISOString(), file: rel, registrataIl: null }, info));
+      note.add(f.uuid); nuove++;
+      salvaRegistroSdi();
+    }
+    if (!r.dati || !r.dati.hasMore || !lista.length) break;
+  }
+  reg.ultimaRicezione = Object.assign({}, reg.ultimaRicezione, { [amb]: new Date().toISOString() });
+  reg.ricevute.sort((a, b) => String(b.ricevutaIl).localeCompare(String(a.ricevutaIl)));
+  if (nuove) scriviLog('Fatture passive scaricate da Openapi: ' + nuove);
+  return nuove;
+}
+// Esiti + fatture passive. Una sola alla volta: chi arriva mentre gira aspetta la stessa.
+function applicaEsitiSdiAlMotore() {
+  const { win } = motorePortale();
+  if (!win || typeof win.applicaEsitiSdiAlleFatture !== 'function') return;
+  ricaricaDatiMotorePortale(win);
+  if (win.applicaEsitiSdiAlleFatture(registroSdi().inviate)) { scriviDati(win.getSTATE()); notificaClientiSSE(null); }
+}
+function sincronizzaSdi(motivo) {
+  const cfg = leggiCfgOpenapi();
+  if (!cfg.token) return Promise.resolve(null);
+  if (SDI_SYNC_IN_CORSO) return SDI_SYNC_IN_CORSO;
+  SDI_SYNC_IN_CORSO = (async () => {
+    const esito = { motivo, quando: new Date().toISOString(), ambiente: cfg.ambiente || 'sandbox', esitiCambiati: 0, nuoveRicevute: 0, errore: null };
+    try { esito.esitiCambiati = await aggiornaEsitiSdi(cfg); } catch (e) { esito.errore = 'Esiti: ' + e.message; }
+    // gli esiti vanno anche sulle fatture del portale (il cliente vede «scartata» anche se nessun browser dello studio è aperto)
+    try { applicaEsitiSdiAlMotore(); } catch (e) { console.error('[openapi] esiti sulle fatture:', e.message); }
+    try { esito.nuoveRicevute = await scaricaFatturePassiveSdi(cfg); } catch (e) { esito.errore = (esito.errore ? esito.errore + ' · ' : '') + 'Fatture ricevute: ' + e.message; }
+    registroSdi().ultimaSync = esito;
+    salvaRegistroSdi();
+    return esito;
+  })().finally(() => { SDI_SYNC_IN_CORSO = null; });
+  return SDI_SYNC_IN_CORSO;
+}
+// In automatico ogni 30 minuti (e un minuto dopo l'avvio), solo se la chiave è inserita.
+const SDI_SYNC_OGNI_MS = 30 * 60 * 1000;
+setTimeout(() => { sincronizzaSdi('avvio').catch(e => console.error('[openapi] sync:', e.message)); }, 60 * 1000).unref();
+setInterval(() => { sincronizzaSdi('automatica').catch(e => console.error('[openapi] sync:', e.message)); }, SDI_SYNC_OGNI_MS).unref();
 
 // Anti "DNS rebinding": un sito malevolo puo' far puntare un proprio nome a questo PC. Si accettano
 // solo richieste fatte a localhost, a un indirizzo IP, al nome di questo computer o a un nome .local.
@@ -3818,7 +4286,8 @@ function richiestaLocale(req) {
 }
 function leggiCookie(req, nome) {
   const m = String(req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith(nome + '='));
-  return m ? decodeURIComponent(m.slice(nome.length + 1)) : '';
+  if (!m) return '';
+  try { return decodeURIComponent(m.slice(nome.length + 1)); } catch (e) { return ''; } // cookie con codifica non valida: come assente, senza far cadere il server
 }
 function dispositivoLanValido(req) {
   const tok = leggiCookie(req, COOKIE_DISPOSITIVO);
@@ -3908,7 +4377,7 @@ const server = http.createServer((req, res) => {
 // free non è più un problema. Chi ha già un piano ngrok a pagamento con più domini può
 // comunque continuare a usare solo questa porta - ngrok la raggiunge lo stesso.
 // ---------------------------------------------------------------------------
-const PORTA_ESTERNA = 8421;
+const PORTA_ESTERNA = Number(process.env.STUDIOFY_PORTA_ESTERNA) || 8421; // variabile solo per i test (un server di prova accanto a quello vero)
 const FILE_ACCESSO_ESTERNO = path.join(CARTELLA_DATI, 'accesso-esterno.json');
 
 // Password personale opzionale per referente (vedi commento su sessioneAttivaPerNome più sopra) -
@@ -4169,7 +4638,22 @@ function creaServerEsterno() {
     // login del collaboratore. Se non configurato (utente/password vuoti) autenticazioneBasicOk
     // restituisce sempre false: l'accesso resta di fatto disattivato, senza bisogno di un listener
     // separato da aprire/chiudere come prima.
+    // SICUREZZA (controllo generale 2026-12-03): blocco dopo 5 password sbagliate, come per il login in rete
+    // locale. Dietro ngrok tutte le richieste arrivano da 127.0.0.1, quindi l'IP vero è l'ULTIMO valore di
+    // X-Forwarded-For (quello aggiunto da ngrok; i valori prima possono essere inventati da chi chiama).
+    const xff = String(req.headers['x-forwarded-for'] || '').split(',').map(x => x.trim()).filter(Boolean);
+    const chiaveLogin = 'esterno:' + (xff.length ? xff[xff.length - 1] : ip);
+    const blocco = tentativiLoginBloccati(chiaveLogin);
+    if (blocco) {
+      res.writeHead(429, { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': String(Math.ceil(blocco / 1000)) });
+      res.end('Troppi tentativi errati. Riprova tra ' + Math.ceil(blocco / 60000) + ' minuti.');
+      return;
+    }
     if (!autenticazioneBasicOk(req, 'team')) {
+      if (req.headers['authorization']) {
+        registraErroreLogin(chiaveLogin);
+        if (tentativiLoginBloccati(chiaveLogin)) scriviLog('Accesso esterno: 5 password errate da ' + chiaveLogin.slice(8) + ', bloccato per 5 minuti.');
+      }
       chiediBasicAuth(res, 'Accesso Studiofy');
       return;
     }
