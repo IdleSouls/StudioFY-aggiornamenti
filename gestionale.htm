@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studiofy</title>
+<meta name="theme-color" content="#001D3D">
+<script>try{var h=document.documentElement;if(!/^https?:$/.test(location.protocol))h.classList.add("app-pronta");else setTimeout(function(){if(!window.__attesaScelta)document.documentElement.classList.add("app-pronta")},8000);}catch(e){document.documentElement.classList.add("app-pronta");}</script>
+<style>html:not(.app-pronta) #sidebar,html:not(.app-pronta) #main{display:none!important}html:not(.app-pronta){min-height:100vh;background:#001D3D}html:not(.app-pronta) body{min-height:100vh;background:#001D3D!important}</style>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- SheetJS: lettura/scrittura file Excel (.xlsx) lato client. Usata solo per l'import bilanci
+     e l'import contabilità/prima nota; se manca internet o il CDN è bloccato, l'app resta
+     comunque utilizzabile al 100% con i file .csv (nessuna dipendenza esterna richiesta). -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="gestionale.css">
+</head>
+<body>
+<svg class="pa-defs" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- atmosfera -->
+    <radialGradient id="pa-g-cielo" gradientUnits="userSpaceOnUse" cx="800" cy="400" r="1000">
+      <stop offset="0" class="pa-c-blu" stop-opacity=".4"/>
+      <stop offset=".5" class="pa-c-blu" stop-opacity=".12"/>
+      <stop offset="1" class="pa-c-blu" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pa-g-pavimento" gradientUnits="userSpaceOnUse" x1="0" y1="612" x2="0" y2="900">
+      <stop offset="0" class="pa-c-blu" stop-opacity="0"/>
+      <stop offset=".11" class="pa-c-blu" stop-opacity=".2"/>
+      <stop offset=".5" class="pa-c-blu" stop-opacity=".07"/>
+      <stop offset="1" class="pa-c-blu" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="pa-g-b-blu">
+      <stop offset="0" class="pa-c-blu" stop-opacity="1"/>
+      <stop offset=".45" class="pa-c-blu" stop-opacity=".35"/>
+      <stop offset="1" class="pa-c-blu" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pa-g-b-luce">
+      <stop offset="0" class="pa-c-luce" stop-opacity="1"/>
+      <stop offset=".35" class="pa-c-ciano" stop-opacity=".4"/>
+      <stop offset="1" class="pa-c-ciano" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pa-g-b-viola">
+      <stop offset="0" class="pa-c-lilla" stop-opacity=".9"/>
+      <stop offset=".5" class="pa-c-viola" stop-opacity=".3"/>
+      <stop offset="1" class="pa-c-viola" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pa-g-fascio">
+      <stop offset="0" class="pa-c-luce" stop-opacity=".8"/>
+      <stop offset=".3" class="pa-c-ciano" stop-opacity=".34"/>
+      <stop offset=".65" class="pa-c-blu" stop-opacity=".14"/>
+      <stop offset="1" class="pa-c-blu" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- facce della piramide -->
+    <linearGradient id="pa-g-f1" gradientUnits="userSpaceOnUse" x1="800" y1="210" x2="640" y2="490">
+      <stop offset="0" class="pa-c-blu"/><stop offset=".95" class="pa-c-ciano"/>
+    </linearGradient>
+    <linearGradient id="pa-g-f2" gradientUnits="userSpaceOnUse" x1="805" y1="215" x2="965" y2="495">
+      <stop offset="0" class="pa-c-lilla"/><stop offset=".5" class="pa-c-lilla"/><stop offset="1" class="pa-c-viola"/>
+    </linearGradient>
+    <linearGradient id="pa-g-f3" gradientUnits="userSpaceOnUse" x1="610" y1="498" x2="800" y2="560">
+      <stop offset="0" class="pa-c-ciano"/><stop offset=".35" class="pa-c-blu"/><stop offset="1" class="pa-c-fondo"/>
+    </linearGradient>
+    <linearGradient id="pa-g-f4" gradientUnits="userSpaceOnUse" x1="800" y1="470" x2="978" y2="500">
+      <stop offset="0" class="pa-c-fondo"/><stop offset="1" class="pa-c-viola"/>
+    </linearGradient>
+    <linearGradient id="pa-g-bordo" gradientUnits="userSpaceOnUse" x1="606" y1="0" x2="980" y2="0">
+      <stop offset="0" class="pa-c-ciano"/><stop offset=".5" class="pa-c-luce"/><stop offset="1" class="pa-c-lilla"/>
+    </linearGradient>
+
+    <!-- arcobaleno: sfuma lungo la direzione di uscita -->
+    <linearGradient id="pa-g-arco-sfuma" gradientUnits="userSpaceOnUse" x1="928" y1="396" x2="1340" y2="571">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".08" stop-color="#fff" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="pa-m-arco" maskUnits="userSpaceOnUse" x="860" y="320" width="600" height="400">
+      <rect x="860" y="320" width="600" height="400" fill="url(#pa-g-arco-sfuma)"/>
+    </mask>
+    <filter id="pa-f-arco" filterUnits="userSpaceOnUse" x="860" y="320" width="600" height="400">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+
+    <!-- riflesso -->
+    <linearGradient id="pa-g-rifl-sfuma" gradientUnits="userSpaceOnUse" x1="0" y1="646" x2="0" y2="885">
+      <stop offset="0" stop-color="#fff" stop-opacity=".62"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="pa-m-riflesso" maskUnits="userSpaceOnUse" x="540" y="620" width="520" height="280">
+      <rect x="540" y="620" width="520" height="280" fill="url(#pa-g-rifl-sfuma)"/>
+    </mask>
+    <filter id="pa-f-riflesso" filterUnits="userSpaceOnUse" x="540" y="620" width="520" height="300">
+      <feGaussianBlur stdDeviation="5 14"/>
+    </filter>
+    <filter id="pa-f-alone" filterUnits="userSpaceOnUse" x="540" y="140" width="500" height="500">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+</svg>
+
+<template id="pa-scena-tpl">
+  <!-- 1 · sfondo e pavimento -->
+  <svg class="pa-l pa-l-sfondo" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect class="pa-base" width="1600" height="900"/>
+    <rect width="1600" height="900" fill="url(#pa-g-cielo)"/>
+    <rect y="612" width="1600" height="288" fill="url(#pa-g-pavimento)"/>
+    <ellipse cx="800" cy="642" rx="760" ry="20" fill="url(#pa-g-b-blu)" opacity=".3"/>
+  </svg>
+
+  <!-- 2 · fascio di luce da sinistra in alto -->
+  <svg class="pa-l pa-l-fascio" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g transform="translate(300 40) rotate(49)">
+      <ellipse cx="120" cy="0" rx="640" ry="170" fill="url(#pa-g-fascio)" opacity=".75"/>
+      <ellipse cx="200" cy="-72" rx="560" ry="26" fill="url(#pa-g-fascio)" opacity=".5"/>
+      <ellipse cx="150" cy="96" rx="480" ry="30" fill="url(#pa-g-fascio)" opacity=".38"/>
+      <ellipse cx="232" cy="0" rx="290" ry="14" fill="url(#pa-g-fascio)" opacity=".8"/>
+    </g>
+    <g class="pa-lampo">
+      <circle cx="628" cy="420" r="72" fill="url(#pa-g-b-luce)" opacity=".8"/>
+      <ellipse cx="628" cy="420" rx="135" ry="5" fill="url(#pa-g-b-luce)" opacity=".75"/>
+    </g>
+  </svg>
+
+  <!-- 3 · nebbia luminosa -->
+  <svg class="pa-l pa-l-nebbia" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <circle cx="800" cy="400" r="340" fill="url(#pa-g-b-blu)" opacity=".4"/>
+    <ellipse cx="560" cy="470" rx="300" ry="150" fill="url(#pa-g-b-blu)" opacity=".2"/>
+    <ellipse cx="800" cy="655" rx="430" ry="56" fill="url(#pa-g-b-blu)" opacity=".42"/>
+  </svg>
+
+  <!-- 4 · arcobaleno in uscita a destra -->
+  <svg class="pa-l pa-l-arco" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g mask="url(#pa-m-arco)" filter="url(#pa-f-arco)">
+      <polygon points="926,392 1353,510 1348,527" fill="#9b6bff"/>
+      <polygon points="926,394 1348,527 1343,544" fill="#5b7bff"/>
+      <polygon points="927,395 1343,544 1336,560" fill="#3fc8f5"/>
+      <polygon points="928,396 1336,560 1329,576" fill="#4be0a0"/>
+      <polygon points="929,397 1329,576 1322,592" fill="#f5e36a"/>
+      <polygon points="930,398 1322,592 1314,608" fill="#ffab5e"/>
+      <polygon points="930,400 1314,608 1305,623" fill="#ff6f7d"/>
+    </g>
+    <circle cx="940" cy="400" r="70" fill="url(#pa-g-b-viola)" opacity=".55"/>
+  </svg>
+
+  <!-- 5 · riflesso sul pavimento -->
+  <svg class="pa-l pa-l-riflesso" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g mask="url(#pa-m-riflesso)" filter="url(#pa-f-riflesso)">
+      <g transform="translate(0 1240) scale(1 -1)">
+        <polygon points="800,200 606,498 800,410" fill="url(#pa-g-f1)"/>
+        <polygon points="800,200 800,410 980,498" fill="url(#pa-g-f2)"/>
+        <polygon points="606,498 800,410 800,580" fill="url(#pa-g-f3)"/>
+        <polygon points="800,410 980,498 800,580" fill="url(#pa-g-f4)"/>
+      </g>
+    </g>
+  </svg>
+
+  <!-- 6 · alone dei bordi -->
+  <svg class="pa-l pa-l-alone" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M800 200 606 498 800 580 980 498Z" fill="none" stroke="url(#pa-g-bordo)" stroke-width="12"
+          stroke-linejoin="round" filter="url(#pa-f-alone)" opacity=".75"/>
+  </svg>
+
+  <!-- 7 · piramide -->
+  <svg class="pa-l pa-l-piramide" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path class="pa-buio" d="M800 200 606 498 800 580 980 498Z"/>
+    <polygon class="pa-f pa-f1" points="800,200 606,498 800,410" fill="url(#pa-g-f1)"/>
+    <polygon class="pa-f pa-f2" points="800,200 800,410 980,498" fill="url(#pa-g-f2)"/>
+    <polygon class="pa-f pa-f3" points="606,498 800,410 800,580" fill="url(#pa-g-f3)"/>
+    <polygon class="pa-f pa-f4" points="800,410 980,498 800,580" fill="url(#pa-g-f4)"/>
+    <g transform="translate(640 428) rotate(-6.3)">
+      <g class="pa-raggio">
+        <rect class="pa-luce-fill" x="0" y="-5" width="290" height="10" opacity=".1"/>
+        <rect class="pa-luce-fill" x="0" y="-1.2" width="290" height="2.4" opacity=".5"/>
+      </g>
+    </g>
+    <g class="pa-bordi" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M800 200V580M606 498 800 410 980 498" stroke="#fff" stroke-opacity=".34" stroke-width="1.5"/>
+      <path d="M800 200 606 498 800 580 980 498Z" stroke="url(#pa-g-bordo)" stroke-width="2.6"/>
+    </g>
+  </svg>
+
+  <!-- 8 · nome (solo splash) -->
+  <svg class="pa-l pa-l-nome" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <text class="pa-nome" x="807" y="772" text-anchor="middle">Studiofy</text>
+  </svg>
+
+  <!-- 9 · particelle (solo idle) -->
+  <i class="pa-p" style="--x:24%;--y:30%;--s:4px;--o:.4;--d:15s;--r:-2s;--dx:34px;--dy:28px"></i>
+  <i class="pa-p" style="--x:33%;--y:44%;--s:3px;--o:.32;--d:19s;--r:-9s;--dx:26px;--dy:-18px"></i>
+  <i class="pa-p" style="--x:40%;--y:26%;--s:5px;--o:.28;--d:17s;--r:-5s;--dx:-20px;--dy:30px"></i>
+  <i class="pa-p" style="--x:46%;--y:60%;--s:3px;--o:.3;--d:21s;--r:-13s;--dx:22px;--dy:-26px"></i>
+  <i class="pa-p" style="--x:57%;--y:22%;--s:3px;--o:.26;--d:18s;--r:-7s;--dx:-28px;--dy:20px"></i>
+  <i class="pa-p" style="--x:63%;--y:53%;--s:4px;--o:.34;--d:16s;--r:-11s;--dx:30px;--dy:16px"></i>
+  <i class="pa-p" style="--x:70%;--y:38%;--s:3px;--o:.24;--d:22s;--r:-4s;--dx:24px;--dy:-22px"></i>
+  <i class="pa-p" style="--x:30%;--y:63%;--s:3px;--o:.22;--d:20s;--r:-16s;--dx:-24px;--dy:-20px"></i>
+</template>
+<!-- Scena animata persistente: parte come splash e, se serve la scelta utente, resta DIETRO al pannello senza mai ripartire;
+     altrimenti si dissolve. window.studiofySplashFine() la chiude prima. Un solo <video> per tutta la vita della pagina. -->
+<div class="pa-splash" id="paScena" data-stato="off" role="presentation"><div class="pa-scena"></div></div>
+<script>
+(function () {
+  var layer = document.getElementById('paScena');
+  var tpl = document.getElementById('pa-scena-tpl');
+  var scena = layer && layer.querySelector('.pa-scena');
+  window.studiofySplashFine = function () {};
+  window.studiofySplashAvvia = function () {};
+  if (!layer || !scena) return;
+  var root = document.documentElement;
+  var test = /jsdom/i.test(navigator.userAgent || '');
+  var fermo = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var visto = false;
+  try { visto = sessionStorage.getItem('studiofySplashVisto') === '1'; } catch (e) { /* storage non disponibile */ }
+  if (test) { layer.hidden = true; return; }
+
+  var stato = 'off', video = null, tSplash = null, tOff = null, tSicurezza = null, ripiegoAttivo = false;
+
+  function loginVisibile() { return !!document.querySelector('#modalRoot .modal-backdrop[data-obbligatorio]'); }
+  function imposta(nuovo) {
+    stato = nuovo; layer.setAttribute('data-stato', nuovo);
+    root.classList.toggle('pa-login-attiva', nuovo === 'login');
+    if (ripiegoAttivo) scena.classList.toggle('pa-idle', nuovo === 'login');
+  }
+  // scena vettoriale di ripiego: solo se il video manca o non parte (non pesa nulla finche il video funziona)
+  function ripiego() {
+    if (ripiegoAttivo || !tpl) return;
+    ripiegoAttivo = true;
+    scena.appendChild(tpl.content.cloneNode(true));
+    scena.classList.toggle('pa-idle', stato === 'login');
+    if (stato === 'splash') { layer.classList.remove('pa-vai'); void layer.offsetWidth; layer.classList.add('pa-vai'); }
+  }
+  // scena di avvio in CSS (logo animato + icona di caricamento): niente video da scaricare, parte subito
+  function creaVideo() {
+    if (video) return;
+    video = document.createElement('div');
+    video.className = 'sf-scena';
+    video.setAttribute('aria-hidden', 'true');
+    video.innerHTML =
+      '<div class="sf-alone"></div>' +
+      '<div class="sf-logo-wrap"><span class="sf-onda"></span><span class="sf-onda sf-onda2"></span>' +
+        '<img class="sf-logo" src="/studiofy-logo.png" alt="">' +
+      '</div>' +
+      '<div class="sf-nome">Studiofy</div>' +
+      '<div class="sf-carica"><svg class="sf-ruota" viewBox="0 0 50 50" width="34" height="34"><circle class="sf-pista" cx="25" cy="25" r="20" fill="none" stroke-width="4"/><circle class="sf-arco" cx="25" cy="25" r="20" fill="none" stroke-width="4" stroke-linecap="round"/></svg>' +
+        '<div class="sf-testo">Caricamento<span class="sf-p">.</span><span class="sf-p">.</span><span class="sf-p">.</span></div>' +
+        '<div class="sf-barra"><i></i></div></div>';
+    scena.appendChild(video);
+    scena.classList.add('pa-video-ok');
+  }
+  function avviaVideo() { creaVideo(); }
+  function spegni() {
+    clearTimeout(tOff); layer.classList.add('pa-esce');
+    tOff = setTimeout(function () {
+      layer.classList.remove('pa-esce', 'pa-vai'); imposta('off');
+      if (loginVisibile()) mostraLogin();           // nel frattempo e comparsa la scelta utente
+    }, 450);
+  }
+  function mostraLogin() {
+    clearTimeout(tOff); layer.classList.remove('pa-esce');
+    if (stato === 'off') { layer.classList.add('pa-esce'); imposta('login'); void layer.offsetWidth; avviaVideo(); layer.classList.remove('pa-esce'); }
+    else imposta('login');
+  }
+  function fineSplash() {
+    clearTimeout(tSplash); clearTimeout(tSicurezza);
+    if (stato !== 'splash') return;
+    if (loginVisibile()) { layer.classList.remove('pa-vai'); imposta('login'); }   // il video continua senza interruzioni
+    else spegni();
+  }
+  window.studiofySplashFine = fineSplash;
+  window.studiofySplashAvvia = function () {
+    clearTimeout(tOff); clearTimeout(tSplash); layer.classList.remove('pa-esce'); imposta('splash');
+    layer.classList.remove('pa-vai'); void layer.offsetWidth; layer.classList.add('pa-vai');
+    avviaVideo();
+    tSplash = setTimeout(fineSplash, 3400);
+  };
+  layer.addEventListener('click', function () { if (stato === 'splash') fineSplash(); });
+  document.addEventListener('keydown', function () { if (stato === 'splash') fineSplash(); });
+
+  // la scelta utente appare/scompare: la scena la segue senza mai ricreare il video
+  function osserva() {
+    var mr = document.getElementById('modalRoot'); if (!mr || !window.MutationObserver) return;
+    new MutationObserver(function () {
+      if (stato === 'splash') return;
+      if (loginVisibile()) { if (stato !== 'login') mostraLogin(); }
+      else if (stato === 'login') spegni();
+    }).observe(mr, { childList: true });
+    if (stato === 'off' && loginVisibile()) mostraLogin();   // la scelta utente era gia comparsa prima dell'osservatore
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', osserva); else osserva();
+
+  if (visto || fermo) { imposta('off'); return; }
+  try { sessionStorage.setItem('studiofySplashVisto', '1'); } catch (e) { /* ignora */ }
+  window.studiofySplashAvvia();
+})();
+</script>
+
+
+<div id="sidebar">
+  <div class="brand"><div class="logo"><img src="data:image/png;base64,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" alt="Studiofy"></div><div>Studiofy<small id="brandSub">—</small></div></div>
+  <nav id="navMenu"></nav>
+  <div class="foot" id="sidebarFoot"></div>
+</div>
+
+<div id="main">
+  <div id="topbar">
+    <div>
+      <span style="display:inline-flex;gap:4px;margin-right:10px;vertical-align:middle;">
+        <button class="btn small" id="navIndietro" data-action="nav-indietro" title="Indietro (Alt + ←)" aria-label="Indietro" disabled style="width:36px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button>
+        <button class="btn small" id="navAvanti" data-action="nav-avanti" title="Avanti (Alt + →)" aria-label="Avanti" disabled style="width:36px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+      </span>
+      <h1 id="pageTitle" style="display:inline-block;">Dashboard</h1> <button class="btn small ghost" id="btnGuidaTab" data-action="guida-tab" title="Come si usa questa sezione" style="display:none;align-items:center;justify-content:center;border-radius:50%;width:26px;height:26px;padding:0;line-height:1;font-size:13px;vertical-align:middle;position:relative;top:-2px;margin-left:8px;border:1px solid var(--border);">?</button>
+      <div class="sub" id="pageSub"></div>
+    </div>
+    <div>
+      <span id="syncBadge" class="helptext"></span>
+      <button class="btn" id="operatoreBadge" data-action="apri-selettore-operatore" style="display:none;"></button>
+      <button class="btn" id="btnTema" data-action="cambia-tema" title="Tema chiaro / scuro" aria-label="Cambia tema">🌙</button>
+      <button class="btn" data-action="apri-ricerca-globale" title="Cerca ovunque (Ctrl/Cmd+K)">🔍 Cerca <span class="helptext" style="margin-left:4px;">Ctrl+K</span></button>
+      <select id="annoSelect" class="field" style="min-width:90px;padding:7px 9px;border:1px solid var(--border);border-radius:6px;"></select>
+    </div>
+  </div>
+  <div id="content"></div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script src="gestionale-01-motore.js"></script>
+<script src="gestionale-02-stato.js"></script>
+<script src="gestionale-03-utilita.js"></script>
+<script src="gestionale-04-modelli-documento.js"></script>
+<script src="gestionale-05-interfaccia-base.js"></script>
+<script src="gestionale-06-clienti.js"></script>
+<script src="gestionale-07-scadenze.js"></script>
+<script src="gestionale-08-comunicazioni.js"></script>
+<script src="gestionale-09-incassi-libri.js"></script>
+<script src="gestionale-10-preventivi-task.js"></script>
+<script src="gestionale-11-bilanci.js"></script>
+<script src="gestionale-12-portale-calendario.js"></script>
+<script src="gestionale-13-impostazioni.js"></script>
+<script src="gestionale-14-dati-esempio.js"></script>
+<script src="gestionale-17-locazioni.js"></script>
+<script src="gestionale-19-punto-cliente.js"></script>
+<script src="gestionale-20-richieste-portale.js"></script>
+<script src="gestionale-21-prenotazioni.js"></script>
+<script src="gestionale-18-strumenti-personali.js"></script>
+<script src="gestionale-15-eventi.js"></script>
+<script src="gestionale-16-avvio.js"></script>
+</body>
+</html>
+
+

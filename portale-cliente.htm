@@ -1,0 +1,2537 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Il tuo spazio</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAGPElEQVRYha2Xa4xdVRXHf2ufc+6dcjvDzNgXSGcEYwSKzBRBfBTjI2rESKKmGnmMDQlQjInER0xNDPpFSYwJiYlgamppg0nBiRIpxVhLWimpTWwHglprW6TpSNup0wdze+fOPWctP5xz7t3n3Fv1gzuZnLn7sdZ//dd/77W3YCaIGABf2LGWqY3rmT/7bjQeAIT/TzNceIG+oT8xft/jbPvk02mviWDmgJCxezcG549NIGBmWArpvyAwLJvxvyAVERBIBq7Zwsub7gPidN2N67ZU5o7fs9CKEycmIC413zFsuZHS7y4nGSyQHnNNzcSiMAha/aNbeWXzhHDnrs+6vd+bNLMYCMvR9HLs/29maWRdo8V1vi0z4iCQMHn/w58LaJ7/qSTzI2ACbUuFhZLR5wKHc5KH2aZV2vO9qM1wmbk0UR2LueTs9CtXCiMfmhO01kFfjEIAFzjiOOmi23XwdqVESn0+U/mY4eohltQsF0gpdgHUDI0Tli0Z4tq3j1CJIk7OzHLkHyeYby7gRDxqO06sBMT16rekluZcyrnsOAd4ZMN6HrjrDgYHFgOgqtz7jUd44pfPEwQBcZK009GrldPpt0x0koLwBoIgQOOY73z1S3zrwTuL1DvH6X+dyyKyAt1d1Jf6egLAU7STVIuqSu2yPr488RmSRBGBUzNn+cUzO1l55TKOvj6dApUWOEHVFQwHojhH+zxJ1GV5vwSAAmUCSaIMDw6wfMkQqoZzjgc2/JDf7HypMLfZchkrKWgngogQq4D6M61LB10AJBOUE+Fjt93MLWPXtQEB3DJ2HVEYUm/Ms6i+g0qoRIFx9NQi9h3px6X7FVVlfLTOqqvqLMSOxGD7gWGasUsBFtKz8jbLlSwCqkYlijixf5KlbxlMo3JFen/1/B6WTn+aNTdUQRucnF1g5CvvoZUIzjlUlYM/OMD4NQEA+w7B+x4ewzmXij2zo2YULXvcuKA45LfGfJPvTo6CtahfbLBiKOTjN55NjaoyNlpn/G0NmvNzYAt8/5mVAASSFNyISDEF+YCa8uC3f8TN73on31z/xTYLP/75JFN//jvTp87w+1cHOX7qMCNLHIhw95rTbD84DMDn3zsDrka1Ms+xk7BjaggyIfq+zGfAMrk6EcyMp599gU3btqe6yJBte3YXm556jt/u3g/Axl0rwPWhcZ1PrZ5l6UALgLW3ngG9CK6PJ/YsJ1YhCqx9ruS+gA4A/wTLZTJ4eX+B+sv7awAs6qsAsHn3chqNOgD9tcV8+Ppz3LDyIu94q8M0obUwx9Y/LEujt44PX4hZ2fUKpln7d5IU9hGqaX8rTogC48Rslaf2LcWFNbAWd31ghvs/8gaYIUEf2w8O89pMXxq9lo8oD4DQKRL+cepTVW750GM7rwCLQRvcPj7L/R89iSYNkICfvbCizaq/xryQ2xePNPJ8ZjEtvQAl5nDO8ccj/bx0qAquihOIAsUFFQ5PK89NpaJMtBiUGcUUSNmJ9GagzE6+rR7beQVIFbXMmfSxefdyzCAKOte7XuW7sNnLFVFVUVWS7FsGlFh60EzuX8KxN5qEUZUodDSbb/Lk3o742vYy+7kLES8FvSKNohDnHJXsGwZBAb5qKtLGguPFv2WXaJeK7/iZKqHLxVeyjyCkzGTl2EDSTjVDM/UfOnqcT9z99TYzB149XHC8tL9FrMIHrz3P2lvPoLHhosvS88ELpsysX8QLtaDMQu7Ib365/vXX/sLtq2eJAiNOhLBSY+qYsXrDTThJzefOy9/8whPi7YL2YeSdin5NUNV8MgA3XT1HVB0GrRMGERfmLrLu8bFsrRFrNwM+E04gDANXjxOt+Qz5k/zDKL+wWHYrenLvMlZdVaeVLOav04v4ye+u559nK4TOiFV6OvVthIGrS9+qO/Y03zy3Jg1LXK+7oae7rjdBV4qyctw797kNU0Ok2j/4opsfe+jRKAzETBSvGJWX9QISBdb+q4TWqfelyMUDm+ZeNIpCmR976FEBcGPrtgQXXr+nFSeJiIlkT7Ny63X3p3DUdgTW+9VE+2mmA6Nbk5c3TxQfpxdemzDTwlH5H6pBu4pYj75ewEXSFMX9V3uP00s8z8WSATMr2PJ3Sa860SvfGfWXfJ7/GxeULCa7LildAAAAAElFTkSuQmCC">
+<!-- PWA (richiesta Matteo: "l'app come alternativa al portale su pc"): manifest dinamico (dipende
+     dal token nell'URL, va risolto lato client) impostato dallo script più sotto, subito dopo aver
+     letto TOKEN. Meta Apple perché Safari/iOS non supporta bene il manifest per "Aggiungi a Home" -
+     usa ancora le sue vecchie meta proprietarie. -->
+<link rel="manifest" id="pwaManifestLink">
+<meta name="theme-color" content="#001D3D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Portale">
+<link rel="apple-touch-icon" href="/portale-icona-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Palette Studiofy (navy + oro) */
+  --oro:#FFC300; --oro-chiaro:#FFD60A; --oro-testo:#9A6700; --oro-velo:#FFF8E8; --sf-notte:#001D3D;
+  --blu-scuro:#001D3D; --blu-mid:#0D4C87; --blu-light:#E3ECF6; --blu-accent:#FFC300;
+  --verde:#0F6B41; --verde-bg:#DFF5E8;
+  --giallo:#8A5C00; --giallo-bg:#FFF1CC;
+  --rosso:#B4332C; --rosso-bg:#FDE7E5;
+  --viola:#5b2d90; --viola-bg:#EFE3F9;
+  --grigio:#5D6B80; --grigio-bg:#ECEFF4;
+  --bg:#F3F7FD; --card-bg:#ffffff; --border:#C9D6EA; --text:#001D3D; --text-mut:#3D5778;
+  --shadow-sm:0 1px 2px rgba(0,29,61,.06);
+  --shadow-md:0 6px 20px rgba(0,29,61,.10);
+  --radius:14px;
+  --tabbar-h:64px;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14.5px;-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom));}
+a{color:var(--blu-mid);}
+button{font-family:inherit;cursor:pointer;}
+/* Task #181 (Matteo, con screenshot: "qui stona tantissimo il font di 'scegli file' e 'nessun
+   file selezionato' che è diverso dal resto [...] che è la stessa cosa del simulatore del
+   ravvedimento"): tutti i controlli nativi del browser (input, select, il bottone generato da
+   input type="file") usano di default il font di sistema del sistema operativo, non quello
+   della pagina - differenza visibile soprattutto su "Scegli file" e sui <select> del simulatore
+   ravvedimento. Regola unica qui, non ripetuta campo per campo come nei pochi punti che già lo
+   facevano a mano (es. le select di filtro documenti). ::file-selector-button è lo pseudo-elemento
+   standard per il bottone di un input file (supportato da Chrome/Edge, quindi da Electron). */
+input, select, textarea{font-family:inherit;}
+input[type=file]{font-family:inherit;font-size:12.5px;color:var(--testo-sec,#5b6478);}
+input::file-selector-button{font-family:inherit;font-size:12.5px;font-weight:600;padding:7px 12px;margin-right:10px;border-radius:9px;border:1px solid var(--blu-mid);background:#fff;color:var(--blu-mid);cursor:pointer;}
+input::file-selector-button:hover{background:var(--blu-mid);color:#fff;}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-thumb{background:#c9d0dd;border-radius:20px;}
+
+/* ---------- stato pieno-schermo (caricamento / errore) ---------- */
+#statoPieno{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px;text-align:center;z-index:50;}
+#statoPieno .box{max-width:360px;}
+#statoPieno .spinner{width:30px;height:30px;border:3px solid var(--border);border-top-color:var(--blu-mid);border-radius:50%;margin:0 auto 16px auto;animation:sp .7s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg);}}
+#statoPieno h1{font-size:17px;margin:0 0 8px 0;color:var(--blu-scuro);}
+#statoPieno p{font-size:13.5px;line-height:1.55;color:var(--text-mut);margin:0;}
+#statoPieno button{margin-top:16px;padding:10px 20px;border-radius:9px;border:1px solid var(--blu-mid);background:var(--blu-mid);color:#fff;font-size:13.5px;font-weight:700;}
+#statoPieno button:hover{background:var(--blu-scuro);border-color:var(--blu-scuro);}
+[hidden]{display:none!important;}
+
+/* ---------- hero ---------- */
+#hero{background:linear-gradient(135deg,var(--blu-scuro) 0%,#000814 100%);color:#fff;padding:22px 18px 26px 18px;position:relative;}
+#hero .eyebrow{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;opacity:.7;font-weight:700;margin-bottom:8px;}
+/* I pulsanti (installa/notifiche) stanno in alto a destra: la riga col nome riserva loro lo spazio
+   a destra, così non lo coprono mai - nemmeno con un nome società lungo su telefono. */
+#hero .riga{display:flex;align-items:center;gap:14px;padding-right:92px;}
+#hero .riga > div:last-child{min-width:0;}
+#hero h1{overflow-wrap:anywhere;}
+.hero-azioni{position:absolute;top:14px;right:14px;display:flex;gap:8px;}
+.hero-azioni:not(:has(button:not([hidden]))){display:none;}
+.btn-notifiche{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;padding:0;}
+.btn-notifiche.attivo{background:rgba(255,195,0,.35);border-color:var(--blu-accent);}
+#hero .iniziali{width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:none;}
+#hero h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.01em;}
+#hero .sub{font-size:12.5px;opacity:.82;margin-top:3px;line-height:1.4;}
+#hero .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px;}
+#hero .stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:11px 13px;}
+#hero .stat .n{font-size:20px;font-weight:800;line-height:1;}
+#hero .stat .l{font-size:10.5px;margin-top:5px;opacity:.78;font-weight:600;}
+
+/* ---------- contenuto ---------- */
+#corpo{padding:16px;max-width:720px;margin:0 auto;}
+.panel{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm);}
+.panel + .panel{margin-top:12px;}
+.panel h2{font-size:14px;margin:0 0 12px 0;display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-.005em;}
+.panel h2 .ic{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;}
+.panel h2 .ic svg{width:15px;height:15px;}
+.panel h2 .cnt{margin-left:auto;font-weight:600;color:var(--text-mut);font-size:12px;}
+.kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;}
+.kv .k{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-mut);font-weight:700;margin-bottom:2px;}
+.kv .v{font-size:13.5px;font-weight:600;word-break:break-word;}
+.empty{color:var(--text-mut);font-size:13px;padding:6px 0;}
+.item{padding:11px 0;border-top:1px solid var(--border);}
+.item:first-child{border-top:none;padding-top:0;}
+.item .t{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.item .s{font-size:12px;color:var(--text-mut);margin-top:3px;line-height:1.5;white-space:pre-wrap;}
+.badge{display:inline-block;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.02em;}
+.badge.nuova{background:var(--rosso-bg);color:var(--rosso);}
+.badge.info{background:var(--blu-light);color:var(--blu-mid);}
+.badge.chiusa{background:var(--verde-bg);color:var(--verde);}
+.badge.attesa{background:var(--giallo-bg);color:var(--giallo);}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;}
+.pill.scaduto{background:var(--rosso-bg);color:var(--rosso);}
+.pill.oggi{background:var(--giallo-bg);color:var(--giallo);}
+.pill.vicino{background:var(--giallo-bg);color:var(--giallo);}
+.pill.lontano{background:var(--verde-bg);color:var(--verde);}
+.mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.mini-stat{border-radius:10px;padding:10px;text-align:center;}
+.mini-stat .n{font-size:18px;font-weight:800;}
+.mini-stat .l{font-size:9.5px;font-weight:700;margin-top:3px;text-transform:uppercase;opacity:.85;}
+.mini-stat.aperte{background:var(--rosso-bg);color:var(--rosso);}
+.mini-stat.corso{background:var(--giallo-bg);color:var(--giallo);}
+.mini-stat.chiuse{background:var(--verde-bg);color:var(--verde);}
+.allegato-link{display:inline-flex;align-items:center;gap:5px;margin-top:7px;font-size:12px;font-weight:600;}
+details summary{cursor:pointer;font-size:10.5px;font-weight:700;color:var(--text-mut);text-transform:uppercase;letter-spacing:.03em;margin-top:6px;}
+.cartella-doc{border-top:1px solid var(--border);padding:9px 0;}
+.cartella-doc:first-child{border-top:none;padding-top:0;}
+.cartella-doc summary{font-size:12.5px;color:var(--text);text-transform:none;letter-spacing:normal;margin-top:0;list-style:none;display:flex;align-items:center;gap:8px;}
+.cartella-doc summary::-webkit-details-marker{display:none;}
+.cartella-doc .cnt-cartella{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--text-mut);background:var(--bg);border-radius:20px;padding:1px 8px;}
+.cartella-doc .item{padding:9px 0 9px 22px;border-top:1px solid var(--border);}
+.cartella-doc .item:first-child{border-top:none;}
+/* Task #179 (Matteo: "cartelle anagrafica/società poco differenziate" - nello screenshot tutte le
+   cartelle di primo livello, da "Anagrafica e società" a "Fiscale" a "Pratiche e contratti",
+   avevano la stessa icona 📁 grigia e lo stesso peso visivo, indistinguibili a colpo d'occhio in un
+   elenco lungo). Le cartelle di AREA (primo livello, vedi AREE_DOCUMENTI_PORTALE più sotto) ora
+   hanno un'icona colorata diversa per area, più il nome in grassetto; le sottocartelle per
+   categoria dentro restano con la semplice 📁 grigia come prima, apposta più "leggere" - la
+   differenza di peso visivo fa capire a colpo d'occhio qual è il livello area e quale il dettaglio. */
+.cartella-area > summary{font-weight:700;font-size:13.5px;}
+.cartella-icona{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;font-size:13px;flex:none;}
+.progress{height:7px;background:var(--border);border-radius:20px;overflow:hidden;margin-top:6px;}
+.progress > div{height:100%;background:var(--verde);border-radius:20px;}
+/* Matteo: "ai grafici manca qualcosa" - il valore ora è sempre visibile sopra la barra (.v), non
+   solo al passaggio del mouse (vedi fmtEuroCompatto sopra). .track porta l'altezza fissa di cui .b
+   ha bisogno per calcolare la sua altezza in %; .v e .lab restano fuori da quella percentuale. */
+
+.cruscotto{background:linear-gradient(135deg,var(--blu-scuro) 0%,#000814 100%);color:#fff;border-radius:var(--radius);padding:16px;margin-top:12px;}
+.cruscotto .tit{font-size:13px;font-weight:800;margin-bottom:2px;}
+.cruscotto .sub{font-size:11.5px;color:rgba(255,255,255,.7);line-height:1.45;}
+.cruscotto-grid{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin-top:12px;}
+.punteggio-num{font-size:46px;font-weight:800;line-height:1;text-align:center;}
+.punteggio-label{font-size:11px;font-weight:700;text-align:center;margin-top:4px;opacity:.85;text-transform:uppercase;letter-spacing:.04em;}
+.trend-righe{grid-column:1 / -1;display:flex;gap:6px;flex-wrap:wrap;}
+.trend-chip{background:rgba(255,255,255,.12);border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:700;}
+.sez-hdr{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;margin-bottom:4px;}
+.sez-hdr .em{width:26px;height:26px;border-radius:8px;background:var(--blu-light);display:flex;align-items:center;justify-content:center;font-size:14px;}
+.sez-hdr .pt{margin-left:auto;font-size:11px;font-weight:800;border-radius:20px;padding:2px 9px;background:var(--bg);color:var(--text-mut);}
+.sez-intro{font-size:12px;color:var(--text-mut);line-height:1.5;margin-bottom:10px;}
+.gauge-riga{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;}
+.gauge-wrap{text-align:center;}
+.gauge-wrap .ng{font-size:11px;font-weight:700;color:var(--text-mut);margin-top:-6px;}
+.grafici-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:14px;}
+.gt{font-size:10px;font-weight:700;color:var(--text-mut);text-transform:uppercase;margin-bottom:6px;letter-spacing:.02em;}
+.indici-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px;}
+.indice-card{border:1px solid var(--border);border-left:3px solid var(--border);border-radius:10px;padding:9px 11px;}
+.indice-card .in{font-size:10.5px;font-weight:700;color:var(--text-mut);text-transform:uppercase;letter-spacing:.02em;display:flex;justify-content:space-between;gap:6px;align-items:baseline;}
+.indice-card .iv{font-size:17px;font-weight:800;margin:3px 0;}
+.indice-card details summary{text-transform:none;letter-spacing:0;font-size:11px;color:var(--blu-mid);margin-top:2px;}
+.indice-card .sp{font-size:11.5px;color:var(--text-mut);line-height:1.5;margin-top:5px;}
+.bars{display:flex;align-items:flex-end;gap:6px;margin-top:10px;}
+.bars .col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0;}
+.bars .col .v{font-size:9.5px;font-weight:800;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.bars .col .track{width:100%;height:80px;display:flex;align-items:flex-end;justify-content:center;}
+.bars .col .b{width:100%;max-width:26px;border-radius:4px 4px 0 0;background:var(--blu-accent);min-height:2px;}
+.bars .col .b.neg{background:var(--rosso);}
+.bars .col .lab{font-size:9px;color:var(--text-mut);margin-top:5px;text-align:center;}
+
+/* Rete di sicurezza per telefoni stretti (Matteo: "testi che si sovrappongono e dati che escono
+   dallo schermo"): testi lunghi (nomi, importi, oggetti, allegati) vanno a capo invece di sbordare,
+   i box flex/grid possono restringersi (min-width:0) e nessun grafico/immagine supera la colonna. */
+html,body{max-width:100%;overflow-x:hidden;}
+.panel,.item,.kv,.indice-card,.kpi-card,.ritenuta-riga{min-width:0;overflow-wrap:anywhere;}
+.item .t,.item .s,.ritenuta-riga .t,.ritenuta-riga .s,.kv .v{overflow-wrap:anywhere;}
+.panel svg,.panel img,.cruscotto svg{max-width:100%;height:auto;}
+.stat .n{overflow-wrap:anywhere;}
+@media (max-width:380px){
+  #hero{padding:18px 14px 22px 14px;}
+  #hero .riga{padding-right:84px;gap:10px;}
+  #hero h1{font-size:17px;}
+  #corpo{padding:12px;}
+  .panel{padding:14px 12px;}
+  .kv-grid{grid-template-columns:1fr;}
+  .kpi-cards{gap:6px;}
+}
+/* Andamento: pulsanti di navigazione (scorrono in orizzontale, restano agganciati in alto sotto la
+   hero), tessere delle 4 aree, guida agli indici, tabella comparata (griglia, mai sbordante). */
+.and-nav{display:flex;gap:7px;overflow-x:auto;padding:12px 2px 6px 2px;margin-top:4px;position:sticky;top:0;z-index:5;background:var(--bg);scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.and-nav::-webkit-scrollbar{display:none;}
+.and-chip{flex:none;border:1px solid var(--border);background:#fff;color:var(--text-mut);border-radius:20px;padding:8px 14px;font-size:12.5px;font-weight:700;white-space:nowrap;}
+.and-chip.attivo{background:var(--blu-mid);border-color:var(--blu-mid);color:#fff;}
+.and-tessere{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.and-tessera{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:11px 12px;text-align:left;}
+.and-tessera .em{font-size:16px;}
+.and-tessera .nm{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--text);}
+.and-tessera .pt{font-size:15px;font-weight:800;}
+.indice-guida{border:1px solid var(--border);border-left:3px solid var(--border);border-radius:11px;padding:12px 13px;margin-top:10px;}
+.ig-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.ig-nome{font-size:13px;font-weight:800;min-width:0;overflow-wrap:anywhere;}
+.ig-val{font-size:21px;font-weight:800;margin:3px 0 8px 0;}
+.ig-blocco{font-size:12px;line-height:1.55;color:var(--text);margin-top:8px;}
+.ig-k{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text-mut);margin-bottom:2px;}
+.conf-riga{display:grid;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--border);font-size:12px;}
+.conf-head{border-top:none;font-size:10px;font-weight:800;text-transform:uppercase;color:var(--text-mut);text-align:right;}
+.conf-nome{font-weight:600;min-width:0;overflow-wrap:anywhere;}
+.conf-cella{text-align:right;font-weight:700;white-space:nowrap;}
+.conf-cella.nd{color:var(--text-mut);font-weight:400;}
+.conf-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:middle;}
+.conf-fr{font-size:10px;margin-left:3px;}
+.conf-gruppo{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--blu-mid);margin:16px 0 2px 0;}
+/* Simulatore ravvedimento - form (Matteo: "il simulatore è brutto"): selettore a segmenti, campi con
+   etichetta sopra e stesso stile per input/select/date, tutto a larghezza piena e senza sforare lo
+   schermo (min-width:0 + appearance neutra sulle date, che su iPhone altrimenti sbordano). */
+.rav-intro{font-size:12.5px;line-height:1.5;color:var(--text-mut);margin:-2px 0 12px 0;}
+.rav-segmenti{display:flex;background:var(--bg);border-radius:11px;padding:3px;gap:3px;margin-bottom:14px;}
+.rav-seg{flex:1;border:none;background:transparent;padding:9px 6px;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--text-mut);}
+.rav-seg.attivo{background:#fff;color:var(--blu-mid);box-shadow:var(--shadow-sm);}
+.rav-form{display:flex;flex-direction:column;gap:10px;}
+.rav-campo{min-width:0;}
+.rav-campo label{display:block;font-size:11px;font-weight:700;color:var(--text-mut);margin-bottom:4px;text-transform:uppercase;letter-spacing:.03em;}
+.rav-campo input,.rav-campo select{display:block;width:100%;min-width:0;max-width:100%;font-size:14px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--text);-webkit-appearance:none;appearance:none;min-height:42px;}
+.rav-campo select{background-image:linear-gradient(45deg,transparent 50%,var(--text-mut) 50%),linear-gradient(135deg,var(--text-mut) 50%,transparent 50%);background-position:calc(100% - 17px) 18px,calc(100% - 12px) 18px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px;text-overflow:ellipsis;}
+.rav-campo input:focus,.rav-campo select:focus{outline:none;border-color:var(--blu-accent);}
+.rav-riga-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media (max-width:420px){.rav-riga-2{grid-template-columns:1fr;}}
+.rav-calcola{width:100%;margin-top:14px;padding:12px;font-size:14px;}
+/* Risultato del simulatore di ravvedimento (Matteo: "è bruttino" - prima era un'unica riga generica
+   con sfondo giallo piatto, stesso trattamento di un item di lista qualsiasi, senza dare risalto al
+   numero che conta davvero: il totale da versare). Ora una vera mini-card: un "hero" col totale in
+   grande, poi il dettaglio (imposta/sanzione/interessi) come righe leggibili sotto. */
+.rav-risultato{border-radius:12px;overflow:hidden;border:1px solid var(--border);}
+.rav-hero{background:linear-gradient(135deg,var(--giallo-bg) 0%,#fff 140%);padding:14px 16px;}
+.rav-hero-l{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--giallo);}
+.rav-hero-n{font-size:27px;font-weight:800;color:var(--blu-scuro);margin-top:3px;line-height:1.1;}
+.rav-hero-sub{font-size:12px;color:var(--text-mut);margin-top:5px;}
+.rav-breakdown{padding:2px 16px 10px 16px;}
+.rav-riga{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--border);font-size:12.5px;}
+.rav-riga:first-child{border-top:none;}
+.rav-riga span{color:var(--text-mut);}
+.rav-riga strong{font-weight:700;}
+.rav-nota{padding:0 16px 12px 16px;font-size:11.5px;color:var(--text-mut);line-height:1.4;}
+
+/* Tab Andamento: schede numeriche (Matteo: "dati di cui ha bisogno l'imprenditore a colpo
+   d'occhio") - due colonne su telefono, valore grande + etichetta + una riga di contesto. */
+.kpi-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;}
+.kpi-card{background:var(--bg);border-radius:10px;padding:10px 12px;}
+.kpi-card .v{font-size:16.5px;font-weight:800;}
+.kpi-card .l{font-size:9.5px;font-weight:700;color:var(--text-mut);text-transform:uppercase;letter-spacing:.02em;margin-top:2px;}
+.kpi-card .h{font-size:10.5px;color:var(--text-mut);margin-top:4px;line-height:1.4;}
+
+/* ---------- compose / thread / risposte (task #88) ---------- */
+.compose-box textarea, .risposta-box textarea{width:100%;border:1px solid var(--border);border-radius:9px;padding:9px 11px;font-family:inherit;font-size:13px;resize:vertical;min-height:64px;background:var(--bg);color:var(--text);}
+.compose-box textarea:focus, .risposta-box textarea:focus{outline:none;border-color:var(--blu-accent);}
+.btn-invia{margin-top:8px;padding:9px 16px;border-radius:9px;border:1px solid var(--blu-mid);background:var(--blu-mid);color:#fff;font-size:13px;font-weight:700;}
+.btn-invia:hover{background:var(--blu-scuro);border-color:var(--blu-scuro);}
+.btn-invia:disabled{opacity:.55;cursor:default;}
+.btn-secondario{padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);color:var(--blu-mid);font-size:12px;font-weight:700;}
+.btn-secondario:hover{background:var(--blu-light);}
+.esito-invio{font-size:12px;margin-top:6px;}
+.esito-invio.ok{color:var(--verde);}
+.esito-invio.errore{color:var(--rosso);}
+
+/* Banner coda offline: richieste (messaggi, risposte, segnalazioni ritenuta) salvate su questo
+   dispositivo perché il server dello studio non era raggiungibile al momento dell'invio, in attesa
+   di essere spedite da sole appena torna raggiungibile - vedi accodaInvio/svuotaCoda. */
+#bannerCoda{max-width:720px;margin:10px auto 0 auto;padding:0 16px;}
+#bannerCoda .box{background:var(--giallo-bg);color:var(--giallo);border-radius:11px;padding:10px 14px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px;}
+
+/* Ritenute d'acconto in attesa che il cliente segnali il pagamento della fattura */
+.ritenuta-riga{padding:11px 0;border-top:1px solid var(--border);}
+.ritenuta-riga:first-child{border-top:none;}
+/* Task #67 (Matteo: "font numeri nella sezione F24 da pagare non coerente"): .t/.s qui dentro non
+   avevano NESSUNA regola propria, quindi ereditavano il font-size di default del body (14.5px) - un
+   valore diverso da quello usato per il dettaglio di ogni riga (rigaPagamentoF24Html, inline
+   font-size:13px/12px). Stesso trattamento di .item .t/.item .s usato nel resto della pagina, così
+   l'importo totale dell'F24 (dentro .s) torna alla stessa dimensione dell'importo residuo per riga. */
+.ritenuta-riga .t{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.ritenuta-riga .s{font-size:12px;color:var(--text-mut);margin-top:3px;line-height:1.5;}
+.ritenuta-riga .rig-data{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;}
+.ritenuta-riga input[type="date"]{font-family:inherit;font-size:12.5px;padding:6px 9px;border-radius:8px;border:1px solid var(--border);}
+/* Thread di una comunicazione come vere bolle di chat (Matteo: la struttura andava bene, la
+   grafica no - prima erano righe di testo piatte separate da un filo verticale, poco leggibili
+   come conversazione). Cliente a destra, studio a sinistra, come qualunque app di messaggistica -
+   l'autore resta comunque scritto sopra il testo (MAIUSCOLETTO piccolo) perché su desktop, dove le
+   due colonne sono più larghe, il solo allineamento non basta a distinguerli a colpo d'occhio. */
+.thread-risposte{margin-top:10px;padding-left:0;border-left:none;display:flex;flex-direction:column;gap:7px;}
+.thread-risposte .risp{max-width:88%;padding:8px 12px;border-radius:13px;font-size:12.5px;line-height:1.45;}
+.thread-risposte .risp .aut{font-weight:800;font-size:9.5px;text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px;opacity:.75;}
+.thread-risposte .risp.cliente{align-self:flex-end;background:var(--blu-light);color:var(--blu-scuro);border-bottom-right-radius:4px;}
+.thread-risposte .risp.cliente .aut{color:var(--blu-mid);}
+.thread-risposte .risp.studio{align-self:flex-start;background:var(--card-bg);border:1px solid var(--border);border-bottom-left-radius:4px;}
+.thread-risposte .risp.studio .aut{color:var(--viola);}
+.risposta-toggle{margin-top:8px;font-size:12px;font-weight:700;color:var(--blu-mid);background:none;border:none;padding:0;}
+.scad-rif{display:inline-block;font-size:11px;background:var(--blu-light);color:var(--blu-mid);padding:2px 8px;border-radius:20px;margin-top:5px;}
+
+/* Comunicazioni: il titolo si clicca per aprire/chiudere il dettaglio (task segnalato da Matteo -
+   prima tutto era sempre espanso, poco leggibile con tante comunicazioni). Ogni comunicazione è
+   ora una sua mini-card (non solo una riga separata da un filo, come .item da solo dava altrove) -
+   bordo colorato a sinistra secondo lo stato, cliccabile con un hover chiaro, così il tab si legge
+   come un elenco di conversazioni invece che come una tabella. */
+.item.com-item{border-top:none;border:1px solid var(--border);border-left:3px solid var(--border);border-radius:10px;padding:11px 13px;margin-top:8px;transition:background .12s,border-color .12s;}
+.item.com-item:first-child{margin-top:0;}
+.item.com-item:hover{background:var(--bg);}
+.item.com-item.non-letta{border-left-color:var(--rosso);}
+/* Tutta la testata (titolo, badge, data, anteprima) è l'area cliccabile: Matteo, "si dovrebbe poter
+   cliccare ovunque sulla comunicazione". Il dettaglio aperto resta FUORI dall'area cliccabile, così
+   scrivere una risposta o toccare un allegato non chiude la card. */
+.com-testata{display:flex;align-items:flex-start;gap:10px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;margin:-11px -13px;padding:11px 13px;border-radius:10px;}
+.com-testata-corpo{flex:1;min-width:0;}
+.com-titolo{overflow-wrap:anywhere;}
+.com-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;}
+.com-badges:empty{display:none;}
+.com-dettaglio{margin-top:14px;}
+.com-freccia{display:inline-block;font-size:12px;color:var(--text-mut);transition:transform .15s;width:12px;margin-top:2px;flex:none;}
+.item.aperto .com-freccia{transform:rotate(90deg);}
+.com-dettaglio{overflow:hidden;cursor:default;}
+/* Anteprima dell'ultimo messaggio, visibile anche a card chiusa (vedi cardComunicazione). */
+.com-anteprima{font-size:12px;color:var(--text-mut);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.aut-inline{font-weight:700;}
+.aut-inline.cliente{color:var(--blu-mid);}
+.aut-inline.studio{color:var(--viola);}
+/* Conferma di lettura esplicita (pulsante "Ho visto"), opt-in per comunicazione. */
+.conferma-richiesta{margin-top:10px;padding:10px 12px;background:var(--rosso-bg);border-radius:8px;}
+.conferma-vista{margin-top:10px;padding:8px 12px;background:var(--verde-bg);color:var(--verde);border-radius:8px;font-size:12.5px;font-weight:600;}
+
+/* ---------- tab bar ---------- */
+#tabbar{position:fixed;left:0;right:0;bottom:0;height:var(--tabbar-h);padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--border);display:flex;box-shadow:0 -2px 10px rgba(0,29,61,.06);z-index:20;}
+#tabbar .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text-mut);font-size:10px;font-weight:700;border:none;background:none;position:relative;}
+#tabbar .tab svg{width:20px;height:20px;}
+#tabbar .tab.active{color:var(--blu-mid);}
+#tabbar .tab .puntino{position:absolute;top:6px;right:calc(50% - 16px);width:7px;height:7px;border-radius:50%;background:var(--rosso);}
+
+/* ---------- da tablet in su: la tab bar diventa una barra orizzontale in alto ---------- */
+@media (min-width:700px){
+  body{padding-bottom:0;}
+  #hero{padding:26px 30px 22px 30px;}
+  #hero .stats{grid-template-columns:repeat(4,1fr);max-width:640px;}
+  #corpo{padding:20px 30px 50px 30px;max-width:880px;}
+  #tabbar{position:static;height:auto;box-shadow:none;border-top:none;border-bottom:1px solid rgba(255,255,255,.14);background:transparent;padding:0 30px;margin-top:18px;gap:4px;}
+  #tabbar .tab{flex:none;flex-direction:row;padding:9px 14px;border-radius:9px 9px 0 0;color:rgba(255,255,255,.72);font-size:12.5px;}
+  #tabbar .tab svg{width:16px;height:16px;}
+  #tabbar .tab.active{color:#fff;background:rgba(255,255,255,.12);}
+  #tabbar .tab .puntino{top:7px;right:8px;}
+  #hero{padding-bottom:0;}
+  #tabbarWrap{background:linear-gradient(135deg,var(--blu-scuro) 0%,#000814 100%);}
+  #footerBrand{max-width:880px;padding:0 30px;}
+}
+
+/* ---------- firma in calce (task #113): il portale resta "lo spazio del cliente col suo
+   commercialista" - lo studio è il brand che conta in tutta la pagina (eyebrow/hero sopra) - ma
+   una riga minima e defilata in fondo dice con cosa è fatto, come un "powered by" discreto. */
+#footerBrand{max-width:720px;margin:20px auto 14px auto;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--text-mut);opacity:.6;}
+#footerBrand img{width:14px;height:14px;border-radius:4px;flex:none;}
+
+/* ---------- Scadenze in stile mockup mobile ---------- */
+.sc-titolo h2{margin:2px 0 2px;font-size:22px;font-weight:800;color:var(--blu-scuro);}
+.sc-titolo p{margin:0 0 14px;font-size:13px;color:var(--text-mut);}
+.sc-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.sc-kpi .k{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:12px 8px;text-align:center;}
+.sc-kpi .n{font-size:26px;font-weight:800;line-height:1;}
+.sc-kpi .l{font-size:11px;font-weight:700;color:var(--text-mut);margin-top:5px;}
+.sc-kpi .aperte .n{color:var(--blu-mid);} .sc-kpi .oggi .n{color:var(--rosso);} .sc-kpi .fatte .n{color:var(--verde);}
+.sc-card{display:flex;gap:12px;background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow-sm);}
+.sc-data{flex:none;width:54px;border-radius:12px;background:var(--oro-velo);text-align:center;padding:7px 0;align-self:flex-start;}
+.sc-data.fatta{background:var(--verde-bg);}
+.sc-data .g{font-size:20px;font-weight:800;line-height:1;}
+.sc-data .m{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--text-mut);margin-top:3px;}
+.sc-corpo{flex:1;min-width:0;}
+.sc-corpo .t{font-size:14px;font-weight:700;}
+.sc-corpo .s{font-size:12px;color:var(--text-mut);margin-top:2px;}
+.sc-piede{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;}
+.sc-info{background:none;border:0;padding:0;font-size:12px;font-weight:700;color:var(--blu-mid);text-decoration:underline;}
+.sc-pill{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:3px 9px;border-radius:20px;}
+.sc-pill.urgente{background:var(--rosso-bg);color:var(--rosso);}
+.sc-pill.calcolato{background:var(--blu-light);color:var(--blu-mid);}
+.sc-pill.dafare{background:var(--giallo-bg);color:var(--giallo);}
+.sc-pill.fatto{background:var(--verde-bg);color:var(--verde);}
+
+#tabbar .tab .puntino{width:auto;min-width:16px;height:16px;padding:0 4px;border-radius:9px;font-size:9.5px;font-weight:800;color:#fff;line-height:16px;text-align:center;top:4px;right:calc(50% - 22px);}
+#tabbar .tab .puntino.blu{background:var(--blu-mid);}
+@media (max-width:699px){
+  #tabbar .tab.active{color:var(--blu-scuro);}
+  #tabbar .tab.active::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--oro);}
+}
+@media (min-width:700px){ #tabbar .tab .puntino{top:5px;right:6px;} }
+
+/* ---------- Telefono: allineamento ai mockup mobile di Matteo (Golden Twilight) ---------- */
+#hero .logo-tile, #hero .sub-mob, .l-mob, .solo-mob, .doc-mob{display:none;}
+.altre-viste{gap:8px;margin-bottom:12px;}
+.chip-vista{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:#fff;color:var(--blu-scuro);border-radius:20px;padding:7px 13px;font-size:12px;font-weight:700;}
+.chip-vista svg{width:15px;height:15px;}
+.pag-titolo{margin:4px 2px 14px;}
+.pag-titolo h2{font-size:22px;font-weight:800;margin:0;color:var(--blu-scuro);letter-spacing:-.01em;}
+.pag-titolo .s{font-size:13px;color:var(--text-mut);margin-top:2px;}
+.doc-chips{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;}
+.doc-chip{flex:none;border:1px solid var(--border);background:#fff;color:var(--text-mut);border-radius:20px;padding:7px 14px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;}
+.doc-chip.on{background:var(--blu-scuro);border-color:var(--blu-scuro);color:#fff;}
+.doc-lista{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:4px 12px;box-shadow:var(--shadow-sm);}
+.doc-riga{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.doc-riga:last-child{border-bottom:none;}
+.doc-ico{flex:none;width:38px;height:44px;border-radius:8px;background:var(--rosso-bg);color:var(--rosso);font-size:10px;font-weight:800;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;}
+.doc-testo{flex:1;min-width:0;}
+.doc-testo .t{font-size:14px;font-weight:700;overflow-wrap:anywhere;}
+.doc-testo .s{font-size:12px;color:var(--text-mut);margin-top:2px;}
+.doc-scarica{flex:none;width:38px;height:38px;border-radius:11px;background:var(--blu-scuro);color:#fff;display:flex;align-items:center;justify-content:center;}
+.doc-scarica svg{width:18px;height:18px;}
+.studio-chiede{margin-top:14px;background:var(--card-bg);border:1px solid var(--border);border-left:4px solid var(--oro);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow-sm);}
+.studio-chiede-tit{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--oro-testo);margin-bottom:2px;}
+.studio-chiede .item{border-bottom:none;padding-left:0;padding-right:0;}
+.studio-chiede .btn-secondario{background:var(--oro);border-color:var(--oro);color:var(--blu-scuro);font-weight:800;}
+.com-wrap{display:flex;flex-direction:column;}
+@media (max-width:699px){
+  #hero{padding:16px 16px 14px;}
+  #hero .eyebrow, #hero .sub, #hero .stats, #hero .iniziali, #hero h1 .ciao{display:none;}
+  #hero .logo-tile{display:block;width:44px;height:44px;border-radius:12px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.18);}
+  #hero .sub-mob{display:block;font-size:12px;color:#9DC1E8;margin-top:2px;}
+  #hero h1{font-size:17px;}
+  #tabbar .tab.solo-desk, .l-desk{display:none;}
+  .l-mob{display:inline;}
+  .solo-mob{display:flex;}
+  #tabbar .tab-dafare{order:1;} #tabbar .tab-scadenze{order:2;} #tabbar .tab-documenti{order:3;} #tabbar .tab-comunicazioni{order:4;}
+  .doc-desk{display:none;}
+  .doc-mob{display:block;}
+  .com-wrap .compose-box{order:2;}
+  .com-wrap .com-lista{order:1;}
+}
+</style>
+</head>
+<body>
+
+<div id="statoPieno">
+  <div class="box">
+    <div class="spinner" id="spCaricamento"></div>
+    <h1 id="statoTitolo">Apertura in corso...</h1>
+    <p id="statoTesto">Sto recuperando i tuoi dati.</p>
+    <button id="btnRiprova" hidden onclick="avvia()">Riprova</button>
+  </div>
+</div>
+
+<div id="statoPassword" hidden style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px;text-align:center;z-index:51;">
+  <div style="max-width:340px;width:100%;">
+    <h1 style="font-size:17px;margin:0 0 8px 0;color:var(--blu-scuro);">Inserisci la password</h1>
+    <p style="font-size:13.5px;line-height:1.55;color:var(--text-mut);margin:0 0 16px 0;">Il tuo commercialista ha protetto questo spazio con una password. Chiedila allo studio se non la conosci.</p>
+    <form id="formPassword" onsubmit="return inviaPassword(event)">
+      <input type="password" id="inputPasswordPortale" autocomplete="current-password" placeholder="Password" style="width:100%;font-size:14px;padding:11px 13px;border:1px solid var(--border);border-radius:9px;box-sizing:border-box;">
+      <div id="erroreInputPassword" style="color:var(--rosso);font-size:12.5px;margin-top:8px;min-height:16px;"></div>
+      <button type="submit" style="margin-top:10px;width:100%;padding:11px 20px;border-radius:9px;border:1px solid var(--blu-mid);background:var(--blu-mid);color:#fff;font-size:13.5px;font-weight:700;">Entra</button>
+    </form>
+  </div>
+</div>
+
+<div id="appRoot" hidden>
+  <div id="tabbarWrap">
+    <div id="hero">
+      <div class="hero-azioni">
+        <button id="btnInstalla" class="btn-notifiche" hidden aria-label="Installa l'app" title="Aggiungi il portale alla schermata Home">⤓</button>
+        <button id="btnNotifiche" class="btn-notifiche" hidden aria-label="Notifiche">🔕</button>
+      </div>
+      <div class="eyebrow" id="eyebrowStudio">Il tuo spazio</div>
+      <div class="riga">
+        <div class="iniziali" id="iniziali">?</div>
+        <img class="logo-tile" src="/portale-icona-180.png" alt="" aria-hidden="true">
+        <div>
+          <h1 id="titoloCiao">Ciao</h1>
+          <div class="sub">Qui trovi comunicazioni, scadenze e documenti che ti riguardano, sempre aggiornati.</div>
+          <div class="sub-mob" id="subMob">Portale clienti</div>
+        </div>
+      </div>
+      <div class="stats" id="heroStats"></div>
+    </div>
+    <div id="tabbar"></div>
+  </div>
+  <div id="bannerCoda" hidden></div>
+  <div id="corpo"></div>
+  <div id="footerBrand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACo0lEQVQ4jW2Ty2tVVxTGf2vtc7jJvcYKgnnVqzYkUQwiFm21TbQSFPwPDA7rQFFQ6KCT+shEEUSwKkIpLThpSwU7CD4HDaIxaiCieLUGMYhJlKhN7iMPz9nLwblJE+iCNdhrs/b61vd9WzATNn7fyfC9vfgPiwAp5/+FAYaG/1K7/hw9xw85rk0fDV/3/oDFlSDinEoYOJxTzAxEkHKqzISvdMWhNv/HPyJkNxcVX+ENcaoSez9vpFPFm82eBfBmpoJ5dFIxnzZEnUuaG5bV8WPnAX4/e4RsfTWx94gkGyUoPCoiIKpYOgBMRCSOk8ldv56guSFL38OnmE8mqwjeDO89HkFkLhJBKEPc+tU6mhuyXPm7l+27vmNJxXOaayeI4hhvRmPNBOtWFHDqKS8lotk282ZULUjz8s6fLKzKICI8fvaC/K01fNFYYvHuDRQnlbGfe+gfzPDlobWoKpih3gwVIV8o0bG/ExHh+s37tO88yKnL9RBW097ynq9XjpPK1HCy69OEXElQBTPkYMbdBzkAhl6PMvzmLZfG6nn3boB924rkJx358TH+6vsMgNhrYom5kmXSlURRjGrC+tTUNGeu1dG62rPj8ynO36hlOhJCZ7PSznsAgyBwVGXSs6XTV+sYy0+ARfzSXQ2A/88WBIBZ2bqFUokLF69yu+8RAGEQkAqm8Qa3nqTIvUoTqBF5mZHWhKWtJiIzus4D9O03I/y0ZxTiAls6V9Gd+4RAjdi07EpD3PK2YhxbBSAqIuqSyyiKaaqdYFPTOL0DVeRepVFN/oeZGWBBIJPOVnWkwtLQFjMTAcwSglSV0XxA/+ACRvPhbHNZNQmDQKKaTcccL292+99yjsJIC8SpMh0CoKo4pwnYpNnMzNDwva/ZcJKeY4c/Aq95MEWaNQ9wAAAAAElFTkSuQmCC" alt="">Gestito con Studiofy</div>
+</div>
+
+<script>
+/* Portale cliente esterno (task #87): pagina volutamente leggera e SEPARATA dal gestionale
+   interno (nessuna riga di codice dello studio finisce qui) - tutto quel che sa fare è chiedere
+   la vista già filtrata di UN cliente a /api/portale-vista/<token> (il token è l'ultimo segmento
+   di questo stesso URL) e mostrarla. Sola lettura per ora: l'interattività (contattare lo studio,
+   solleciti, domande - task #88) arriverà in un secondo momento. */
+const TOKEN = decodeURIComponent(location.pathname.replace(/^.*\/portale\//, '').replace(/\/+$/, ''));
+// PWA (richiesta Matteo: "l'app come alternativa al portale su pc"): il manifest deve avere
+// start_url/scope legati AL LINK DI QUESTO CLIENTE, non a un generico "/" - altrimenti "Aggiungi a
+// Home" installerebbe un'icona che riapre la pagina sbagliata (o quella neutra sulla porta clienti,
+// vedi server.js). Per questo il manifest è generato al volo da server.js leggendo il token dalla
+// query string, invece di essere un file statico - vedi /portale-manifest.json in server.js.
+(function impostaManifestPwa() {
+  const link = document.getElementById('pwaManifestLink');
+  if (link && TOKEN) link.href = '/portale-manifest.json?token=' + encodeURIComponent(TOKEN);
+})();
+// Service worker: SOLO per l'installabilità e per far ricaricare più in fretta il "guscio" (la
+// pagina stessa) - non mette MAI in cache le chiamate /api/portale-* (dati del cliente, sempre
+// live), vedi portale-sw.js. Se la registrazione fallisce (browser non supportato, contesto non
+// sicuro) l'app continua a funzionare identica, solo senza l'icona installabile.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/portale-sw.js').catch(() => {});
+  });
+}
+
+// ---------- Notifiche push (richiesta Matteo: l'imprenditore riceve un avviso sul cellulare
+// quando lo studio pubblica una nuova comunicazione, senza dover aprire l'app per scoprirlo) ----------
+// Deliberatamente OPT-IN con un bottone esplicito, mai richiesta automatica all'apertura: chiedere
+// il permesso di punto in bianco al primo accesso è un'esperienza fastidiosa e spesso porta l'utente
+// a rifiutare d'istinto, bruciando la possibilità di richiederlo di nuovo in futuro su molti browser.
+const PUSH_SUPPORTATO = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+function base64UrlABytes(base64Url) {
+  const padding = '='.repeat((4 - (base64Url.length % 4)) % 4);
+  const base64 = (base64Url + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+async function statoAbbonamentoPush() {
+  if (!PUSH_SUPPORTATO) return null;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    return await reg.pushManager.getSubscription();
+  } catch (e) { return null; }
+}
+function aggiornaBottoneNotifiche(attivo) {
+  const btn = document.getElementById('btnNotifiche');
+  if (!btn) return;
+  btn.hidden = false;
+  btn.textContent = attivo ? '🔔' : '🔕';
+  btn.title = attivo ? 'Notifiche attive su questo dispositivo - tocca per disattivarle' : 'Attiva le notifiche su questo dispositivo';
+  btn.classList.toggle('attivo', !!attivo);
+}
+// ---------- Installazione come app (richiesta Matteo: "manca un pulsante per scaricare la pagina nella
+// propria home") ----------
+// Chrome/Edge/Android emettono 'beforeinstallprompt': lo si conserva e lo si lancia al click. Safari
+// su iPhone/iPad non lo supporta mai (si installa solo da Condividi > Aggiungi a Home): lì il
+// pulsante mostra le istruzioni. Se il portale è già aperto come app installata, il pulsante non c'è.
+let PROMPT_INSTALLAZIONE = null;
+// L'evento può scattare PRIMA che il cliente abbia fatto l'accesso (schermata password): va catturato
+// subito, a livello di pagina, non dentro inizializzaInstallazionePwa che parte solo dopo.
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); PROMPT_INSTALLAZIONE = e; });
+function giaInstallata() {
+  try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; } catch (e) { return false; }
+}
+function eIosSafari() {
+  const ua = navigator.userAgent || '';
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  return ios;
+}
+function mostraIstruzioniInstallazione() {
+  const vecchio = document.getElementById('ovInstalla');
+  if (vecchio) vecchio.remove();
+  const ios = eIosSafari();
+  const passi = ios
+    ? '<li>Tocca il tasto <strong>Condividi</strong> (il quadrato con la freccia) in basso nel browser.</li><li>Scorri e scegli <strong>Aggiungi alla schermata Home</strong>.</li><li>Conferma con <strong>Aggiungi</strong>: troverai l\'icona del portale tra le tue app.</li>'
+    : '<li>Apri il menu del browser (i tre puntini in alto a destra).</li><li>Scegli <strong>Installa app</strong> oppure <strong>Aggiungi alla schermata Home</strong>.</li><li>Conferma: l\'icona del portale comparirà tra le tue app.</li>';
+  const ov = document.createElement('div');
+  ov.id = 'ovInstalla';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(10,18,38,.55);z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:16px;';
+  ov.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:20px;box-shadow:var(--shadow-md);">'
+    + '<div style="font-size:16px;font-weight:800;margin-bottom:6px;color:var(--blu-scuro);">Aggiungi il portale alla Home</div>'
+    + '<div style="font-size:12.5px;color:var(--text-mut);margin-bottom:10px;">Così lo apri con un tocco, come una vera app, senza cercare il link.</div>'
+    + '<ol style="margin:0 0 14px 18px;padding:0;font-size:13px;line-height:1.7;">' + passi + '</ol>'
+    + '<button class="btn-invia" style="width:100%;margin-top:0;" id="chiudiOvInstalla">Ho capito</button></div>';
+  ov.addEventListener('click', (e) => { if (e.target === ov || e.target.id === 'chiudiOvInstalla') ov.remove(); });
+  document.body.appendChild(ov);
+}
+function inizializzaInstallazionePwa() {
+  const btn = document.getElementById('btnInstalla');
+  if (!btn) return;
+  if (giaInstallata()) { btn.hidden = true; return; }
+  btn.onclick = async () => {
+    if (PROMPT_INSTALLAZIONE) {
+      const p = PROMPT_INSTALLAZIONE;
+      PROMPT_INSTALLAZIONE = null;
+      try { p.prompt(); await p.userChoice; } catch (e) { /* scelta annullata o non disponibile */ }
+      btn.hidden = !eIosSafari() && !PROMPT_INSTALLAZIONE; // se installata, 'appinstalled' lo nasconde comunque
+      return;
+    }
+    mostraIstruzioniInstallazione();
+  };
+  // iPhone/iPad: nessun evento, si mostra sempre (se non già installata). Altrove, solo quando il
+  // browser dice che l'installazione è possibile.
+  if (eIosSafari() || PROMPT_INSTALLAZIONE) btn.hidden = false;
+  window.addEventListener('beforeinstallprompt', () => { btn.hidden = false; }); // eventuale evento arrivato dopo l'accesso
+  window.addEventListener('appinstalled', () => { PROMPT_INSTALLAZIONE = null; btn.hidden = true; });
+}
+async function inizializzaNotifichePush() {
+  if (!PUSH_SUPPORTATO) return; // niente bottone se il browser non supporta le push (es. iOS Safari fuori da "app installata"): nessun errore mostrato, solo la funzione non compare
+  const btn = document.getElementById('btnNotifiche');
+  if (!btn) return;
+  aggiornaBottoneNotifiche(!!(await statoAbbonamentoPush()));
+  btn.onclick = toggleNotifichePush;
+}
+async function toggleNotifichePush() {
+  const subEsistente = await statoAbbonamentoPush();
+  if (subEsistente) {
+    try {
+      await fetch('/api/portale-push-disabbonati', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: TOKEN, endpoint: subEsistente.endpoint }) });
+    } catch (e) { /* anche se la chiamata fallisce, disiscriviamo comunque il dispositivo qui sotto */ }
+    await subEsistente.unsubscribe().catch(() => {});
+    aggiornaBottoneNotifiche(false);
+    return;
+  }
+  if (Notification.permission === 'denied') {
+    alert('Le notifiche sono bloccate per questo sito nelle impostazioni del browser/telefono. Sbloccale da lì (di solito nelle informazioni del sito, accanto alla barra degli indirizzi) e riprova.');
+    return;
+  }
+  const permesso = await Notification.requestPermission();
+  if (permesso !== 'granted') return;
+  try {
+    const chiaveResp = await fetch('/portale-push-chiave');
+    const chiaveDati = await chiaveResp.json().catch(() => null);
+    if (!chiaveDati || !chiaveDati.ok || !chiaveDati.chiave) {
+      alert('Le notifiche non sono al momento disponibili su questo portale. Contatta lo studio.');
+      return;
+    }
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlABytes(chiaveDati.chiave) });
+    await fetch('/api/portale-push-abbonati', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: TOKEN, subscription: sub.toJSON() }) });
+    aggiornaBottoneNotifiche(true);
+  } catch (e) {
+    alert('Non sono riuscito ad attivare le notifiche su questo dispositivo. Riprova più tardi.');
+  }
+}
+// Password del portale (opzionale, impostata dallo studio per singolo cliente - vedi
+// cardPasswordPortaleCliente in gestionale.htm): tenuta in sessionStorage, per-tab, così il cliente
+// non deve reinserirla a ogni refresh di pagina finché resta su questa scheda del browser, ma un
+// dispositivo condiviso non la conserva a lungo termine (a differenza di localStorage).
+const PORTALE_PASSWORD_KEY = 'portaleClientePassword_' + TOKEN;
+function leggiPasswordPortale() {
+  try { return sessionStorage.getItem(PORTALE_PASSWORD_KEY) || ''; } catch (e) { return ''; }
+}
+function scriviPasswordPortale(valore) {
+  try { sessionStorage.setItem(PORTALE_PASSWORD_KEY, valore); } catch (e) { /* storage non disponibile: si richiederà di nuovo la password a ogni apertura, nulla di grave */ }
+}
+function urlVistaPortale() {
+  return '/api/portale-vista/' + encodeURIComponent(TOKEN);
+}
+// Task (audit): la password viaggia nel BODY di una POST, non più in query string - non finisce così
+// nei log di accesso del server né nella cronologia del browser (il token nel path invece sì, ma è
+// lo stesso link che lo studio manda al cliente, non un segreto aggiuntivo di per sé).
+function fetchVistaPortale() {
+  return fetch(urlVistaPortale(), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: leggiPasswordPortale() }),
+  });
+}
+let VISTA = null;
+let TAB = 'dafare';
+// Task #88 - area cliente interattiva: se non null, la prossima apertura della tab Comunicazioni
+// mostra il box "scrivi" già pre-compilato con il riferimento a questa scadenza (vedi "Chiedi info
+// su questa scadenza" in renderScadenze). Torna a null dopo l'invio o se il cliente cambia tab.
+let composePrefill = null;
+// Bug segnalato da Matteo: dopo un po' una comunicazione aperta "si chiude da sola". Causa: aperto/
+// chiuso era solo l'attributo "hidden" sul DOM (vedi 'apri-comunicazione' più sotto), mai salvato da
+// nessuna parte - il refresh in background ogni POLL_MS (ricaricaVista -> renderCorpo) ricrea tutto
+// il contenuto di #corpo da zero, perdendo quello stato. Questo Set tiene traccia di quali id sono
+// aperti; riapriComunicazioniAperte() li riapre subito dopo ogni renderCorpo(), poll compreso.
+let COM_APERTE = new Set();
+// Filtro anno sui Documenti (richiesto da Matteo: con tanti documenti nel tempo la lista diventa
+// lunga da scorrere). 'Tutti' = nessun filtro. Persiste finché il cliente resta su questa tab.
+let DOC_ANNO_FILTRO = 'Tutti';
+function annoDocumentoPortale(d) { return d.dataCaricamento ? d.dataCaricamento.slice(0, 4) : null; }
+function filtraDocumentiAnno(valore) { DOC_ANNO_FILTRO = valore; renderCorpo(); }
+let pollTimer = null;
+// Task #180/#183 (Matteo: "ho archiviato delle comunicazioni [...] dal portale cliente le ho viste
+// archiviate solo dopo aver fatto refresh, possiamo fare in modo che i cambiamenti siano immediati
+// e live?" + "le notifiche per le nuove comunicazioni non funzionano bene"): 45s era pensato per
+// essere "leggero", ma con due finestre aperte fianco a fianco (studio + portale, com'era il test di
+// Matteo) la pagina resta sempre "visible" e non scatta mai il refresh immediato su
+// visibilitychange qui sotto - l'unico aggiornamento possibile era quindi aspettare fino a 45s, che
+// per un test dal vivo sembra "non funzionare" anche se tecnicamente avrebbe funzionato. Ridotto a
+// un intervallo che sembra vivo senza martellare il server; lo stesso identico meccanismo di
+// corpoHaBozzaInCorso() protegge comunque bozze/allegati/calcoli non ancora inviati.
+const POLL_MS = 10000; // aggiornamento leggero in background, non invasivo: niente spinner/flash
+
+// Stesso ordine di CATEGORIE_DOCUMENTO in gestionale.htm (duplicato qui apposta: questa pagina è
+// pensata per restare separata dal gestionale interno, nessuna riga di codice dello studio finisce
+// qui - vedi commento sopra). Usato solo per ordinare le cartelle nel tab Documenti; una categoria
+// non in elenco (dato più vecchio, o cambiato lato studio) finisce comunque in fondo, non sparisce.
+const ORDINE_CATEGORIE_DOCUMENTO = ['Anagrafica', 'Visura camerale', 'Atto costitutivo/Statuto', 'Contratto', 'Bilancio', 'Dichiarazione fiscale', 'F24', 'Registro contabile', 'Busta paga', 'Certificazione', 'Corrispondenza Enti', 'Polizza assicurativa', 'Pratiche', 'Altro'];
+
+// Aree per la struttura a cartelle e sottocartelle del tab Documenti (task richiesto da Matteo:
+// "tipo contabilità, fiscale, libri e registri, pratiche") - raggruppano le categorie sopra in
+// cartelle più ampie. Duplicata in gestionale.htm (AREE_DOCUMENTI_PORTALE, usata anche
+// nell'anteprima schermo intero dello studio) per la stessa ragione di file-indipendenza di
+// ORDINE_CATEGORIE_DOCUMENTO: se cambi una delle due copie, cambia anche l'altra.
+// Task #179: icona/colore/sfondo per differenziare a colpo d'occhio le cartelle di AREA (vedi CSS
+// .cartella-icona sopra) - stessa palette a 5 colori già usata nel resto del portale (ICONE più
+// sotto), più un grigio neutro per "Altro" visto che non è un'area tematica vera e propria.
+const AREE_DOCUMENTI_PORTALE = [
+  { area: 'Anagrafica e società', categorie: ['Anagrafica', 'Visura camerale', 'Atto costitutivo/Statuto'], icona: '🏢', colore: 'var(--blu-mid)', sfondo: 'var(--blu-light)' },
+  { area: 'Contabilità e bilanci', categorie: ['Bilancio', 'Busta paga'], icona: '📊', colore: 'var(--verde)', sfondo: 'var(--verde-bg)' },
+  { area: 'Fiscale', categorie: ['Dichiarazione fiscale', 'F24', 'Certificazione'], icona: '🧾', colore: 'var(--giallo)', sfondo: 'var(--giallo-bg)' },
+  { area: 'Libri e registri', categorie: ['Registro contabile'], icona: '📚', colore: 'var(--viola)', sfondo: 'var(--viola-bg)' },
+  { area: 'Pratiche e contratti', categorie: ['Contratto', 'Corrispondenza Enti', 'Polizza assicurativa', 'Pratiche'], icona: '🗂️', colore: 'var(--rosso)', sfondo: 'var(--rosso-bg)' },
+  { area: 'Altro', categorie: ['Altro'], icona: '📦', colore: '#6c7a92', sfondo: '#eef1f5' },
+];
+function areaPerCategoriaDocumento(categoria) {
+  const trovata = AREE_DOCUMENTI_PORTALE.find(a => a.categorie.includes(categoria));
+  return trovata ? trovata.area : 'Altro';
+}
+
+const ICONE = {
+  dafare: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 9l1.8 1.8L13 7.6"/><path d="M8 15h8"/></svg>',
+  panoramica: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  comunicazioni: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  scadenze: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>',
+  documenti: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2.5h8l5 5v13.5a1 1 0 0 1-1 1h-12a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1z"/><path d="M14.5 2.5v5h5"/></svg>',
+  andamento: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V10M10 19V5M16 19v-8M22 19H2"/></svg>',
+};
+const SCHERMATE = [
+  { v: 'dafare', l: 'Da fare' },
+  { v: 'panoramica', l: 'Panoramica' },
+  { v: 'comunicazioni', l: 'Comunicazioni' },
+  { v: 'scadenze', l: 'Scadenze' },
+  { v: 'documenti', l: 'Documenti' },
+  { v: 'andamento', l: 'Andamento' },
+];
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtData(iso) {
+  if (!iso) return '—';
+  const [y, m, g] = String(iso).split('-');
+  if (!y || !m || !g) return iso;
+  return `${g}/${m}/${y}`;
+}
+// Solo l'orario HH:MM da un timestamp ISO (oraCreazione) - per differenziare comunicazioni/risposte
+// dello stesso giorno (Matteo: "mettiamo anche il timestamp dell'ora così possiamo differenziarle").
+function fmtOraSemplice(isoDataOra) {
+  if (!isoDataOra) return '';
+  const d = new Date(isoDataOra);
+  if (isNaN(d.getTime())) return '';
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+function fmtEuro(n) {
+  if (n === null || n === undefined || isNaN(n)) return 'n/d';
+  return Number(n).toLocaleString('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+}
+function fmtPct(n) {
+  if (n === null || n === undefined || isNaN(n)) return 'n/d';
+  return (n * 100).toLocaleString('it-IT', { maximumFractionDigits: 1 }) + '%';
+}
+// Valori sopra le barre dei grafici Andamento (Matteo: "ai grafici manca qualcosa" - il valore
+// esatto si vedeva SOLO al passaggio del mouse sulla barra/title, e il cliente guarda il portale
+// quasi sempre da telefono, dove l'hover non esiste: restavano solo altezze senza numeri). Formato
+// compatto (125k € invece di 125.430 €) per restare leggibile anche in colonne strette - il valore
+// esatto resta comunque nel title, per chi passa il mouse da desktop.
+function fmtEuroCompatto(n) {
+  if (n === null || n === undefined || isNaN(n)) return 'n/d';
+  const abs = Math.abs(n);
+  const segno = n < 0 ? '-' : '';
+  if (abs >= 1000000) return segno + (abs / 1000000).toLocaleString('it-IT', { maximumFractionDigits: 1 }) + 'M €';
+  if (abs >= 10000) return segno + Math.round(abs / 1000) + 'k €';
+  if (abs >= 1000) return segno + (abs / 1000).toLocaleString('it-IT', { maximumFractionDigits: 1 }) + 'k €';
+  return fmtEuro(n);
+}
+function statoPieno(titolo, testo, { spinner = true, riprova = false } = {}) {
+  document.getElementById('appRoot').hidden = true;
+  document.getElementById('statoPieno').style.display = 'flex';
+  document.getElementById('statoTitolo').textContent = titolo;
+  document.getElementById('statoTesto').textContent = testo;
+  document.getElementById('spCaricamento').hidden = !spinner;
+  document.getElementById('btnRiprova').hidden = !riprova;
+}
+
+function mostraStatoPassword(messaggioErrore) {
+  document.getElementById('statoPieno').style.display = 'none';
+  document.getElementById('appRoot').hidden = true;
+  document.getElementById('statoPassword').hidden = false;
+  document.getElementById('erroreInputPassword').textContent = messaggioErrore || '';
+  const campo = document.getElementById('inputPasswordPortale');
+  campo.value = '';
+  setTimeout(() => campo.focus(), 30);
+}
+
+async function inviaPassword(ev) {
+  ev.preventDefault();
+  const valore = (document.getElementById('inputPasswordPortale').value || '').trim();
+  if (!valore) return false;
+  scriviPasswordPortale(valore);
+  document.getElementById('statoPassword').hidden = true;
+  await avvia();
+  return false;
+}
+
+async function avvia() {
+  if (!TOKEN) {
+    statoPieno('Link non valido', 'Questo indirizzo non contiene un link di accesso riconoscibile. Controlla di aver copiato l\'intero link ricevuto dallo studio.');
+    return;
+  }
+  statoPieno('Apertura in corso...', 'Sto recuperando i tuoi dati.');
+  let risp;
+  try {
+    risp = await fetchVistaPortale();
+  } catch (err) {
+    statoPieno('Non riesco a collegarmi', 'Verifica la connessione a internet e riprova. Se il problema persiste, contatta lo studio.', { spinner: false, riprova: true });
+    return;
+  }
+  if (risp.status === 404) {
+    statoPieno('Link non valido', 'Questo link non è valido o non è più attivo. Contatta il tuo commercialista per un nuovo link di accesso.', { spinner: false });
+    return;
+  }
+  if (!risp.ok) {
+    let msg = 'Il servizio non è al momento disponibile. Riprova tra qualche minuto.';
+    try { const j = await risp.json(); if (j && j.errore) msg = j.errore; } catch (e) {}
+    statoPieno('Non disponibile', msg, { spinner: false, riprova: true });
+    return;
+  }
+  const dati = await risp.json().catch(() => null);
+  if (!dati || !dati.ok || !dati.vista) {
+    statoPieno('Link non valido', 'Questo link non è valido o non è più attivo. Contatta il tuo commercialista per un nuovo link di accesso.', { spinner: false });
+    return;
+  }
+  if (dati.vista.richiedePassword) {
+    // La password salvata (se c'era) non è quella giusta, o non era stata ancora chiesta: azzerarla
+    // evita di ripresentare all'infinito la stessa password sbagliata a ogni polling.
+    const avevaGiaProvato = !!leggiPasswordPortale();
+    scriviPasswordPortale('');
+    mostraStatoPassword(avevaGiaProvato ? 'Password non corretta. Riprova.' : '');
+    return;
+  }
+  VISTA = dati.vista;
+  document.getElementById('statoPassword').hidden = true;
+  document.getElementById('statoPieno').style.display = 'none';
+  document.getElementById('appRoot').hidden = false;
+  renderHero();
+  renderTabbar();
+  renderCorpo();
+  if (COM_DA_APRIRE) { const idDaAprire = COM_DA_APRIRE; COM_DA_APRIRE = null; apriComunicazioneDaNotifica(idDaAprire); }
+  aggiornaBannerCoda();
+  svuotaCoda(); // riprova subito eventuali invii rimasti in coda da una visita precedente
+  iniziaPolling();
+  inizializzaNotifichePush();
+  inizializzaInstallazionePwa();
+}
+
+// ---------- scrittura dal portale (task #88): messaggi nuovi e risposte ai thread ----------
+
+// ---------- coda offline (task richiesto da Matteo): il PC dello studio con server.js può essere
+// spento nel momento in cui il cliente invia qualcosa da qui. Invece di far sparire nel nulla un
+// messaggio/una risposta/una segnalazione di pagamento ritenuta, la si tiene salvata in questo
+// browser (localStorage) e si riprova da sola più avanti - il cliente non deve rifare nulla, né
+// pensare (a torto) che sia già arrivata allo studio. La coda è VOLUTAMENTE per-dispositivo: se il
+// cliente prova da un altro telefono/PC nel frattempo, quella coda è separata - accettabile, è un
+// caso limite, meglio che complicare la sincronizzazione fra dispositivi diversi per un cliente. */
+const CODA_KEY = 'portaleClienteCodaInvii_v1';
+function leggiCoda() {
+  try { return JSON.parse(localStorage.getItem(CODA_KEY) || '[]'); } catch (e) { return []; }
+}
+function scriviCoda(coda) {
+  try { localStorage.setItem(CODA_KEY, JSON.stringify(coda)); } catch (e) { /* storage pieno/non disponibile: si perde solo la coda offline, nulla di grave */ }
+}
+function accodaInvio(url, corpo) {
+  const coda = leggiCoda();
+  coda.push({ url, corpo });
+  scriviCoda(coda);
+  aggiornaBannerCoda();
+}
+function aggiornaBannerCoda() {
+  const el = document.getElementById('bannerCoda');
+  if (!el) return;
+  const n = leggiCoda().length;
+  if (!n) { el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  el.innerHTML = `<div class="box">⏳ ${n === 1 ? 'Hai una richiesta' : 'Hai ' + n + ' richieste'} in attesa di essere inviata allo studio (il server non è raggiungibile in questo momento) — riproveremo da soli, non serve rifare nulla.</div>`;
+}
+// Riprova a spedire tutto quello che è in coda, in ordine. Se la prima fallisce ancora per motivi
+// di rete (server ancora irraggiungibile) ci si ferma subito: le successive fallirebbero allo stesso
+// modo, non ha senso insistere ora. Se invece il server risponde ma RIFIUTA una richiesta (errore
+// applicativo, es. "fattura già segnalata" da un altro dispositivo nel frattempo) quella si scarta e
+// si passa alla successiva, altrimenti resterebbe in coda per sempre senza mai poter andare a buon fine.
+async function svuotaCoda() {
+  let coda = leggiCoda();
+  if (!coda.length) return;
+  let cambiato = false;
+  while (coda.length) {
+    const voce = coda[0];
+    try {
+      await postJSON(voce.url, voce.corpo, { accodabile: false });
+      coda = coda.slice(1);
+      cambiato = true;
+    } catch (err) {
+      if (err instanceof TypeError) break; // di nuovo irraggiungibile: si riprova più tardi
+      coda = coda.slice(1);
+      cambiato = true;
+    }
+  }
+  scriviCoda(coda);
+  aggiornaBannerCoda();
+  if (cambiato) { try { await ricaricaVista(); } catch (e) {} }
+}
+
+function postJSON(url, corpo, opzioni) {
+  opzioni = opzioni || {};
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpo),
+  }).then(async (risp) => {
+    let dati = null;
+    try { dati = await risp.json(); } catch (e) {}
+    if (!risp.ok || !dati || !dati.ok) {
+      throw new Error((dati && dati.errore) || 'Il servizio non è al momento disponibile. Riprova tra qualche minuto.');
+    }
+    return dati;
+  }).catch((err) => {
+    // Un TypeError da fetch (non un Error nostro lanciato sopra) è la firma di una richiesta che
+    // non è proprio riuscita a raggiungere il server - tipicamente il PC dello studio spento, o la
+    // connessione del cliente caduta - a differenza di un errore applicativo, dove il server ha
+    // risposto e ha detto di no: quello non va mai rimesso in coda, ripeterlo identico darebbe lo
+    // stesso rifiuto.
+    if (opzioni.accodabile !== false && err instanceof TypeError) {
+      accodaInvio(url, corpo);
+      return { ok: true, accodato: true };
+    }
+    throw err;
+  });
+}
+
+// Non interrompiamo mai un aggiornamento in background se il cliente ha una bozza non ancora
+// inviata in un campo di testo dentro il corpo della pagina - perderla sarebbe molto peggio di una
+// vista per qualche secondo non aggiornatissima. Lo stesso vale se ha già scelto un file da
+// allegare (task #108) ma non ha ancora premuto Invia: un refresh che ricrea il corpo perderebbe
+// anche quella selezione, non solo il testo.
+function corpoHaBozzaInCorso() {
+  const aree = document.querySelectorAll('#corpo textarea');
+  for (const a of aree) { if (a.value.trim()) return true; }
+  const file = document.querySelectorAll('#corpo input[type="file"]');
+  for (const f of file) { if (f.files && f.files.length) return true; }
+  // Simulatore ravvedimento (task richiesto da Matteo): stessa cautela della bozza di risposta -
+  // un refresh in background non deve far sparire un calcolo che il cliente sta preparando o ha
+  // appena ottenuto, altrimenti il risultato sparisce a metà lettura senza preavviso (esattamente
+  // il bug già segnalato più volte sulla textarea di risposta, da non ripetere qui).
+  const risultatoRav = document.getElementById('ravRisultatoPortale');
+  if (risultatoRav && risultatoRav.textContent.trim()) return true;
+  const liberoImporto = document.getElementById('ravLiberoImporto');
+  if (liberoImporto && liberoImporto.value.trim()) return true;
+  const liberoScadenza = document.getElementById('ravLiberoScadenza');
+  if (liberoScadenza && liberoScadenza.value) return true;
+  return false;
+}
+
+// Legge un file scelto dal cliente come base64 (senza il prefisso "data:...;base64,") da mandare
+// a /api/portale-messaggio o /api/portale-risposta - stesso schema usato dal gestionale interno
+// per gli upload reali (uploadFileReale).
+function leggiFileBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Errore di lettura del file.'));
+    reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+    reader.readAsDataURL(file);
+  });
+}
+
+async function ricaricaVista() {
+  try {
+    const risp = await fetchVistaPortale();
+    if (!risp.ok) return;
+    const dati = await risp.json().catch(() => null);
+    if (!dati || !dati.ok || !dati.vista) return;
+    if (dati.vista.richiedePassword) {
+      // La password è cambiata o è stata rimossa dallo studio nel frattempo: non ha senso continuare
+      // a mostrare dati potenzialmente non più corretti in background, si richiede di nuovo l'accesso.
+      // MA, stessa cautela usata per il resto del polling in background (vedi corpoHaBozzaInCorso più
+      // sotto): se il cliente sta scrivendo un messaggio/una risposta non ancora inviata, o ha appena
+      // calcolato un ravvedimento, non lo si interrompe di colpo nascondendo tutto il corpo pagina -
+      // si aspetta il prossimo giro (o che cambi tab/finisca di scrivere) prima di chiedere di nuovo
+      // la password.
+      if (corpoHaBozzaInCorso()) return;
+      scriviPasswordPortale('');
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      mostraStatoPassword('Per continuare, inserisci di nuovo la password.');
+      return;
+    }
+    VISTA = dati.vista;
+    renderHero();
+    renderTabbar();
+    if (!corpoHaBozzaInCorso()) { ravSalvaCampi(); renderCorpo(); ravRipristinaCampi(); }
+  } catch (err) { /* refresh in background: un errore qui non deve disturbare il cliente */ }
+}
+function iniziaPolling() {
+  if (pollTimer) return;
+  pollTimer = setInterval(() => { ricaricaVista(); svuotaCoda(); }, POLL_MS);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { ricaricaVista(); svuotaCoda(); } });
+  // Task #180/#183: 'focus' in più di 'visibilitychange' - due finestre affiancate (il caso del
+  // test di Matteo) restano entrambe "visible" anche passando dall'una all'altra, quindi
+  // visibilitychange da solo non basta a dare la sensazione di "live" cliccando sul portale dopo
+  // aver agito nello studio.
+  window.addEventListener('focus', () => { ricaricaVista(); svuotaCoda(); });
+  // Il browser stesso sa quando la connessione torna disponibile - non serve aspettare il prossimo
+  // giro di polling per riprovare la coda.
+  window.addEventListener('online', svuotaCoda);
+  // Task #183: quando arriva una push mentre la pagina è già aperta, il service worker (vedi
+  // portale-sw.js) manda qui un messaggio invece di aspettare il prossimo giro di polling - così
+  // una nuova comunicazione dallo studio si vede subito, non "non funziona bene" come segnalato.
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (evento) => {
+      if (evento.data && evento.data.tipo === 'studiofy-nuova-comunicazione') { ricaricaVista(); svuotaCoda(); }
+      // Click su una notifica con la scheda già aperta: ricarica i dati e apre quella comunicazione.
+      if (evento.data && evento.data.tipo === 'studiofy-apri-comunicazione' && evento.data.id) {
+        Promise.resolve(ricaricaVista()).catch(() => {}).then(() => apriComunicazioneDaNotifica(evento.data.id));
+      }
+    });
+  }
+}
+
+// Apertura diretta di una comunicazione (click su una notifica push: l'URL porta "?com=<id>", oppure
+// un messaggio dal service worker se la scheda era già aperta). Va al tab Comunicazioni, apre il
+// riquadro (che la segna anche come letta, come un click normale) e la porta in vista. Se la
+// comunicazione non c'è più (archiviata/eliminata) resta semplicemente sul tab, senza errori.
+let COM_DA_APRIRE = (function () { try { return new URLSearchParams(location.search).get('com') || null; } catch (e) { return null; } })();
+function apriComunicazioneDaNotifica(id) {
+  if (!id || !VISTA) return;
+  TAB = 'comunicazioni';
+  renderTabbar();
+  renderCorpo();
+  const testata = document.querySelector('.com-testata[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+  if (testata) {
+    const dettaglio = document.getElementById('dettaglio_' + id);
+    if (dettaglio && dettaglio.hidden) testata.click();
+    testata.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  try { history.replaceState(null, '', location.pathname); } catch (e) { /* non è essenziale */ }
+}
+function renderHero() {
+  const a = VISTA.azienda;
+  const iniziali = (a.ragioneSociale || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+  document.getElementById('eyebrowStudio').textContent = 'Il tuo spazio con ' + a.nomeStudio;
+  document.getElementById('iniziali').textContent = iniziali;
+  // Sul telefono (mockup Matteo) l'intestazione è compatta: logo, nome del cliente e "Portale clienti · studio".
+  document.getElementById('titoloCiao').innerHTML = '<span class="ciao">Ciao, </span>' + escapeHtml(a.ragioneSociale);
+  document.getElementById('subMob').textContent = 'Portale clienti · ' + a.nomeStudio;
+  document.title = a.ragioneSociale + ' · ' + a.nomeStudio;
+
+  const n = VISTA.numeri;
+  const stat = (val, lab) => `<div class="stat"><div class="n">${escapeHtml(val)}</div><div class="l">${escapeHtml(lab)}</div></div>`;
+  document.getElementById('heroStats').innerHTML =
+    stat(n.scadenzeAperte, n.scadenzeAperte === 1 ? 'Scadenza aperta' : 'Scadenze aperte') +
+    stat(n.comunicazioniDaLeggere, n.comunicazioniDaLeggere === 1 ? 'Comunicazione da leggere' : 'Comunicazioni da leggere') +
+    stat(n.documentiCondivisi, n.documentiCondivisi === 1 ? 'Documento condiviso' : 'Documenti condivisi') +
+    stat(n.percorsoOnboardingCompletato + '%', 'Percorso con noi');
+}
+
+function renderTabbar() {
+  const badgeTab = { comunicazioni: VISTA.numeri.comunicazioniDaLeggere, dafare: contaDaFare(), scadenze: VISTA.numeri.scadenzeAperte, documenti: VISTA.numeri.richiesteAperte || 0 };
+  document.getElementById('tabbar').innerHTML = SCHERMATE.filter(s => s.v !== 'andamento' || VISTA.pacchetto).map(s => `
+    <button class="tab ${TAB === s.v ? 'active' : ''} tab-${s.v}${s.v === 'panoramica' || s.v === 'andamento' ? ' solo-desk' : ''}" data-tab="${s.v}">
+      ${badgeTab[s.v] > 0 ? `<span class="puntino ${s.v === 'comunicazioni' ? '' : 'blu'}">${badgeTab[s.v] > 99 ? '99+' : badgeTab[s.v]}</span>` : ''}
+      ${ICONE[s.v]}
+      ${s.v === 'comunicazioni' ? '<span class="l-desk">Comunicazioni</span><span class="l-mob">Messaggi</span>' : `<span>${escapeHtml(s.l)}</span>`}
+    </button>`).join('');
+  document.getElementById('tabbar').querySelectorAll('[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => { TAB = btn.dataset.tab; renderTabbar(); renderCorpo(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  });
+}
+
+function panelHeader(icona, sfondo, colore, titolo, conteggio) {
+  return `<h2><span class="ic" style="background:${sfondo};color:${colore};">${icona}</span>${escapeHtml(titolo)}${conteggio != null ? `<span class="cnt">${conteggio}</span>` : ''}</h2>`;
+}
+
+function linkDocumento(documentoToken) {
+  return '/api/portale-documento/' + encodeURIComponent(TOKEN) + '/' + encodeURIComponent(documentoToken);
+}
+
+// Fatture con ritenuta d'acconto (richiesta Matteo, campagna 770): mostra i tre stadi veri di ogni
+// fattura, non solo quelle ancora da segnalare come pagate. VISTA.ritenute arriva già con lo stadio
+// calcolato lato studio (vedi stadioRitenutaPortale in gestionale.htm) - qui ci si limita a
+// presentarlo: solo lo stadio "non_pagata" ha l'azione "Ho pagato questa fattura", gli altri due
+// sono righe informative, in sola lettura.
+function panelRitenute() {
+  if (!VISTA.ritenute || !VISTA.ritenute.length) return '';
+  const oggi = new Date().toISOString().slice(0, 10);
+  const nDaSegnalare = VISTA.ritenute.filter(r => r.stadio.codice === 'non_pagata').length;
+  const righe = VISTA.ritenute.map(r => {
+    const intestazione = `
+      <div class="t">${escapeHtml(r.percipiente)}${r.numeroFattura ? ' · fatt. ' + escapeHtml(r.numeroFattura) : ''}</div>
+      <div class="s">Fattura del ${fmtData(r.dataFattura)} · Ritenuta ${fmtEuro(r.importo)} · <span class="badge ${escapeHtml(r.stadio.classe)}">${escapeHtml(r.stadio.label)}</span></div>`;
+    if (r.stadio.codice !== 'non_pagata') {
+      return `<div class="ritenuta-riga" data-rit-id="${escapeHtml(r.id)}">${intestazione}</div>`;
+    }
+    return `<div class="ritenuta-riga" data-rit-id="${escapeHtml(r.id)}">${intestazione}
+      <div class="rig-data">
+        <label for="ritDataPag_${escapeHtml(r.id)}" style="font-size:12px;color:var(--text-mut);">Pagata il</label>
+        <input type="date" id="ritDataPag_${escapeHtml(r.id)}" value="${oggi}" max="${oggi}">
+        <button class="btn-invia" style="margin-top:0;" data-action="segnala-pagamento-ritenuta" data-id="${escapeHtml(r.id)}">Ho pagato questa fattura</button>
+      </div>
+      <div class="esito-invio" id="esitoRitenuta_${escapeHtml(r.id)}"></div>
+    </div>`;
+  }).join('');
+  return `<div class="panel">${panelHeader(ICONE.scadenze, 'var(--giallo-bg)', 'var(--giallo)', "Fatture con ritenuta d'acconto", VISTA.ritenute.length)}
+    ${nDaSegnalare ? `<div class="empty" style="padding-bottom:8px;">Quando paghi una fattura, segnalacelo qui: generiamo subito la scadenza per il versamento della ritenuta, senza bisogno di scriverci.</div>` : ''}
+    ${righe}
+  </div>`;
+}
+
+function rigaPagamentoF24Html(f24Id, riga) {
+  const residuo = Math.max(0, (Number(riga.importo) || 0) - (Number(riga.importoPagato) || 0));
+  const saldata = residuo <= 0.004;
+  const etichetta = riga.codiceTributo ? `${escapeHtml(riga.codiceTributo)} · ${escapeHtml(riga.descrizione || 'tributo')}` : escapeHtml(riga.descrizione || 'Tributo');
+  return `
+    <div class="f24-riga-pag" data-riga-id="${escapeHtml(riga.id)}" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--bordo,#eee);">
+      <div style="flex:1 1 160px;min-width:140px;">
+        <div style="font-size:13px;">${etichetta}</div>
+        <div style="font-size:12px;color:var(--text-mut);">${saldata ? 'Pagata' : `Residuo ${fmtEuro(residuo)} di ${fmtEuro(riga.importo)}`}</div>
+      </div>
+      ${saldata ? '<div class="badge chiusa" style="flex:0 0 auto;">✓ Pagata</div>' : `
+      <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-mut);flex:0 0 auto;">
+        <input type="checkbox" class="f24-riga-paga-check" data-riga-id="${escapeHtml(riga.id)}" checked>
+        Paga ora
+      </label>
+      <input type="number" class="f24-riga-importo" data-riga-id="${escapeHtml(riga.id)}" min="0.01" max="${residuo.toFixed(2)}" step="0.01" value="${residuo.toFixed(2)}" style="width:100px;flex:0 0 auto;">
+      `}
+    </div>`;
+}
+
+function panelF24() {
+  if (!VISTA.f24InAttesa || !VISTA.f24InAttesa.length) return '';
+  const righe = VISTA.f24InAttesa.map(f => {
+    let azioni;
+    if (!f.modalitaPagamento) {
+      // Non ha ancora scelto come vuole gestirlo: le due opzioni previste dal workflow reale
+      // dello studio (task richiesto da Matteo) - non un riepilogo, l'F24 stesso è già quello
+      // vero, la scelta è solo su CHI materialmente lo versa.
+      azioni = `<div class="rig-data">
+        <button class="btn-invia" style="margin-top:0;" data-action="scelta-modalita-f24" data-id="${escapeHtml(f.id)}" data-modalita="autonomo">Pago da solo</button>
+        <button class="btn-secondario" data-action="scelta-modalita-f24" data-id="${escapeHtml(f.id)}" data-modalita="addebito">Fate voi l'addebito</button>
+      </div>`;
+    } else if (f.modalitaPagamento === 'autonomo') {
+      const righeF24 = Array.isArray(f.righe) && f.righe.length ? f.righe : [{ id: 'legacy', codiceTributo: '', descrizione: f.descrizione || f.tipo, importo: f.importo, importoPagato: f.importoPagato || 0 }];
+      const righeHtml = righeF24.map(r => rigaPagamentoF24Html(f.id, r)).join('');
+      // Cambio scelta (Matteo: pagamento misto - il cliente paga da solo un tributo, poi lascia il
+      // resto in addebito allo studio invece di doverlo pagare tutto lui) - le righe già segnalate
+      // pagate restano acquisite, cambia solo chi si occupa di quelle ancora aperte.
+      azioni = `
+        <div class="s" style="margin-top:6px;">Puoi pagare ogni voce per intero, in parte, o lasciarla per dopo: segnala solo quello che hai effettivamente versato.</div>
+        ${righeHtml}
+        <div class="rig-data" style="margin-top:6px;">
+          <button class="btn-invia" style="margin-top:0;" data-action="segnala-pagamento-f24" data-id="${escapeHtml(f.id)}">Segnala il pagamento</button>
+        </div>
+        <button type="button" class="btn-secondario" style="margin-top:8px;" data-action="scelta-modalita-f24" data-id="${escapeHtml(f.id)}" data-modalita="addebito">Ho cambiato idea: fate voi l'addebito per il resto</button>`;
+    } else {
+      azioni = `<div class="s" style="margin-top:8px;">Addebito richiesto: ce ne occupiamo noi, non devi fare nient'altro.</div>
+        <button type="button" class="btn-secondario" style="margin-top:8px;" data-action="scelta-modalita-f24" data-id="${escapeHtml(f.id)}" data-modalita="autonomo">Ho cambiato idea: pago io</button>`;
+    }
+    return `
+    <div class="ritenuta-riga" data-f24-id="${escapeHtml(f.id)}">
+      <div class="t">${escapeHtml(f.descrizione || ('F24 ' + f.tipo))}</div>
+      <div class="s">${fmtData(f.data)} · <span class="badge ${f.tipo==='Debito'?'nuova':'info'}">${escapeHtml(f.tipo)}</span> · ${fmtEuro(f.importo)}${f.stato==='Pagato parzialmente' ? ` · <span class="badge nuova">Pagato in parte</span>` : ''}</div>
+      ${azioni}
+      <div class="esito-invio" id="esitoF24_${escapeHtml(f.id)}"></div>
+    </div>`;
+  }).join('');
+  return `<div class="panel">${panelHeader(ICONE.documenti, 'var(--rosso-bg)', 'var(--rosso)', 'F24 da pagare', VISTA.f24InAttesa.length)}
+    <div class="empty" style="padding-bottom:8px;">Per ogni F24 scegli se pagarlo tu stesso entro la data indicata o se preferisci che sia lo studio a fare l'addebito. Per qualsiasi dubbio, scrivici da "Comunicazioni".</div>
+    ${righe}
+  </div>`;
+}
+
+// Simulatore di ravvedimento operoso (task richiesto da Matteo): puro calcolo, non tocca nessun
+// pagamento/stato - il cliente vede quanto costerebbe regolarizzare una scadenza saltata (sanzione
+// ridotta + interessi) prima di versare, agganciandosi a un F24 già registrato oppure inserendo un
+// importo libero con le sue date. Entrambe le forme restano sempre nel DOM (si passa dall'una
+// all'altra solo mostrando/nascondendo, MAI con un re-render) proprio per non perdere quello che il
+// cliente ha già digitato durante un refresh in background - vedi corpoHaBozzaInCorso più sotto,
+// esteso apposta per questo pannello dopo il bug già segnalato da Matteo sulla bozza di risposta.
+// Cartelle documenti aperte/chiuse dal cliente: sopravvivono ai refresh in background che ricreano il pannello
+const CARTELLE_STATO = {};
+function cartellaAperta(k, predefinito) { return Object.prototype.hasOwnProperty.call(CARTELLE_STATO, k) ? CARTELLE_STATO[k] : predefinito; }
+document.addEventListener('toggle', (ev) => { const d = ev.target; if (d && d.tagName === 'DETAILS' && d.dataset && d.dataset.k) CARTELLE_STATO[d.dataset.k] = d.open; }, true);
+let RAV_MODALITA = null; // scelta del cliente (f24/libero): sopravvive ai refresh in background che ricreano il pannello
+let RAV_CAMPI = {};      // F24 scelto e data di versamento, stessa ragione
+function ravSalvaCampi() {
+  ['ravF24Select', 'ravF24Versamento', 'ravLiberoVersamento'].forEach(id => { const e = document.getElementById(id); if (e) RAV_CAMPI[id] = e.value; });
+}
+function ravRipristinaCampi() {
+  Object.keys(RAV_CAMPI).forEach(id => { const e = document.getElementById(id); if (e && RAV_CAMPI[id] !== undefined) { try { e.value = RAV_CAMPI[id]; } catch (x) {} } });
+}
+function panelRavvedimento() {
+  const eleggibili = (VISTA.f24Tutti || []).filter(f => f.stato !== 'Pagato');
+  const oggi = new Date().toISOString().slice(0, 10);
+  const modalitaIniziale = RAV_MODALITA && (RAV_MODALITA === 'libero' || eleggibili.length) ? RAV_MODALITA : (eleggibili.length ? 'f24' : 'libero');
+  const opzioniF24 = eleggibili.map(f => {
+    const residuo = Math.max(0, (Number(f.importo) || 0) - (Number(f.importoPagato) || 0));
+    return `<option value="${escapeHtml(f.id)}">${escapeHtml(f.descrizione || ('F24 ' + f.tipo))} — ${fmtData(f.data)} — residuo ${fmtEuro(residuo)}</option>`;
+  }).join('');
+  return `<div class="panel">
+    ${panelHeader(ICONE.scadenze, 'var(--giallo-bg)', 'var(--giallo)', 'Simulatore ravvedimento', null)}
+    <div class="rav-intro">Hai saltato una scadenza? Scopri quanto costa regolarizzarla (sanzione ridotta + interessi) <strong>prima</strong> di versare. È un calcolo indicativo: per il versamento vero aspetta le istruzioni dello studio.</div>
+    <div class="rav-segmenti" role="tablist">
+      <button type="button" class="rav-seg${modalitaIniziale==='f24'?' attivo':''}" id="ravBtnF24" data-action="rav-modalita" data-modalita="f24">Da un F24</button>
+      <button type="button" class="rav-seg${modalitaIniziale==='libero'?' attivo':''}" id="ravBtnLibero" data-action="rav-modalita" data-modalita="libero">Importo libero</button>
+    </div>
+    <div id="ravFormF24" class="rav-form" style="${modalitaIniziale==='f24'?'':'display:none;'}">
+      ${eleggibili.length ? `
+      <div class="rav-campo"><label for="ravF24Select">F24 da regolarizzare</label>
+        <select id="ravF24Select">${opzioniF24}</select>
+      </div>
+      <div class="rav-campo"><label for="ravF24Versamento">Quando pensi di versare</label>
+        <input type="date" id="ravF24Versamento" value="${oggi}" min="${oggi}">
+      </div>` : `<div class="empty">Nessun F24 in attesa a cui agganciare il calcolo: usa "Importo libero".</div>`}
+    </div>
+    <div id="ravFormLibero" class="rav-form" style="${modalitaIniziale==='libero'?'':'display:none;'}">
+      <div class="rav-campo"><label for="ravLiberoImporto">Importo dovuto (€)</label><input type="number" inputmode="decimal" step="0.01" id="ravLiberoImporto" placeholder="0,00"></div>
+      <div class="rav-riga-2">
+        <div class="rav-campo"><label for="ravLiberoScadenza">Scadenza originaria</label><input type="date" id="ravLiberoScadenza"></div>
+        <div class="rav-campo"><label for="ravLiberoVersamento">Versamento previsto</label><input type="date" id="ravLiberoVersamento" value="${oggi}"></div>
+      </div>
+    </div>
+    <button class="btn-invia rav-calcola" data-action="rav-calcola">Calcola il costo</button>
+    <div id="ravRisultatoPortale" style="margin-top:12px;"></div>
+  </div>`;
+}
+
+function renderPanoramica() {
+  const a = VISTA.azienda;
+  const kv = (k, v) => `<div class="kv"><div class="k">${escapeHtml(k)}</div><div class="v">${v ? escapeHtml(v) : '<span style="color:var(--text-mut);font-weight:400;">—</span>'}</div></div>`;
+  const panelAzienda = `<div class="panel">${panelHeader(ICONE.panoramica, 'var(--blu-light)', 'var(--blu-mid)', 'Dati azienda')}
+    <div class="kv-grid">
+      ${kv('Forma giuridica', a.tipo)}
+      ${kv('Regime fiscale', a.regimeFiscale)}
+      ${kv('Settore', a.settore)}
+      ${kv('Cliente dal', a.clienteDal ? String(a.clienteDal) : '')}
+      ${kv('Partita IVA', a.partitaIva)}
+      ${kv('Codice fiscale', a.codiceFiscale)}
+      ${kv('Sede legale', a.sede)}
+      ${kv('Email', a.email)}
+      ${kv('Telefono', a.telefono)}
+      ${kv('PEC', a.pec)}
+      ${kv('Referente in studio', a.referenteStudio)}
+    </div>
+  </div>`;
+
+  const inCorso = VISTA.comunicazioni.length - VISTA.numeri.comunicazioniDaLeggere;
+  const panelCom = `<div class="panel">${panelHeader(ICONE.comunicazioni, 'var(--blu-light)', 'var(--blu-mid)', 'Comunicazioni', VISTA.comunicazioni.length + VISTA.comunicazioniArchiviate.length)}
+    <div class="mini-stats">
+      <div class="mini-stat aperte"><div class="n">${VISTA.numeri.comunicazioniDaLeggere}</div><div class="l">Nuove</div></div>
+      <div class="mini-stat corso"><div class="n">${inCorso}</div><div class="l">In corso</div></div>
+      <div class="mini-stat chiuse"><div class="n">${VISTA.comunicazioniArchiviate.length}</div><div class="l">Archiviate</div></div>
+    </div>
+  </div>`;
+
+  let panelNumeri;
+  if (!VISTA.andamento) {
+    panelNumeri = `<div class="panel">${panelHeader(ICONE.andamento, 'var(--verde-bg)', 'var(--verde)', 'Numeri chiave')}
+      <div class="empty">Percorso con noi completato al ${VISTA.numeri.percorsoOnboardingCompletato}%${VISTA.numeri.documentiCondivisi ? ' · ' + VISTA.numeri.documentiCondivisi + (VISTA.numeri.documentiCondivisi === 1 ? ' documento condiviso' : ' documenti condivisi') : ''}. Non appena disponibili i dati di bilancio, qui trovi anche ricavi, utile e i principali indicatori.</div>
+    </div>`;
+  } else {
+    const d = VISTA.andamento;
+    panelNumeri = `<div class="panel">${panelHeader(ICONE.andamento, 'var(--verde-bg)', 'var(--verde)', 'Numeri chiave')}
+      <div style="font-size:10px;font-weight:700;color:var(--text-mut);text-transform:uppercase;margin:0 0 8px;">${escapeHtml(d.etichettaUltimoPeriodo)}</div>
+      <div class="item"><div class="t">Ricavi</div><div class="s">${fmtEuro(d.ricavi)}</div></div>
+      <div class="item"><div class="t">Utile netto</div><div class="s">${fmtEuro(d.utileNetto)}</div></div>
+      <div class="item"><div class="t">ROE</div><div class="s">${fmtPct(d.roe)}</div></div>
+    </div>`;
+  }
+  // panelRavvedimento() spostato nel tab Scadenze (task #184, Matteo: "nella panoramica non ha
+  // senso"): calcolare quanto costa regolarizzare una scadenza saltata è concettualmente parte
+  // delle scadenze, non un dato di sintesi dell'azienda come il resto di questa vista.
+  return panelPagamentiInRitardo() + panelF24() + panelRitenute() + panelAzienda + panelCom + panelNumeri;
+}
+
+// Pagamenti in ritardo: importi che lo studio ha segnato come "il cliente non può pagare". Il cliente
+// vede cosa resta da versare e da quanti giorni è scaduto, e può scrivere allo studio da qui.
+function panelPagamentiInRitardo() {
+  const lista = VISTA.pagamentiInRitardo || [];
+  if (!lista.length) return '';
+  const totale = lista.reduce((s, p) => s + (p.importo || 0), 0);
+  const righe = lista.map(p => `<div class="item">
+      <div class="t">${escapeHtml(p.nome)}</div>
+      <div class="s">Scadenza originale ${fmtData(p.data)} · <span class="pill ${p.delta.cls}">${escapeHtml(p.delta.txt)}</span>${p.importo != null ? ' · ' + fmtEuro(p.importo) : ''}</div>
+      <button class="btn-secondario" style="margin-top:8px;" data-action="chiedi-info-scadenza" data-id="${escapeHtml(p.id)}" data-nome="${escapeHtml(p.nome)}">Scrivi allo studio per regolarizzare</button>
+    </div>`).join('');
+  return `<div class="panel">${panelHeader(ICONE.documenti, 'var(--rosso-bg)', 'var(--rosso)', 'Pagamenti in ritardo', lista.length)}
+    <div class="empty" style="padding-bottom:8px;">Questi versamenti risultano non ancora pagati${totale > 0 ? ' per un totale di <b>' + fmtEuro(totale) + '</b>' : ''}. Più passa il tempo, più aumentano sanzioni e interessi: scrivici per concordare come regolarizzare (anche con ravvedimento operoso, vedi "Scadenze").</div>
+    ${righe}
+  </div>`;
+}
+
+// Una "bolla" di messaggio, usata sia per il testo iniziale della comunicazione sia per ogni
+// risposta successiva: stesso trattamento (autore in maiuscolo colorato, testo, eventuale
+// allegato, data) per tutti, così il thread si legge come una conversazione unica invece che come
+// un messaggio "staccato" seguito da risposte con un altro stile (Matteo: "il testo le date e il
+// resto sono un po' messi a casaccio").
+function bollaMessaggio(autoreClasse, testo, data, oraCreazione, allegatoHtml) {
+  return `<div class="risp ${autoreClasse}">
+    <div class="aut">${autoreClasse === 'cliente' ? 'Tu' : 'Studio'}</div>
+    ${testo ? `<div>${escapeHtml(testo)}</div>` : ''}
+    ${allegatoHtml || ''}
+    <div class="s" style="margin-top:1px;">${fmtData(data)}${oraCreazione ? ' ' + fmtOraSemplice(oraCreazione) : ''}</div>
+  </div>`;
+}
+// Estratto breve di un testo (per l'anteprima dell'ultimo messaggio sulla card collassata) - taglia
+// senza spezzare a metà troppo brutalmente e normalizza gli "a capo" in uno spazio solo.
+function anteprimaTesto(testo, max) {
+  const t = String(testo || '').replace(/\s+/g, ' ').trim();
+  return t.length > max ? t.slice(0, max).trimEnd() + '…' : t;
+}
+function cardComunicazione(c) {
+  const allegatoIniziale = c.allegato ? `<div class="allegato-link">📎 <a href="${linkDocumento(c.allegato.documentoToken)}" target="_blank" rel="noopener">${escapeHtml(c.allegato.nome)}</a></div>` : '';
+  const rif = c.scadenzaRif ? `<div class="scad-rif">Su: ${escapeHtml(c.scadenzaRif.nome)} (${fmtData(c.scadenzaRif.data)})</div>` : '';
+  const nRisposte = (c.risposte || []).length;
+  const bollaIniziale = c.corpo ? bollaMessaggio(c.direzione === 'cliente' ? 'cliente' : 'studio', c.corpo, c.data, c.oraCreazione, allegatoIniziale) : '';
+  const bolleRisposte = nRisposte
+    ? c.risposte.map(r => bollaMessaggio(r.autore, r.testo, r.data, r.oraCreazione, r.allegato ? `<div class="allegato-link">📎 <a href="${linkDocumento(r.allegato.documentoToken)}" target="_blank" rel="noopener">${escapeHtml(r.allegato.nome)}</a></div>` : '')).join('')
+    : '';
+  const thread = (bollaIniziale || bolleRisposte) ? `<div class="thread-risposte">${bollaIniziale}${bolleRisposte}</div>` : '';
+  // Anteprima dell'ultimo messaggio del thread (chi ha scritto per ultimo + un estratto), sempre
+  // visibile anche a card chiusa (Matteo: "non è molto chiaro quando una comunicazione è risposta,
+  // solo il tab nuova non basta") - così si capisce a colpo d'occhio se ha risposto lo studio senza
+  // dover aprire ogni card.
+  const ultimoMsg = nRisposte ? c.risposte[nRisposte - 1] : (c.corpo ? { autore: c.direzione, testo: c.corpo } : null);
+  // Task #182 (Matteo, con screenshot: "togli l'ultimo messaggio presente, aprendo la
+  // comunicazione quello resta ed è brutto"): questa anteprima serve solo a card CHIUSA (sapere a
+  // colpo d'occhio chi ha scritto per ultimo senza aprire); a card aperta il thread completo qui
+  // sotto mostra già quello stesso ultimo messaggio come ultima bolla - tenerla visibile duplicava
+  // il messaggio. Ha un id dedicato (non il solito "dettaglio_<id>") così può essere nascosta/
+  // mostrata in sincrono col dettaglio sia al click (vedi 'apri-comunicazione') sia riaprendo una
+  // card già aperta dopo un render (vedi riapriComunicazioniAperte).
+  const anteprima = ultimoMsg
+    ? `<div class="com-anteprima" id="anteprima_${escapeHtml(c.id)}"><span class="aut-inline ${ultimoMsg.autore === 'cliente' ? 'cliente' : 'studio'}">${ultimoMsg.autore === 'cliente' ? 'Tu' : 'Studio'}:</span> ${escapeHtml(anteprimaTesto(ultimoMsg.testo, 90))}</div>`
+    : '';
+  // Una richiesta chiusa dallo studio non si riapre scrivendo dal portale (Matteo) - il box di
+  // risposta lascia semplicemente il posto a un avviso.
+  const areaRisposta = c.richiestaChiusa
+    ? `<div class="s" style="margin-top:8px;font-style:italic;">Questa richiesta è stata chiusa dallo studio. Se hai bisogno di altro, scrivi un nuovo messaggio da "Scrivi allo studio".</div>`
+    : `<button class="risposta-toggle" data-action="toggla-risposta" data-id="${escapeHtml(c.id)}">Rispondi</button>
+      <div class="risposta-box" id="rispostaBox_${escapeHtml(c.id)}" hidden style="margin-top:8px;">
+        <textarea id="rispostaTesto_${escapeHtml(c.id)}" placeholder="Scrivi la tua risposta..."></textarea>
+        <input type="file" id="rispostaFile_${escapeHtml(c.id)}" style="margin-top:6px;font-size:12.5px;display:block;">
+        <div><button class="btn-invia" data-action="invia-risposta" data-id="${escapeHtml(c.id)}">Invia risposta</button></div>
+        <div class="esito-invio" id="esitoRisposta_${escapeHtml(c.id)}"></div>
+      </div>`;
+  // Conferma di lettura esplicita (task Matteo: per bilanci/documenti importanti lo studio può
+  // chiedere un "Ho visto" attivo, non solo l'apertura automatica) - opt-in per comunicazione
+  // (c.richiedeConferma), mai mostrata sulle altre.
+  const areaConferma = !c.richiedeConferma ? '' : (c.confermaLetturaData
+    ? `<div class="conferma-vista">✓ Hai confermato di aver visto questa comunicazione il ${fmtData(c.confermaLetturaData.slice(0,10))} alle ${fmtOraSemplice(c.confermaLetturaData)}</div>`
+    : `<div class="conferma-richiesta">
+        <div class="s" style="margin-bottom:6px;">Lo studio ti chiede di confermare di aver visto questa comunicazione.</div>
+        <button class="btn-invia" data-action="conferma-lettura-comunicazione" data-id="${escapeHtml(c.id)}">✓ Ho visto, confermo</button>
+        <div class="esito-invio" id="esitoConferma_${escapeHtml(c.id)}"></div>
+      </div>`);
+  // Il dettaglio (testo, allegato, thread, risposta) resta chiuso finché il cliente non clicca sul
+  // titolo: con tante comunicazioni tutte sempre aperte diventava illeggibile. Il click è anche il
+  // momento in cui la comunicazione viene segnata come vista (vedi 'apri-comunicazione' più sotto).
+  return `<div class="item com-item${c.nuova ? ' non-letta' : ''}" data-com-id="${escapeHtml(c.id)}">
+    <div class="com-testata" data-action="apri-comunicazione" data-id="${escapeHtml(c.id)}">
+      <span class="com-freccia">▸</span>
+      <div class="com-testata-corpo">
+        <div class="t com-titolo">${escapeHtml(c.oggetto)}</div>
+        <div class="com-badges">${c.nuova ? '<span class="badge nuova">Nuova</span>' : ''}${c.richiestaChiusa ? '<span class="badge chiusa">Chiusa</span>' : ''}${nRisposte ? `<span class="badge info">${nRisposte} risp.</span>` : ''}${c.richiedeConferma ? (c.confermaLetturaData ? '<span class="badge chiusa">✓ Visto</span>' : '<span class="badge nuova">Conferma richiesta</span>') : ''}</div>
+        <div class="s">${fmtData(c.data)}${c.oraCreazione ? ' ' + fmtOraSemplice(c.oraCreazione) : ''} · <span class="badge info">${escapeHtml(c.categoria)}</span></div>
+        ${anteprima}
+      </div>
+    </div>
+    <div class="com-dettaglio" id="dettaglio_${escapeHtml(c.id)}" hidden>
+      ${rif}
+      ${thread}
+      ${areaConferma}
+      ${areaRisposta}
+    </div>
+  </div>`;
+}
+function boxComponiMessaggio() {
+  const rif = composePrefill ? `<div class="scad-rif">Su: ${escapeHtml(composePrefill.nome)}</div>` : '';
+  return `<div class="panel compose-box">
+    ${panelHeader(ICONE.comunicazioni, 'var(--blu-light)', 'var(--blu-mid)', composePrefill ? 'Chiedi info su questa scadenza' : 'Scrivi allo studio')}
+    ${rif}
+    <textarea id="testoNuovoMessaggio" placeholder="Scrivi qui il tuo messaggio..."></textarea>
+    <input type="file" id="fileNuovoMessaggio" style="margin-top:6px;font-size:12.5px;display:block;">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+      <button class="btn-invia" data-action="invia-nuovo-messaggio">Invia</button>
+      ${composePrefill ? `<button class="btn-secondario" data-action="annulla-prefill">Annulla riferimento</button>` : ''}
+    </div>
+    <div class="esito-invio" id="esitoNuovoMessaggio"></div>
+  </div>`;
+}
+function renderComunicazioni() {
+  const compose = boxComponiMessaggio();
+  const attive = VISTA.comunicazioni.length
+    ? VISTA.comunicazioni.map(cardComunicazione).join('')
+    : `<div class="empty">Nessuna comunicazione ricevuta per ora.</div>`;
+  const archiviate = VISTA.comunicazioniArchiviate.length
+    ? `<details><summary>Archiviate (${VISTA.comunicazioniArchiviate.length})</summary><div style="margin-top:8px;">${VISTA.comunicazioniArchiviate.map(cardComunicazione).join('')}</div></details>`
+    : '';
+  // Sul telefono (mockup) prima i messaggi e in fondo il box per scrivere; su PC resta in cima.
+  return `<div class="com-wrap">${compose}<div class="panel com-lista">${panelHeader(ICONE.comunicazioni, 'var(--blu-light)', 'var(--blu-mid)', 'Comunicazioni', VISTA.comunicazioni.length)}${attive}${archiviate}</div></div>`;
+}
+
+const MESI_BREVI = ['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'];
+function tileData(iso, fatta) {
+  const d = String(iso || '').split('-');
+  return `<div class="sc-data ${fatta ? 'fatta' : ''}"><div class="g">${d[2] ? parseInt(d[2], 10) : '–'}</div><div class="m">${MESI_BREVI[(parseInt(d[1], 10) || 1) - 1]}</div></div>`;
+}
+function pillStatoScadenza(s) {
+  if (s.delta && (s.delta.cls === 'scaduto' || s.delta.cls === 'oggi' || (s.delta.txt && /^Tra [0-7]gg$/.test(s.delta.txt)))) return '<span class="sc-pill urgente">In scadenza</span>';
+  if (s.stato === 'Calcolato') return '<span class="sc-pill calcolato">Calcolato</span>';
+  return '<span class="sc-pill dafare">Da fare</span>';
+}
+function renderScadenze() {
+  const n = VISTA.numeri;
+  const kpi = `<div class="sc-kpi">
+    <div class="k aperte"><div class="n">${n.scadenzeAperte}</div><div class="l">Aperte</div></div>
+    <div class="k oggi"><div class="n">${n.scadenzeOggi || 0}</div><div class="l">Oggi</div></div>
+    <div class="k fatte"><div class="n">${n.scadenzeFatte || 0}</div><div class="l">Fatte</div></div>
+  </div>`;
+  const aperte = VISTA.scadenze.map(s => `<div class="sc-card">
+      ${tileData(s.data, false)}
+      <div class="sc-corpo">
+        <div class="t">${escapeHtml(s.nome)}</div>
+        <div class="s">${escapeHtml(s.delta.txt)}${s.importo != null ? ' · ' + fmtEuro(s.importo) : ''}</div>
+        <div class="sc-piede"><button class="sc-info" data-action="chiedi-info-scadenza" data-id="${escapeHtml(s.id)}" data-nome="${escapeHtml(s.nome)}">Chiedi info</button>${pillStatoScadenza(s)}</div>
+      </div>
+    </div>`).join('');
+  const fatte = (VISTA.scadenzeFatte || []).map(s => `<div class="sc-card">
+      ${tileData(s.data, true)}
+      <div class="sc-corpo">
+        <div class="t">${escapeHtml(s.nome)}</div>
+        <div class="s">${s.stato === 'Comunicato al cliente' ? 'Comunicato' : 'Inviato'} · ${fmtData(s.data)}</div>
+        <div class="sc-piede"><span></span><span class="sc-pill fatto">Fatto</span></div>
+      </div>
+    </div>`).join('');
+  const vuoto = !VISTA.scadenze.length ? `<div class="empty">Nessuna scadenza imminente.</div>` : '';
+  const pctAnn = n.adempimentiAnnualiTotali ? Math.round((n.adempimentiAnnualiCompletati / n.adempimentiAnnualiTotali) * 100) : 100;
+  const annuali = n.adempimentiAnnualiTotali ? `<div class="sc-card" style="display:block;">
+      <div class="t">Adempimenti annuali</div>
+      <div class="s">${n.adempimentiAnnualiCompletati}/${n.adempimentiAnnualiTotali} completati</div>
+      <div class="progress"><div style="width:${pctAnn}%;"></div></div>
+    </div>` : '';
+  // Task #184: simulatore ravvedimento spostato qui da Panoramica.
+  return `<div class="sc-titolo"><h2>Le tue scadenze</h2><p>Lo studio le segue per te.</p></div>${kpi}${aperte}${vuoto}${fatte}${annuali}` + (VISTA.pacchetto ? panelRavvedimento() + panelF24Storico() : '');
+}
+
+// Storico F24 (pagati e non), richiesto da Matteo dentro il tab Scadenze: a differenza del blocco
+// "F24 da pagare" in Panoramica (solo quelli che aspettano una scelta/segnalazione del cliente),
+// qui il cliente vede tutti gli F24, compresi quelli già saldati - una specie di estratto conto.
+function panelF24Storico() {
+  if (!VISTA.f24Tutti || !VISTA.f24Tutti.length) return '';
+  const labelModalita = { autonomo: 'paga da solo', addebito: 'addebito studio' };
+  const righe = VISTA.f24Tutti.map(f => {
+    const pagato = f.stato === 'Pagato';
+    const badgeStato = pagato ? '<span class="badge chiusa">Pagato</span>' : '<span class="badge nuova">Da pagare</span>';
+    const modalita = f.modalitaPagamento && labelModalita[f.modalitaPagamento] ? ' · ' + escapeHtml(labelModalita[f.modalitaPagamento]) : '';
+    return `<div class="item">
+      <div class="t">${escapeHtml(f.descrizione || ('F24 ' + f.tipo))} ${badgeStato}</div>
+      <div class="s">${fmtData(f.data)} · <span class="badge info">${escapeHtml(f.tipo)}</span> · ${fmtEuro(f.importo)}${modalita}</div>
+    </div>`;
+  }).join('');
+  return `<div class="panel">${panelHeader(ICONE.scadenze, 'var(--blu-light)', 'var(--blu-mid)', 'I tuoi F24', VISTA.f24Tutti.length)}${righe}</div>`;
+}
+
+// Documenti sul telefono (mockup Matteo): lista semplice con filtro a chip per area, icona del file e
+// pulsante di download, e in fondo la card oro "Lo studio ti chiede" con le richieste aperte.
+// Su PC restano le cartelle e sottocartelle (vedi renderDocumentiCartelle).
+let DOC_AREA_FILTRO = 'Tutti';
+function filtraDocumentiArea(valore) { DOC_AREA_FILTRO = valore; renderCorpo(); }
+const ETICHETTA_CHIP_AREA = { 'Anagrafica e società': 'Società', 'Contabilità e bilanci': 'Bilanci', 'Fiscale': 'F24 e fisco', 'Libri e registri': 'Registri', 'Pratiche e contratti': 'Contratti', 'Altro': 'Altro' };
+function areaDocumentoPortale(d) { return d.praticaCartella ? 'Pratiche e contratti' : areaPerCategoriaDocumento(d.categoria || 'Altro'); }
+function renderDocumentiMobile() {
+  const docs = VISTA.documenti.slice().sort((a, b) => String(b.dataCaricamento || '').localeCompare(String(a.dataCaricamento || '')));
+  const aree = AREE_DOCUMENTI_PORTALE.filter(a => docs.some(d => areaDocumentoPortale(d) === a.area)).map(a => a.area);
+  if (DOC_AREA_FILTRO !== 'Tutti' && !aree.includes(DOC_AREA_FILTRO)) DOC_AREA_FILTRO = 'Tutti';
+  const chip = (val, lab) => `<button class="doc-chip${DOC_AREA_FILTRO === val ? ' on' : ''}" onclick="filtraDocumentiArea(${escapeHtml(JSON.stringify(val))})">${escapeHtml(lab)}</button>`;
+  const chips = aree.length > 1 ? `<div class="doc-chips">${chip('Tutti', 'Tutti')}${aree.map(a => chip(a, ETICHETTA_CHIP_AREA[a] || a)).join('')}</div>` : '';
+  const filtrati = DOC_AREA_FILTRO === 'Tutti' ? docs : docs.filter(d => areaDocumentoPortale(d) === DOC_AREA_FILTRO);
+  const righe = filtrati.map(d => {
+    const est = (String(d.nome).match(/\.([a-z0-9]{2,4})$/i) || [])[1];
+    const tipo = est ? est.toUpperCase() : 'DOC';
+    const scarica = d.documentoToken
+      ? `<a class="doc-scarica" href="${linkDocumento(d.documentoToken)}" target="_blank" rel="noopener" aria-label="Apri ${escapeHtml(d.nome)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></a>`
+      : '';
+    return `<div class="doc-riga">
+      <div class="doc-ico">${escapeHtml(tipo)}</div>
+      <div class="doc-testo"><div class="t">${escapeHtml(d.nome)}</div><div class="s">${escapeHtml(d.praticaCartella || d.categoria || 'Documento')} · ${fmtData(d.dataCaricamento)}</div></div>
+      ${scarica}
+    </div>`;
+  }).join('');
+  const richieste = richiesteAperteCliente();
+  const chiede = richieste.length ? `<div class="studio-chiede">
+      <div class="studio-chiede-tit">Lo studio ti chiede</div>
+      ${richieste.map(cardRichiestaPortale).join('')}
+    </div>` : '';
+  return `<div class="doc-mob">
+    <div class="pag-titolo"><h2>I tuoi documenti</h2><div class="s">Tutto ciò che lo studio ha preparato.</div></div>
+    ${chips}
+    ${docs.length ? `<div class="doc-lista">${righe || '<div class="empty">Nessun documento in questa categoria.</div>'}</div>` : '<div class="doc-lista"><div class="empty">Nessun documento condiviso per ora.</div></div>'}
+    ${chiede}
+  </div>`;
+}
+function renderDocumenti() {
+  return `<div class="doc-desk">${renderDocumentiCartelle()}</div>${renderDocumentiMobile()}`;
+}
+function renderDocumentiCartelle() {
+  if (!VISTA.documenti.length) {
+    return `<div class="panel">${panelHeader(ICONE.documenti, 'var(--viola-bg)', 'var(--viola)', 'Documenti', 0)}<div class="empty">Nessun documento condiviso per ora.</div></div>`;
+  }
+  const anniDisponibili = Array.from(new Set(VISTA.documenti.map(annoDocumentoPortale).filter(Boolean))).sort((a, b) => b.localeCompare(a));
+  const selettoreAnno = anniDisponibili.length > 1 ? `<div style="margin:-4px 0 12px;">
+    <select onchange="filtraDocumentiAnno(this.value)" style="border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit;">
+      <option value="Tutti"${DOC_ANNO_FILTRO === 'Tutti' ? ' selected' : ''}>Tutti gli anni</option>
+      ${anniDisponibili.map(a => `<option value="${a}"${DOC_ANNO_FILTRO === a ? ' selected' : ''}>${a}</option>`).join('')}
+    </select>
+  </div>` : '';
+  const documentiFiltrati = DOC_ANNO_FILTRO === 'Tutti' ? VISTA.documenti : VISTA.documenti.filter(d => annoDocumentoPortale(d) === DOC_ANNO_FILTRO);
+  if (!documentiFiltrati.length) {
+    return `<div class="panel">${panelHeader(ICONE.documenti, 'var(--viola-bg)', 'var(--viola)', 'Documenti', VISTA.documenti.length)}${selettoreAnno}<div class="empty">Nessun documento per l'anno selezionato.</div></div>`;
+  }
+  // Cartelle per AREA e dentro sottocartelle per categoria (task richiesto da Matteo: "cartelle e
+  // sottocartelle, tipo contabilità, fiscale, libri e registri, pratiche") - molto più leggibile
+  // di un'unica lista/di una sola cartella per categoria quando ci sono tanti documenti diversi.
+  // La prima area (quella col documento più recente) parte già aperta, le altre chiuse.
+  const gruppiArea = new Map();
+  documentiFiltrati.forEach(d => {
+    // Documenti di una pratica: la sottocartella porta il titolo della cartella della pratica (aaaa.gg.mm - nome pratica)
+    const cat = d.praticaCartella || d.categoria || 'Altro';
+    const area = d.praticaCartella ? 'Pratiche e contratti' : areaPerCategoriaDocumento(d.categoria || 'Altro');
+    if (!gruppiArea.has(area)) gruppiArea.set(area, new Map());
+    const gruppiCat = gruppiArea.get(area);
+    if (!gruppiCat.has(cat)) gruppiCat.set(cat, []);
+    gruppiCat.get(cat).push(d);
+  });
+  const cartelle = AREE_DOCUMENTI_PORTALE.filter(a => gruppiArea.has(a.area)).map((a, ia) => {
+    const gruppiCat = gruppiArea.get(a.area);
+    const nDocArea = [...gruppiCat.values()].reduce((s, arr) => s + arr.length, 0);
+    const categorieOrdinate = [...gruppiCat.keys()].sort((x, y) => {
+      const ix = ORDINE_CATEGORIE_DOCUMENTO.indexOf(x), iy = ORDINE_CATEGORIE_DOCUMENTO.indexOf(y);
+      if (ix === -1 && iy === -1) return /^\d{4}[.\-]/.test(x) && /^\d{4}[.\-]/.test(y) ? y.localeCompare(x) : x.localeCompare(y);
+      if (ix === -1) return 1;
+      if (iy === -1) return -1;
+      return ix - iy;
+    });
+    const sottocartelle = categorieOrdinate.map(cat => {
+      const docs = gruppiCat.get(cat);
+      const righe = docs.map(d => `<div class="item">
+          <div class="t">${escapeHtml(d.nome)}</div>
+          <div class="s">caricato il ${fmtData(d.dataCaricamento)}${d.dataScadenza ? ' · scade ' + fmtData(d.dataScadenza) : ''}</div>
+          ${d.documentoToken ? `<div class="allegato-link">📎 <a href="${linkDocumento(d.documentoToken)}" target="_blank" rel="noopener">Apri documento</a></div>` : ''}
+        </div>`).join('');
+      return `<details class="cartella-doc" data-k="c:${escapeHtml(a.area + '/' + cat)}"${cartellaAperta('c:' + a.area + '/' + cat, false) ? ' open' : ''} style="margin-left:14px;">
+        <summary>📁 ${escapeHtml(cat)} <span class="cnt-cartella">${docs.length}</span></summary>
+        <div style="margin-top:6px;">${righe}</div>
+      </details>`;
+    }).join('');
+    return `<details class="cartella-doc cartella-area" data-k="a:${escapeHtml(a.area)}"${cartellaAperta('a:' + a.area, ia === 0) ? ' open' : ''}>
+      <summary><span class="cartella-icona" style="background:${a.sfondo};color:${a.colore};">${a.icona}</span>${escapeHtml(a.area)} <span class="cnt-cartella">${nDocArea}</span></summary>
+      <div style="margin-top:6px;">${sottocartelle}</div>
+    </details>`;
+  }).join('');
+  return `<div class="panel">${panelHeader(ICONE.documenti, 'var(--viola-bg)', 'var(--viola)', 'Documenti', VISTA.documenti.length)}${selettoreAnno}${cartelle}</div>`;
+}
+
+function grafico(punti) {
+  if (!punti || !punti.length) return '<div class="empty">Dati non disponibili.</div>';
+  const max = Math.max(1, ...punti.map(p => Math.abs(p.valore)));
+  // .v e .lab stanno FUORI da .track apposta: .b calcola la sua altezza in % rispetto ai soli 80px
+  // di .track (altezza fissa, necessaria perché una % si risolve solo contro un'altezza definita) -
+  // se il valore ci fosse dentro, la barra più alta spingerebbe l'etichetta fuori dal grafico.
+  return `<div class="bars">${punti.map(p => `<div class="col">
+    <div class="v">${escapeHtml(fmtEuroCompatto(p.valore))}</div>
+    <div class="track"><div class="b${p.valore < 0 ? ' neg' : ''}" style="height:${Math.max(2, Math.round((Math.abs(p.valore) / max) * 100))}%;" title="${escapeHtml(p.etichetta)}: ${escapeHtml(fmtEuro(p.valore))}"></div></div>
+    <div class="lab">${escapeHtml(p.etichetta)}</div>
+  </div>`).join('')}</div>`;
+}
+const COLORI_TORTA_PORTALE = ['var(--blu-mid,#0D4C87)','var(--viola,#7b5fe0)','var(--verde,#1fa262)','var(--giallo,#e0a800)','var(--rosso,#d9483e)','#6c7a92'];
+// Torta per una COMPOSIZIONE in un solo periodo (task Matteo: "per la differenziazione dei tipi di
+// costi usa grafici a torta") - a differenza di grafico() sopra, che serve per un andamento nel
+// tempo (più periodi, stessa metrica), qui confrontiamo voci diverse nello stesso periodo: si
+// costruisce con conic-gradient (CSS puro, nessuna libreria) invece di SVG, coerente con lo stile
+// del resto del portale cliente.
+function graficoTorta(punti) {
+  const validi = (punti || []).filter(p => (p.valore || 0) > 0);
+  const totale = validi.reduce((s, p) => s + p.valore, 0);
+  if (!validi.length || totale <= 0) return '<div class="empty">Nessun valore positivo da rappresentare.</div>';
+  let accumulo = 0;
+  const tratti = validi.map((p, i) => {
+    const colore = COLORI_TORTA_PORTALE[i % COLORI_TORTA_PORTALE.length];
+    const da = (accumulo / totale) * 360;
+    accumulo += p.valore;
+    const a = (accumulo / totale) * 360;
+    return `${colore} ${da.toFixed(2)}deg ${a.toFixed(2)}deg`;
+  }).join(', ');
+  const legenda = validi.map((p, i) => {
+    const colore = COLORI_TORTA_PORTALE[i % COLORI_TORTA_PORTALE.length];
+    const quota = Math.round((p.valore / totale) * 100);
+    return `<div style="display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:5px;">
+      <span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${colore};flex-shrink:0;"></span>
+      <span style="flex:1;">${escapeHtml(p.etichetta)}</span>
+      <span style="font-weight:700;white-space:nowrap;">${escapeHtml(fmtEuro(p.valore))} · ${quota}%</span>
+    </div>`;
+  }).join('');
+  return `<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+    <div style="width:110px;height:110px;border-radius:50%;flex-shrink:0;background:conic-gradient(${tratti});"></div>
+    <div style="flex:1;min-width:160px;">${legenda}</div>
+  </div>`;
+}
+// Variazione % vs periodo precedente e semaforo di lettura rapida (task Matteo, dopo ricerca su
+// Fathom/Spotlight Reporting/Syft Analytics: mostrano sempre il delta accanto al numero, non solo il
+// valore nudo) - stessi campi calcolati lato studio in calcolaAndamentoPortale (gestionale.htm).
+function badgeVariazione(v) {
+  if (v == null) return '';
+  const positivo = v >= 0;
+  const colore = positivo ? 'var(--verde)' : 'var(--rosso)';
+  const sfondo = positivo ? 'var(--verde-bg)' : 'var(--rosso-bg)';
+  return `<span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:20px;font-size:10px;font-weight:800;color:${colore};background:${sfondo};">${positivo?'▲':'▼'} ${fmtPct(Math.abs(v))}</span>`;
+}
+function dotSemaforo(colore) {
+  if (!colore) return '';
+  const mappa = { verde: 'var(--verde)', giallo: 'var(--giallo)', rosso: 'var(--rosso)' };
+  return `<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${mappa[colore]};margin-right:5px;"></span>`;
+}
+function kpiCard(valore, label, sottotesto, variazione, semaforo) {
+  return `<div class="kpi-card"><div class="v">${valore}${badgeVariazione(variazione)}</div><div class="l">${dotSemaforo(semaforo)}${escapeHtml(label)}</div>${sottotesto ? `<div class="h">${escapeHtml(sottotesto)}</div>` : ''}</div>`;
+}
+// Rifatto su richiesta di Matteo: prima era una sola riga di numeri più due grafici, "brutto e poco
+// intuitivo, non dà all'imprenditore quei dati di cui ha bisogno". Ora: una griglia di numeri chiave
+// leggibili a colpo d'occhio (ricavi, utile, patrimonio netto, ROE, liquidità, giorni medi di
+// incasso crediti e pagamento debiti, magazzino se presente) seguita dagli andamenti nel tempo e da
+// come si dividono i costi nell'ultimo periodo - vedi andamento in costruisciVistaPortaleClienteEsterna.
+
+/* ===== Grafici SVG (stessi del tab Bilanci&KPI dello studio) ===== */
+function fmtNum2(n) { return (n===null||n===undefined||isNaN(n)) ? 'n/d' : n.toLocaleString('it-IT',{maximumFractionDigits:2}); }
+function fmtGiorni(n) { return (n===null||n===undefined||isNaN(n)) ? 'n/d' : Math.round(n).toLocaleString('it-IT') + ' gg'; }
+function fmtEuroCompattoGrafico(n) {
+  if (n === null || n === undefined || isNaN(n)) return 'n/d';
+  const abs = Math.abs(n);
+  const segno = n < 0 ? '-' : '';
+  if (abs >= 1000000) return segno + (abs/1000000).toLocaleString('it-IT',{maximumFractionDigits:1}) + ' Mln';
+  if (abs >= 1000) return segno + Math.round(abs/1000).toLocaleString('it-IT') + 'k';
+  return segno + Math.round(abs).toLocaleString('it-IT');
+}
+
+function graficoBarreSvg(punti, formatoBarra, formatoTooltip) {
+  formatoBarra = formatoBarra || fmtEuroCompattoGrafico;
+  formatoTooltip = formatoTooltip || fmtEuro;
+  const w = 260, hTot = 118, stripLabel = 16, padTop = 6, padValLabel = 14;
+  const plotH = hTot - stripLabel - padTop;
+  const valori = punti.map(p => p.valore || 0);
+  const posMax = Math.max(0, ...valori);
+  const negMax = Math.max(0, ...valori.map(v => -v));
+  let posH, negH;
+  if (posMax > 0 && negMax > 0) {
+    posH = Math.max(30, plotH * posMax / (posMax + negMax));
+    negH = plotH - posH;
+    if (negH < 30) { negH = 30; posH = plotH - negH; }
+  } else if (posMax > 0) { posH = plotH; negH = 0; }
+  else { posH = 0; negH = plotH; }
+  const zeroY = padTop + posH;
+  const nBar = punti.length || 1;
+  const bw = w / nBar;
+  const barre = punti.map((p, i) => {
+    const val = p.valore || 0;
+    const x = i*bw + bw*0.18;
+    const larghezza = bw*0.64;
+    const xTesto = x + larghezza/2;
+    const colore = val >= 0 ? 'var(--blu-mid)' : 'var(--rosso)';
+    let bh, y, yValore;
+    if (val >= 0) {
+      const usabile = Math.max(0, posH - padValLabel);
+      bh = posMax > 0 ? Math.max(val === 0 ? 0 : 2, (val/posMax) * usabile) : 0;
+      y = zeroY - bh;
+      yValore = Math.max(padTop + 8, y - 4);
+    } else {
+      const usabile = Math.max(0, negH - padValLabel);
+      bh = negMax > 0 ? Math.max(2, (Math.abs(val)/negMax) * usabile) : 0;
+      y = zeroY;
+      yValore = zeroY + bh + 10;
+    }
+    const titolo = `${escapeHtml(String(p.label))}: ${escapeHtml(formatoTooltip(val))}`;
+    return `<g><title>${titolo}</title>
+      <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${larghezza.toFixed(1)}" height="${bh.toFixed(1)}" style="fill:${colore}" rx="2"></rect>
+      <text x="${xTesto.toFixed(1)}" y="${yValore.toFixed(1)}" font-size="8.5" font-weight="700" text-anchor="middle" style="fill:${val>=0?'var(--blu-scuro,#0D4C87)':'var(--rosso)'}">${escapeHtml(formatoBarra(val))}</text>
+      <text x="${xTesto.toFixed(1)}" y="${hTot-4}" font-size="9" text-anchor="middle" style="fill:var(--text-mut)">${escapeHtml(String(p.label))}</text>
+    </g>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${w} ${hTot}" width="100%" height="${hTot}">
+    <line x1="0" y1="${zeroY.toFixed(1)}" x2="${w}" y2="${zeroY.toFixed(1)}" style="stroke:var(--border);stroke-width:1.5"></line>
+    ${barre}
+  </svg>`;
+}
+
+function graficoGaugeSvg(valore, def, opzioni) {
+  opzioni = opzioni || {};
+  const cx = 100, cy = 100, r = 78, spessore = 16;
+  const sogliaAlta = Math.max(def.sogliaVerde, def.sogliaGiallo);
+  const haValore = !(valore === null || valore === undefined || isNaN(valore));
+  const vAssoluto = haValore ? Math.abs(valore) : 0;
+  const scalaMax = opzioni.scalaMaxForzata || Math.max(sogliaAlta * 1.6, vAssoluto * 1.15, sogliaAlta + 0.0001);
+  const punto = (t) => {
+    const ang = Math.PI - t * Math.PI; // 180°(sinistra, min) → 0°(destra, max), sopra il semicerchio
+    return [cx + r * Math.cos(ang), cy - r * Math.sin(ang)];
+  };
+  const arco = (t0, t1) => {
+    const [x0, y0] = punto(t0), [x1, y1] = punto(t1);
+    return `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+  };
+  const tVerde = Math.min(1, def.sogliaVerde / scalaMax);
+  const tGiallo = Math.min(1, def.sogliaGiallo / scalaMax);
+  const bande = def.direzione === 'max'
+    ? [{ t0: 0, t1: tGiallo, colore: 'var(--rosso)' }, { t0: tGiallo, t1: tVerde, colore: 'var(--giallo)' }, { t0: tVerde, t1: 1, colore: 'var(--verde)' }]
+    : [{ t0: 0, t1: tVerde, colore: 'var(--verde)' }, { t0: tVerde, t1: tGiallo, colore: 'var(--giallo)' }, { t0: tGiallo, t1: 1, colore: 'var(--rosso)' }];
+  const bandeSvg = bande.filter(b => b.t1 > b.t0).map(b =>
+    `<path d="${arco(b.t0, b.t1)}" fill="none" stroke="${b.colore}" stroke-width="${spessore}" opacity=".85"></path>`
+  ).join('');
+  const tValore = haValore ? Math.max(0, Math.min(1, valore / scalaMax)) : 0;
+  const angLancetta = Math.PI - tValore * Math.PI;
+  const lx = cx + (r - spessore/2 - 6) * Math.cos(angLancetta);
+  const ly = cy - (r - spessore/2 - 6) * Math.sin(angLancetta);
+  const testoValore = opzioni.testoValore !== undefined ? opzioni.testoValore : (haValore ? String(valore) : 'n/d');
+  const coloreValore = opzioni.coloreValore || 'var(--text)';
+  // viewBox esteso in basso (da "0 8 200 104" a "0 8 200 150") per dare al numero uno spazio VERO
+  // e misurato sotto l'arco, invece di "rubarlo" all'arco stesso con un margine negativo indovinato.
+  return `<svg viewBox="0 8 200 150" width="100%" height="106">
+    <path d="${arco(0,1)}" fill="none" stroke="var(--border)" stroke-width="${spessore}" opacity=".3"></path>
+    ${bandeSvg}
+    ${haValore ? `<line x1="${cx}" y1="${cy}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="var(--blu-scuro)" stroke-width="3" stroke-linecap="round"></line><circle cx="${cx}" cy="${cy}" r="6" fill="var(--blu-scuro)"></circle>` : ''}
+    <text x="${cx}" y="140" text-anchor="middle" font-size="26" font-weight="800" style="fill:${coloreValore}">${escapeHtml(testoValore)}</text>
+  </svg>`;
+}
+
+function graficoDonutSvg(punti, formatoValore) {
+  formatoValore = formatoValore || fmtEuroCompattoGrafico;
+  const cx = 60, cy = 60, r = 46, spessore = 18;
+  const circ = 2 * Math.PI * r;
+  const validi = punti.filter(p => (p.valore||0) > 0);
+  const totale = validi.reduce((s,p) => s + p.valore, 0);
+  let acc = 0;
+  const segmenti = totale > 0 ? validi.map(p => {
+    const frac = p.valore / totale;
+    const len = frac * circ;
+    const offset = -acc;
+    acc += len;
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${p.colore}" stroke-width="${spessore}" stroke-dasharray="${len.toFixed(1)} ${(circ-len).toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"><title>${escapeHtml(String(p.label))}: ${escapeHtml(formatoValore(p.valore))} (${(frac*100).toFixed(0)}%)</title></circle>`;
+  }).join('') : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="${spessore}"></circle>`;
+  const legenda = validi.map(p => {
+    const pct = totale > 0 ? (p.valore/totale*100) : 0;
+    return `<div style="display:flex;align-items:center;gap:6px;font-size:11.5px;margin-bottom:4px;">
+      <span style="width:9px;height:9px;border-radius:3px;background:${p.colore};flex:none;"></span>
+      <span style="flex:1;color:var(--text-mut);">${escapeHtml(String(p.label))}</span>
+      <span style="font-weight:700;">${pct.toFixed(0)}%</span>
+    </div>`;
+  }).join('') || `<div class="helptext">Nessun dato disponibile per il periodo.</div>`;
+  return `<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+    <svg viewBox="0 0 120 120" width="104" height="104" style="transform:rotate(-90deg);flex:none;">${segmenti}</svg>
+    <div style="flex:1;min-width:120px;">${legenda}</div>
+  </div>`;
+}
+
+function graficoAreaSvg(punti, formatoValore, formatoTooltip, coloreLinea) {
+  formatoValore = formatoValore || fmtEuroCompattoGrafico;
+  formatoTooltip = formatoTooltip || fmtEuro;
+  coloreLinea = coloreLinea || 'var(--blu-mid)';
+  const w = 260, hTot = 118, stripLabel = 16, padTop = 16, padBottom = 6;
+  const plotH = hTot - stripLabel - padTop - padBottom;
+  const valori = punti.map(p => (typeof p.valore === 'number' && !isNaN(p.valore)) ? p.valore : 0);
+  const vMin = Math.min(0, ...valori);
+  const vMax = Math.max(0, ...valori, vMin + 0.0001);
+  const n = punti.length || 1;
+  const stepX = n > 1 ? w/(n-1) : 0;
+  const yFor = (v) => padTop + plotH - ((v - vMin)/(vMax - vMin)) * plotH;
+  const pts = valori.map((v,i) => [n>1 ? i*stepX : w/2, yFor(v)]);
+  const linea = pts.map(([x,y],i) => `${i===0?'M':'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+  const yZero = yFor(vMin);
+  const area = `M ${pts[0][0].toFixed(1)} ${yZero.toFixed(1)} ` + pts.map(([x,y])=>`L ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ') + ` L ${pts[pts.length-1][0].toFixed(1)} ${yZero.toFixed(1)} Z`;
+  const gid = 'areaGrad' + Math.random().toString(36).slice(2,9);
+  const pallini = pts.map(([x,y],i) => `<g><title>${escapeHtml(String(punti[i].label))}: ${escapeHtml(formatoTooltip(valori[i]))}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${coloreLinea}"></circle></g>`).join('');
+  const etichette = punti.map((p,i) => `<text x="${(n>1?i*stepX:w/2).toFixed(1)}" y="${hTot-4}" font-size="9" text-anchor="middle" style="fill:var(--text-mut)">${escapeHtml(String(p.label))}</text>`).join('');
+  const estremiIdx = Array.from(new Set([0, pts.length-1]));
+  const etichetteValore = estremiIdx.map(i => `<text x="${pts[i][0].toFixed(1)}" y="${Math.max(10,(pts[i][1]-8)).toFixed(1)}" font-size="8.5" font-weight="700" text-anchor="${i===0?'start':'end'}" style="fill:var(--blu-scuro)">${escapeHtml(formatoValore(valori[i]))}</text>`).join('');
+  return `<svg viewBox="0 0 ${w} ${hTot}" width="100%" height="${hTot}">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${coloreLinea}" stop-opacity=".45"></stop>
+      <stop offset="100%" stop-color="${coloreLinea}" stop-opacity="0"></stop>
+    </linearGradient></defs>
+    <path d="${area}" fill="url(#${gid})"></path>
+    <path d="${linea}" fill="none" stroke="${coloreLinea}" stroke-width="2"></path>
+    ${pallini}${etichetteValore}${etichette}
+  </svg>`;
+}
+
+function graficoRadarSvg(assi) {
+  // Fix (Matteo, audit grafico: "cose che si sovrappongono e grafici non centrati"): con cx=110 in
+  // un viewBox largo solo 220, le etichette dei due assi orizzontali (testo ancorato a sinistra o a
+  // destra del punto, non centrato) uscivano dal viewBox ed erano tagliate dal clipping SVG - una
+  // parola come "Redditività" o "Efficienza" è più larga del margine che restava. Qui il viewBox è
+  // molto più largo (350 invece di 220) apposta per lasciare spazio vero a entrambi i lati.
+  const cx = 175, cy = 115, r = 55;
+  const n = assi.length || 1;
+  const angFor = (i) => -Math.PI/2 + i*(2*Math.PI/n);
+  const puntoAnello = (i, frac) => [cx + r*frac*Math.cos(angFor(i)), cy + r*frac*Math.sin(angFor(i))];
+  const anelli = [0.25,0.5,0.75,1].map(frac => {
+    const pts = assi.map((_,i) => puntoAnello(i,frac).map(v=>v.toFixed(1)).join(',')).join(' ');
+    return `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"></polygon>`;
+  }).join('');
+  const assiSvg = assi.map((_,i) => {
+    const [x,y] = puntoAnello(i,1);
+    return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,.18)" stroke-width="1"></line>`;
+  }).join('');
+  const puntiPunteggio = assi.map((a,i) => puntoAnello(i, (a.punteggio===null||a.punteggio===undefined) ? 0 : Math.max(0,Math.min(100,a.punteggio))/100));
+  const poligono = puntiPunteggio.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+  const gid = 'radarGrad' + Math.random().toString(36).slice(2,9);
+  const coloreDot = (p) => (p===null||p===undefined) ? 'rgba(255,255,255,.5)' : p>=70 ? '#7CF2A0' : p>=45 ? '#FFD479' : '#FF9B9B';
+  const puntiSvg = assi.map((a,i) => {
+    const [x,y] = puntiPunteggio[i];
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${coloreDot(a.punteggio)}"><title>${escapeHtml(a.nome)}: ${(a.punteggio===null||a.punteggio===undefined)?'n/d':Math.round(a.punteggio)+'/100'}</title></circle>`;
+  }).join('');
+  const etichette = assi.map((a,i) => {
+    const [x,y] = puntoAnello(i, 1.25);
+    const anchor = Math.abs(x-cx) < 4 ? 'middle' : (x > cx ? 'start' : 'end');
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="11.5" font-weight="700" text-anchor="${anchor}" dominant-baseline="middle" style="fill:#fff;">${escapeHtml(a.nome)}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 350 220" width="100%" height="200" style="max-width:340px;">
+    <defs><radialGradient id="${gid}"><stop offset="0%" stop-color="#8ec8ff" stop-opacity=".6"></stop><stop offset="100%" stop-color="var(--blu-mid)" stop-opacity=".15"></stop></radialGradient></defs>
+    ${anelli}${assiSvg}
+    <polygon points="${poligono}" fill="url(#${gid})" stroke="#8ec8ff" stroke-width="2"></polygon>
+    ${puntiSvg}${etichette}
+  </svg>`;
+}
+
+function graficoWaterfallSvg(voci) {
+  const w = 460, hTot = 168, stripLabel = 34, padTop = 12;
+  const plotH = hTot - stripLabel - padTop;
+  let cursore = 0;
+  const segmenti = voci.map(v => {
+    const valore = v.valore || 0;
+    let y0, y1;
+    if (v.tipo === 'totale') { y0 = 0; y1 = valore; cursore = valore; }
+    else { y0 = cursore; y1 = cursore + valore; cursore = y1; }
+    return { label: v.label, valore, isTotale: v.tipo === 'totale', y0, y1 };
+  });
+  const tuttiY = segmenti.flatMap(s => [s.y0, s.y1]).concat([0]);
+  const vMin = Math.min(...tuttiY), vMax = Math.max(...tuttiY, vMin + 0.0001);
+  const scala = (val) => padTop + plotH - ((val - vMin)/((vMax - vMin) || 1)) * plotH;
+  const zeroY = scala(0);
+  const n = segmenti.length || 1;
+  const bw = w / n;
+  // etichetta su due righe se la voce ha più di una parola (es. "Costo del personale") - altrimenti
+  // il testo esce dalla larghezza stretta di ogni barra.
+  const etichettaDueRighe = (testo, xCentro, yBase) => {
+    const parole = String(testo).split(' ');
+    if (parole.length < 2) return `<text x="${xCentro}" y="${yBase.toFixed(1)}" font-size="7.8" text-anchor="middle" style="fill:var(--text-mut)">${escapeHtml(testo)}</text>`;
+    let riga1 = parole[0], i = 1;
+    const metaCirca = Math.ceil(testo.length/2) + 2;
+    while (i < parole.length && (riga1 + ' ' + parole[i]).length <= metaCirca) { riga1 += ' ' + parole[i]; i++; }
+    const riga2 = parole.slice(i).join(' ');
+    if (!riga2) return `<text x="${xCentro}" y="${yBase.toFixed(1)}" font-size="7.8" text-anchor="middle" style="fill:var(--text-mut)">${escapeHtml(testo)}</text>`;
+    return `<text x="${xCentro}" y="${yBase.toFixed(1)}" font-size="7.8" text-anchor="middle" style="fill:var(--text-mut)">${escapeHtml(riga1)}</text><text x="${xCentro}" y="${(yBase+8).toFixed(1)}" font-size="7.8" text-anchor="middle" style="fill:var(--text-mut)">${escapeHtml(riga2)}</text>`;
+  };
+  const barre = segmenti.map((s,i) => {
+    const x = i*bw + bw*0.12, larghezza = bw*0.76, xTesto = x + larghezza/2;
+    const yAlto = scala(Math.max(s.y0,s.y1)), yBasso = scala(Math.min(s.y0,s.y1));
+    const altezza = Math.max(1.5, yBasso - yAlto);
+    const colore = s.isTotale ? (s.valore>=0?'var(--blu-mid)':'var(--rosso)') : (s.valore>=0?'var(--verde)':'var(--rosso)');
+    const titolo = `${escapeHtml(s.label)}: ${escapeHtml(fmtEuro(s.valore))}`;
+    const connettore = i < segmenti.length-1 ? `<line x1="${(x+larghezza).toFixed(1)}" y1="${yAlto.toFixed(1)}" x2="${(x+larghezza+bw*0.12).toFixed(1)}" y2="${yAlto.toFixed(1)}" stroke="var(--border)" stroke-dasharray="2,2"></line>` : '';
+    return `<g><title>${titolo}</title>
+      <rect x="${x.toFixed(1)}" y="${yAlto.toFixed(1)}" width="${larghezza.toFixed(1)}" height="${altezza.toFixed(1)}" fill="${colore}" rx="2"></rect>
+      <text x="${xTesto.toFixed(1)}" y="${Math.max(9,yAlto-4).toFixed(1)}" font-size="8" font-weight="700" text-anchor="middle" style="fill:var(--text)">${escapeHtml(fmtEuroCompattoGrafico(s.valore))}</text>
+      ${etichettaDueRighe(s.label, xTesto, hTot-22)}
+      ${connettore}
+    </g>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${w} ${hTot}" width="100%" height="${hTot}">
+    <line x1="0" y1="${zeroY.toFixed(1)}" x2="${w}" y2="${zeroY.toFixed(1)}" stroke="var(--border)" stroke-width="1.2"></line>
+    ${barre}
+  </svg>`;
+}
+
+
+const SEM_PORTALE = {
+  verde: { colore: 'var(--verde)', sfondo: 'var(--verde-bg)', etichetta: 'Nella norma' },
+  giallo: { colore: 'var(--giallo)', sfondo: 'var(--giallo-bg)', etichetta: 'Da monitorare' },
+  rosso: { colore: 'var(--rosso)', sfondo: 'var(--rosso-bg)', etichetta: 'Attenzione' },
+};
+function fmtIndicePortale(ind) {
+  if (ind.valore === null || ind.valore === undefined) return 'n/d';
+  return ind.formato === 'pct' ? fmtPct(ind.valore) : ind.formato === 'euro' ? fmtEuro(ind.valore) : ind.formato === 'giorni' ? fmtGiorni(ind.valore) : fmtNum2(ind.valore);
+}
+function puntiGrafico(serie) { return (serie || []).map(s => ({ label: s.etichetta, valore: s.valore })); }
+function renderCruscottoAndamento(dt, d) {
+  const radar = graficoRadarSvg(Object.keys(dt.punteggi).map(n => ({ nome: n, punteggio: dt.punteggi[n] })));
+  const trend = (dt.trend || []).map(t => `<span class="trend-chip">${escapeHtml(t.nome)} ${t.delta >= 0 ? '▲' : '▼'} ${(Math.abs(t.delta) * 100).toFixed(1)}%</span>`).join('');
+  return `<div class="cruscotto">
+    <div class="tit">Come sta andando l'azienda</div>
+    <div class="sub">Situazione al ${escapeHtml(d.etichettaUltimoPeriodo)}. Una lettura rapida dei semafori delle quattro aree qui sotto: un punto di partenza per parlarne con lo studio, non un rating bancario.</div>
+    <div class="cruscotto-grid">
+      <div><div class="punteggio-num">${dt.punteggioGenerale === null ? 'n/d' : Math.round(dt.punteggioGenerale)}</div><div class="punteggio-label">${escapeHtml(dt.etichettaPunteggio)}</div></div>
+      <div style="min-width:0;">${radar}</div>
+      ${trend ? `<div class="trend-righe">${trend}</div>` : ''}
+    </div>
+  </div>`;
+}
+function renderIndiceCard(ind) {
+  const info = ind.semaforo ? SEM_PORTALE[ind.semaforo] : null;
+  return `<div class="indice-card" style="border-left-color:${info ? info.colore : 'var(--border)'};">
+    <div class="in"><span>${escapeHtml(ind.nome)}</span>${info ? `<span class="badge" style="background:${info.sfondo};color:${info.colore};font-size:9.5px;">${escapeHtml(info.etichetta)}</span>` : ''}</div>
+    <div class="iv">${escapeHtml(fmtIndicePortale(ind))}</div>
+    <details><summary>Cosa significa</summary>
+      <div class="sp"><strong>Cosa misura:</strong> ${escapeHtml(ind.spiegazione)}</div>
+      <div class="sp">${ind.semaforo === 'verde' ? '✅ Valore nella norma: nessuna azione richiesta.' : '<strong>Come migliorarlo:</strong> ' + escapeHtml(ind.consiglio)}</div>
+    </details>
+  </div>`;
+}
+function renderSezioneAndamento(s, dt) {
+  const punteggio = dt.punteggi[s.nome];
+  const gauge = s.gauge.map(ch => s.indici.find(i => i.chiave === ch)).filter(i => i && i.valore !== null).map(ind => {
+    const info = ind.semaforo ? SEM_PORTALE[ind.semaforo] : null;
+    return `<div class="gauge-wrap">${graficoGaugeSvg(ind.valore, ind, { testoValore: fmtIndicePortale(ind), coloreValore: info ? info.colore : 'var(--text-mut)' })}<div class="ng">${escapeHtml(ind.nome)}</div></div>`;
+  }).join('');
+  let grafici = '';
+  if (s.nome === 'Liquidità') {
+    grafici = `<div class="grafici-2">
+      <div><div class="gt">Di cosa è fatto l'attivo circolante</div>${graficoDonutSvg(dt.donutCircolante)}</div>
+      <div><div class="gt">Liquidità disponibile nel tempo</div>${graficoAreaSvg(puntiGrafico(dt.serieLiquidita), fmtEuroCompattoGrafico, fmtEuro, 'var(--verde)')}</div>
+      <div><div class="gt">Current ratio nel tempo</div>${graficoBarreSvg(puntiGrafico(dt.serieCurrentRatio), fmtNum2, fmtNum2)}</div>
+    </div>`;
+  } else if (s.nome === 'Redditività') {
+    grafici = `<div class="gt" style="margin-top:14px;">Dai ricavi all'utile netto, passo per passo</div>${graficoWaterfallSvg(dt.waterfall)}
+    <div class="grafici-2">
+      <div><div class="gt">Ricavi</div>${graficoAreaSvg(puntiGrafico(dt.serieRicaviTrend), fmtEuroCompattoGrafico, fmtEuro, 'var(--blu-mid)')}</div>
+      <div><div class="gt">EBITDA</div>${graficoAreaSvg(puntiGrafico(dt.serieEbitda), fmtEuroCompattoGrafico, fmtEuro, 'var(--verde)')}</div>
+      <div><div class="gt">Utile netto</div>${graficoAreaSvg(puntiGrafico(dt.serieUtileTrend), fmtEuroCompattoGrafico, fmtEuro, '#06b6d4')}</div>
+    </div>`;
+  } else if (s.nome === 'Solidità') {
+    grafici = `<div class="grafici-2">
+      <div><div class="gt">Chi finanzia l'azienda</div>${graficoDonutSvg(dt.donutFonti)}</div>
+      <div><div class="gt">Posizione finanziaria netta nel tempo</div>${graficoAreaSvg(puntiGrafico(dt.seriePfn), fmtEuroCompattoGrafico, fmtEuro, 'var(--blu-scuro)')}</div>
+    </div>`;
+  } else if (s.nome === 'Efficienza') {
+    grafici = `<div class="grafici-2"><div><div class="gt">Giorni medi di incasso crediti nel tempo</div>${graficoAreaSvg(puntiGrafico(dt.serieDso), fmtGiorni, fmtGiorni, 'var(--giallo)')}</div></div>`;
+  }
+  const cards = s.indici.filter(i => i.valore !== null).map(renderIndiceGuida).join('');
+  return `<div class="panel">
+    <div class="sez-hdr"><span class="em">${s.icona}</span>${escapeHtml(s.nome)}<span class="pt">${punteggio === null || punteggio === undefined ? 'n/d' : Math.round(punteggio) + '/100'}</span></div>
+    <div class="sez-intro">${escapeHtml(s.intro)}</div>
+    ${gauge ? `<div class="gauge-riga">${gauge}</div>` : ''}
+    ${grafici}
+    ${cards ? `<div class="gt" style="margin-top:16px;">Gli indici di quest'area, spiegati</div>${cards}` : ''}
+  </div>`;
+}
+function renderAndamento() {
+  if (!VISTA.andamento) {
+    return `<div class="panel">${panelHeader(ICONE.andamento, 'var(--verde-bg)', 'var(--verde)', 'Andamento')}
+      <div class="empty">Non appena disponibili i dati del bilancio, qui trovi ricavi, utile, patrimonio netto e i principali indicatori nel tempo.</div>
+    </div>`;
+  }
+  const d = VISTA.andamento;
+  const letturaLiquidita = d.currentRatio == null ? '' : (d.currentRatio >= 1 ? 'Copri i debiti a breve con le risorse disponibili.' : 'Sotto 1: attenzione alla liquidità a breve termine.');
+  const kpi = `<div class="kpi-cards">
+    ${kpiCard(fmtEuro(d.ricavi), 'Ricavi', d.etichettaUltimoPeriodo, d.variazioneRicavi)}
+    ${kpiCard(fmtEuro(d.utileNetto), 'Utile netto', d.etichettaUltimoPeriodo, d.variazioneUtileNetto)}
+    ${kpiCard(fmtEuro(d.patrimonioNetto), 'Patrimonio netto', 'Capitale proprio in azienda', d.variazionePatrimonioNetto)}
+    ${kpiCard(fmtPct(d.roe), 'ROE', 'Rendimento del capitale dei soci', null, d.semaforoRedditivita)}
+    ${d.roi != null ? kpiCard(fmtPct(d.roi), 'ROI', 'Rendimento della gestione caratteristica') : ''}
+    ${d.ros != null ? kpiCard(fmtPct(d.ros), 'ROS', 'Margine operativo sul fatturato') : ''}
+    ${d.ebitdaMargin != null ? kpiCard(fmtPct(d.ebitdaMargin), 'Margine EBITDA', 'Marginalità operativa lorda') : ''}
+    ${d.currentRatio != null ? kpiCard(d.currentRatio.toLocaleString('it-IT', { maximumFractionDigits: 2 }), 'Liquidità (current ratio)', letturaLiquidita, null, d.semaforoLiquidita) : ''}
+    ${d.indiceIndebitamento != null ? kpiCard(d.indiceIndebitamento.toLocaleString('it-IT', { maximumFractionDigits: 2 }), 'Indice di indebitamento', 'Debiti rispetto al capitale proprio', null, d.semaforoSolidita) : ''}
+    ${d.giorniIncassoCrediti != null ? kpiCard(Math.round(d.giorniIncassoCrediti) + ' gg', 'Incasso medio crediti', 'Tempo medio per farsi pagare') : ''}
+    ${d.giorniPagamentoDebiti != null ? kpiCard(Math.round(d.giorniPagamentoDebiti) + ' gg', 'Pagamento medio debiti', 'Tempo medio per pagare i fornitori') : ''}
+    ${d.magazzino != null ? kpiCard(fmtEuro(d.magazzino), 'Magazzino', 'Valore rimanenze a fine periodo') : ''}
+  </div>`;
+  const sezione = (titolo, serie) => `<div style="font-size:10px;font-weight:700;color:var(--text-mut);text-transform:uppercase;margin:16px 0 6px;">${escapeHtml(titolo)}</div>${grafico(serie)}`;
+  const ripartizione = (d.ripartizioneCosti && d.ripartizioneCosti.length)
+    ? `<div style="font-size:10px;font-weight:700;color:var(--text-mut);text-transform:uppercase;margin:16px 0 6px;">Come si dividono i costi (${escapeHtml(d.etichettaUltimoPeriodo)})</div>${graficoTorta(d.ripartizioneCosti)}`
+    : '';
+  const dt = d.dettaglio;
+  if (!dt) {
+    return `<div class="panel">${panelHeader(ICONE.andamento, 'var(--verde-bg)', 'var(--verde)', 'Andamento')}${kpi}${sezione('Andamento ricavi', d.serieRicavi)}${sezione('Andamento utile netto', d.serieUtile)}${sezione('Andamento patrimonio netto', d.seriePatrimonioNetto)}${sezione('Andamento costi', d.serieCosti)}${ripartizione}</div>`;
+  }
+  // Navigazione a pulsanti (Matteo: "prima di tutto l'indicatore di andamento, poi dei pulsanti per
+  // ogni sezione, uno per l'andamento generale con tutti gli indici e uno per la situazione
+  // comparata"): il cruscotto con il punteggio complessivo resta SEMPRE in cima; sotto, una riga di
+  // pulsanti sceglie cosa mostrare - una sola cosa alla volta, invece di una pagina lunghissima.
+  if (!AND_VISTE.some(x => x.v === AND_VISTA)) AND_VISTA = 'sintesi';
+  let contenuto;
+  if (AND_VISTA === 'sintesi') {
+    const tessere = dt.sezioni.map(s => {
+      const p = dt.punteggi[s.nome];
+      const col = p === null || p === undefined ? 'var(--text-mut)' : (p >= 70 ? 'var(--verde)' : (p >= 45 ? 'var(--giallo)' : 'var(--rosso)'));
+      return `<button class="and-tessera" data-action="andamento-vista" data-v="${escapeHtml(s.nome)}"><span class="em">${s.icona}</span><span class="nm">${escapeHtml(s.nome)}</span><span class="pt" style="color:${col};">${p === null || p === undefined ? 'n/d' : Math.round(p)}</span></button>`;
+    }).join('');
+    contenuto = `<div class="panel" style="margin-top:12px;"><div class="gt" style="margin:0 0 8px;">Le quattro aree: tocca per approfondire</div><div class="and-tessere">${tessere}</div></div>
+      <div class="panel" style="margin-top:12px;">${panelHeader(ICONE.andamento, 'var(--verde-bg)', 'var(--verde)', 'Numeri chiave')}${kpi}</div>
+      <div class="panel" style="margin-top:12px;">${panelHeader(ICONE.andamento, 'var(--verde-bg)', 'var(--verde)', 'Patrimonio e costi')}
+        ${sezione('Andamento patrimonio netto', d.seriePatrimonioNetto)}
+        ${sezione('Andamento costi', d.serieCosti)}
+        ${ripartizione}
+      </div>`;
+  } else if (AND_VISTA === 'indici') {
+    contenuto = renderTuttiGliIndici(dt);
+  } else if (AND_VISTA === 'confronto') {
+    contenuto = renderConfrontoAndamento(dt);
+  } else {
+    const s = dt.sezioni.find(x => x.nome === AND_VISTA);
+    contenuto = s ? `<div style="margin-top:12px;">${renderSezioneAndamento(s, dt)}</div>` : '';
+  }
+  return renderCruscottoAndamento(dt, d) + renderAndamentoNav() + contenuto;
+}
+
+// ---------- Andamento: navigazione, guida agli indici, confronto ----------
+let AND_VISTA = 'sintesi';
+const AND_VISTE = [
+  { v: 'sintesi', l: 'Sintesi' },
+  { v: 'Liquidità', l: '💧 Liquidità' },
+  { v: 'Redditività', l: '📈 Redditività' },
+  { v: 'Solidità', l: '🛡️ Solidità' },
+  { v: 'Efficienza', l: '⚙️ Efficienza' },
+  { v: 'indici', l: 'Tutti gli indici' },
+  { v: 'confronto', l: 'Confronto' },
+];
+function renderAndamentoNav() {
+  return `<div class="and-nav" role="tablist">${AND_VISTE.map(x => `<button class="and-chip${x.v === AND_VISTA ? ' attivo' : ''}" data-action="andamento-vista" data-v="${escapeHtml(x.v)}">${escapeHtml(x.l)}</button>`).join('')}</div>`;
+}
+// Formule "da manuale" mostrate nella guida: il portale non le calcola, le spiega soltanto (i valori
+// arrivano già calcolati dallo studio). Un indice senza voce qui mostra la guida senza la formula.
+const FORMULE_INDICI = {
+  roe: 'Utile netto ÷ Patrimonio netto',
+  roi: 'Risultato operativo (EBIT) ÷ Totale attivo',
+  ros: 'Risultato operativo (EBIT) ÷ Ricavi',
+  ebitdaMargin: 'EBITDA ÷ Ricavi',
+  indiceIndebitamento: 'Debiti totali ÷ Patrimonio netto',
+  gradoCapitalizzazione: 'Patrimonio netto ÷ Totale attivo',
+  currentRatio: 'Attivo circolante ÷ Debiti a breve termine',
+  quickRatio: '(Attivo circolante − Rimanenze) ÷ Debiti a breve termine',
+  pfnEbitda: 'Posizione finanziaria netta ÷ EBITDA',
+  incidenzaPersonale: 'Costo del personale ÷ Ricavi',
+  giorniIncassoCrediti: '(Crediti verso clienti ÷ Ricavi) × 365',
+  dscr: 'Flusso di cassa operativo ÷ Rata dei debiti finanziari',
+};
+function fmtSoglia(ind, v) { return fmtIndicePortale({ formato: ind.formato, valore: v }); }
+function testoSoglie(ind) {
+  if (ind.sogliaVerde === undefined || ind.sogliaGiallo === undefined) return '';
+  return ind.direzione === 'max'
+    ? `Nella norma da ${fmtSoglia(ind, ind.sogliaVerde)} in su · da monitorare tra ${fmtSoglia(ind, ind.sogliaGiallo)} e ${fmtSoglia(ind, ind.sogliaVerde)} · attenzione sotto ${fmtSoglia(ind, ind.sogliaGiallo)}.`
+    : `Nella norma fino a ${fmtSoglia(ind, ind.sogliaVerde)} · da monitorare tra ${fmtSoglia(ind, ind.sogliaVerde)} e ${fmtSoglia(ind, ind.sogliaGiallo)} · attenzione oltre ${fmtSoglia(ind, ind.sogliaGiallo)}.`;
+}
+// Scheda indice con la guida SEMPRE visibile (non più dietro "Cosa significa"): cosa misura, come si
+// calcola, come leggerlo, e - sempre, anche se il semaforo è verde - come migliorarlo in teoria.
+function renderIndiceGuida(ind) {
+  const info = ind.semaforo ? SEM_PORTALE[ind.semaforo] : null;
+  const formula = FORMULE_INDICI[ind.chiave];
+  const soglie = testoSoglie(ind);
+  return `<div class="indice-guida" style="border-left-color:${info ? info.colore : 'var(--border)'};">
+    <div class="ig-top"><div class="ig-nome">${escapeHtml(ind.nome)}</div>${info ? `<span class="badge" style="background:${info.sfondo};color:${info.colore};font-size:9.5px;">${escapeHtml(info.etichetta)}</span>` : ''}</div>
+    <div class="ig-val">${escapeHtml(fmtIndicePortale(ind))}</div>
+    <div class="ig-blocco"><div class="ig-k">Cosa significa</div>${escapeHtml(ind.spiegazione)}</div>
+    ${formula ? `<div class="ig-blocco"><div class="ig-k">Come si calcola</div>${escapeHtml(formula)}</div>` : ''}
+    ${soglie ? `<div class="ig-blocco"><div class="ig-k">Come leggerlo</div>${escapeHtml(soglie)}</div>` : ''}
+    <div class="ig-blocco"><div class="ig-k">Come migliorarlo</div>${escapeHtml(ind.consiglio)}</div>
+  </div>`;
+}
+function renderTuttiGliIndici(dt) {
+  const intro = `<div class="panel" style="margin-top:12px;"><div class="sez-intro" style="margin:0;">Tutti gli indici dell'azienda, raggruppati per area, con il loro significato, come si calcolano e cosa fare per migliorarli. I valori sono un punto di partenza per parlarne con lo studio: le soglie sono generiche, non settoriali.</div></div>`;
+  const gruppi = dt.sezioni.map(s => {
+    const lista = s.indici.filter(i => i.valore !== null);
+    if (!lista.length) return '';
+    return `<div class="panel" style="margin-top:12px;"><div class="sez-hdr"><span class="em">${s.icona}</span>${escapeHtml(s.nome)}</div>${lista.map(renderIndiceGuida).join('')}</div>`;
+  }).join('');
+  return intro + gruppi;
+}
+function renderConfrontoAndamento(dt) {
+  const c = dt.comparato;
+  if (!c || !c.periodi || c.periodi.length < 2) {
+    return `<div class="panel" style="margin-top:12px;"><div class="empty">Per il confronto servono almeno due periodi di bilancio. Non appena lo studio carica il prossimo, trovi qui l'evoluzione di ogni indice.</div></div>`;
+  }
+  const n = c.periodi.length;
+  const grid = `grid-template-columns:minmax(0,1.5fr) repeat(${n},minmax(0,1fr));`;
+  const intestazione = `<div class="conf-riga conf-head" style="${grid}"><div></div>${c.periodi.map(p => `<div>${escapeHtml(p)}</div>`).join('')}</div>`;
+  const freccia = (ind) => {
+    const v = ind.valori.filter(x => x !== null);
+    if (v.length < 2) return '';
+    const delta = v[v.length - 1] - v[v.length - 2];
+    if (Math.abs(delta) < 1e-9) return '<span class="conf-fr" style="color:var(--text-mut);">=</span>';
+    const meglio = ind.direzione === 'max' ? delta > 0 : delta < 0;
+    return `<span class="conf-fr" style="color:${meglio ? 'var(--verde)' : 'var(--rosso)'};">${delta > 0 ? '▲' : '▼'}</span>`;
+  };
+  const cella = (valori, semafori, i, ind) => {
+    const v = valori[i];
+    if (v === null) return '<div class="conf-cella nd">n/d</div>';
+    const info = semafori && semafori[i] ? SEM_PORTALE[semafori[i]] : null;
+    return `<div class="conf-cella">${info ? `<span class="conf-dot" style="background:${info.colore};"></span>` : ''}${escapeHtml(fmtIndicePortale({ formato: ind.formato, valore: v }))}</div>`;
+  };
+  const punteggi = `<div class="conf-gruppo">Punteggio delle quattro aree (0-100)</div>` + c.punteggi.map(p => `<div class="conf-riga" style="${grid}"><div class="conf-nome">${escapeHtml(p.nome)}</div>${p.valori.map(v => `<div class="conf-cella">${v === null ? 'n/d' : Math.round(v)}</div>`).join('')}</div>`).join('');
+  const perArea = ['Liquidità', 'Redditività', 'Solidità', 'Efficienza'].map(area => {
+    const lista = c.indici.filter(i => i.categoria === area);
+    if (!lista.length) return '';
+    return `<div class="conf-gruppo">${escapeHtml(area)}</div>` + lista.map(ind => `<div class="conf-riga" style="${grid}"><div class="conf-nome">${escapeHtml(ind.nome)} ${freccia(ind)}</div>${ind.valori.map((_, i) => cella(ind.valori, ind.semafori, i, ind)).join('')}</div>`).join('');
+  }).join('');
+  return `<div class="panel" style="margin-top:12px;">
+    <div class="sez-hdr"><span class="em">⚖️</span>Situazione comparata</div>
+    <div class="sez-intro">Gli stessi indici sugli ultimi periodi di bilancio. Il pallino è il semaforo di quel periodo; la freccia dice se l'ultimo periodo è migliorato (verde) o peggiorato (rosso) rispetto al precedente.</div>
+    ${intestazione}${punteggi}${perArea}
+  </div>`;
+}
+
+/* ---------- "Da fare": la prima schermata del portale (richiesta Matteo: il portale è il fulcro). Solo le cose che il cliente
+   deve fare, in ordine: documenti richiesti dallo studio (con caricamento dal telefono), F24 da pagare, pagamenti in ritardo,
+   messaggi da leggere, scadenze dei prossimi 7 giorni. Se non c'è nulla lo dice chiaramente. ---------- */
+const MAX_BYTE_FILE_PORTALE = 15 * 1024 * 1024;
+function richiesteAperteCliente() { return (VISTA.richieste || []).filter(r => r.stato === 'in_attesa'); }
+function f24DaPagareCliente() { return (VISTA.f24InAttesa || []).filter(f => f.stato !== 'Pagato'); }
+function scadenzeVicineCliente() { return (VISTA.scadenze || []).filter(s => s.delta && (s.delta.cls === 'scaduto' || s.delta.cls === 'oggi' || /\b[0-7]\b/.test(String(s.delta.txt)))); }
+function contaDaFare() {
+  return richiesteAperteCliente().length + f24DaPagareCliente().length + ((VISTA.pagamentiInRitardo || []).length ? 1 : 0) + (VISTA.numeri.comunicazioniDaLeggere || 0);
+}
+function cardRichiestaPortale(r) {
+  const chiusa = r.stato !== 'in_attesa';
+  const esitoFile = (f) => f.esito === 'adeguato' ? '<span class="pill" style="background:var(--verde-bg);color:var(--verde);">Ricevuto ✓</span>'
+    : (f.esito === 'non_adeguato' ? '<span class="pill scaduto">Da rifare</span>' : '<span class="pill" style="background:var(--blu-light);color:var(--blu-mid);">In controllo</span>');
+  const file = (r.file || []).map(f => `<div class="s" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">📎 ${escapeHtml(f.nome)} ${esitoFile(f)}</div>`).join('');
+  const daRifare = (r.file || []).some(f => f.esito === 'non_adeguato') && !(r.file || []).some(f => f.esito === 'adeguato');
+  const scad = r.scadenza ? `<span class="pill ${r.scadenza < new Date().toISOString().slice(0, 10) ? 'scaduto' : 'oggi'}">Entro il ${fmtData(r.scadenza)}</span>` : '';
+  return `<div class="item" id="richiesta_${escapeHtml(r.id)}">
+    <div class="t">${chiusa ? '✓ ' : ''}${escapeHtml(r.titolo)} ${scad}</div>
+    ${r.nota ? `<div class="s">${escapeHtml(r.nota)}</div>` : ''}
+    ${daRifare ? '<div class="s" style="color:var(--rosso);font-weight:700;">Il file inviato non andava bene: caricalo di nuovo (meglio in PDF, con tutte le pagine).</div>' : ''}
+    ${file}
+    ${chiusa ? '<div class="s">Richiesta completata. Grazie!</div>' : `<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <input type="file" id="fileRichiesta_${escapeHtml(r.id)}" accept=".pdf,image/*,.xlsx,.xls,.csv,.docx,.doc" style="max-width:100%;">
+      <button class="btn-secondario" data-action="carica-richiesta" data-id="${escapeHtml(r.id)}">Carica</button></div>
+      <div class="esito-invio" id="esitoRichiesta_${escapeHtml(r.id)}"></div>`}
+  </div>`;
+}
+function renderDaFare() {
+  const n = contaDaFare();
+  const richieste = richiesteAperteCliente();
+  const f24 = f24DaPagareCliente();
+  const sc = scadenzeVicineCliente();
+  const recenti = (VISTA.richieste || []).filter(r => r.stato !== 'in_attesa');
+  const intro = `<div class="panel"><h2 style="margin-bottom:4px;">${n ? (n === 1 ? 'Hai 1 cosa da fare' : 'Hai ' + n + ' cose da fare') : 'Tutto a posto 🎉'}</h2>
+    <div class="s" style="color:var(--text-mut);">${n ? 'Qui trovi solo quello che serve da te. Il resto lo gestiamo noi.' : 'Non c\'è niente che lo studio aspetti da te in questo momento.'}</div></div>`;
+  const panelRichieste = richieste.length ? `<div class="panel">${panelHeader(ICONE.documenti, 'var(--blu-light)', 'var(--blu-mid)', 'Documenti da inviarci', richieste.length)}${richieste.map(cardRichiestaPortale).join('')}</div>` : '';
+  const panelF24Da = f24.length ? `<div class="panel">${panelHeader(ICONE.scadenze, 'var(--giallo-bg)', 'var(--giallo)', 'F24 da pagare', f24.length)}${f24.map(f => `<div class="item"><div class="t">${escapeHtml(f.descrizione || 'F24')}</div><div class="s">${f.data ? 'Entro il ' + fmtData(f.data) : ''}${f.importo ? ' · ' + fmtEuro(f.importo - (f.importoPagato || 0)) : ''}</div></div>`).join('')}
+    <button class="btn-secondario" style="margin-top:8px;" data-action="vai-tab" data-tab="scadenze">Vai a Scadenze</button></div>` : '';
+  const panelCom = (VISTA.numeri.comunicazioniDaLeggere > 0) ? `<div class="panel">${panelHeader(ICONE.comunicazioni, 'var(--blu-light)', 'var(--blu-mid)', 'Messaggi dallo studio', VISTA.numeri.comunicazioniDaLeggere)}
+    <button class="btn-secondario" data-action="vai-tab" data-tab="comunicazioni">Leggi i messaggi</button></div>` : '';
+  const panelScad = sc.length ? `<div class="panel">${panelHeader(ICONE.scadenze, 'var(--blu-light)', 'var(--blu-mid)', 'Prossime scadenze', sc.length)}${sc.slice(0, 5).map(s => `<div class="item"><div class="t">${escapeHtml(s.nome)}</div><div class="s">Entro il ${fmtData(s.data)} · <span class="pill ${s.delta.cls}">${escapeHtml(s.delta.txt)}</span></div></div>`).join('')}
+    <button class="btn-secondario" style="margin-top:8px;" data-action="vai-tab" data-tab="scadenze">Tutte le scadenze</button></div>` : '';
+  const panelRecenti = recenti.length ? `<div class="panel">${panelHeader(ICONE.documenti, 'var(--verde-bg)', 'var(--verde)', 'Già inviati', recenti.length)}${recenti.map(cardRichiestaPortale).join('')}</div>` : '';
+  // Sul telefono la barra in basso ha solo le 4 voci del mockup: Panoramica e Andamento si aprono da qui.
+  const altreViste = `<div class="altre-viste solo-mob">
+    <button class="chip-vista" data-action="vai-tab" data-tab="panoramica">${ICONE.panoramica} Panoramica</button>
+    ${VISTA.pacchetto ? `<button class="chip-vista" data-action="vai-tab" data-tab="andamento">${ICONE.andamento} Andamento</button>` : ''}
+  </div>`;
+  return altreViste + intro + panelPagamentiInRitardo() + panelRichieste + panelF24Da + panelCom + panelScad + panelRecenti;
+}
+
+function renderCorpo() {
+  const fn = { dafare: renderDaFare, panoramica: renderPanoramica, comunicazioni: renderComunicazioni, scadenze: renderScadenze, documenti: renderDocumenti, andamento: renderAndamento }[TAB] || renderPanoramica;
+  document.getElementById('corpo').innerHTML = fn();
+  riapriComunicazioniAperte();
+}
+// Vedi il commento su COM_APERTE più sopra: richiamata dopo OGNI renderCorpo() (cambio tab, invio
+// messaggio, refresh in background...), non solo dal polling - innocua se il tab attivo non è
+// Comunicazioni, semplicemente non trova nessun "dettaglio_<id>" e non fa nulla.
+function riapriComunicazioniAperte() {
+  if (!COM_APERTE.size) return;
+  COM_APERTE.forEach(id => {
+    const dettaglio = document.getElementById('dettaglio_' + id);
+    if (!dettaglio) return;
+    dettaglio.hidden = false;
+    const item = dettaglio.closest('.item');
+    if (item) item.classList.add('aperto');
+    const anteprima = document.getElementById('anteprima_' + id);
+    if (anteprima) anteprima.hidden = true;
+  });
+}
+
+// ---------- gestore unico dei click dentro il corpo (task #88) ----------
+// Il contenuto di #corpo viene ricreato con innerHTML ad ogni render: un listener sui singoli
+// pulsanti andrebbe perso ogni volta, quindi si delega tutto a UN SOLO listener sul contenitore
+// stabile #corpo, esattamente come fa gestionale.htm con onClickDelegato.
+function gestisciClicCorpo(e) {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const azione = el.dataset.action;
+  const id = el.dataset.id;
+
+  if (azione === 'vai-tab') { TAB = el.dataset.tab; renderTabbar(); renderCorpo(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+
+  if (azione === 'carica-richiesta') {
+    const campoFile = document.getElementById('fileRichiesta_' + id);
+    const esitoEl = document.getElementById('esitoRichiesta_' + id);
+    const file = campoFile && campoFile.files && campoFile.files[0];
+    const errore = (m) => { if (esitoEl) { esitoEl.textContent = m; esitoEl.className = 'esito-invio errore'; } };
+    if (!file) { errore('Scegli prima un file (o scatta una foto).'); return; }
+    if (file.size > MAX_BYTE_FILE_PORTALE) { errore('File troppo grande (massimo 15 MB).'); return; }
+    el.disabled = true;
+    if (esitoEl) { esitoEl.textContent = 'Caricamento in corso…'; esitoEl.className = 'esito-invio'; }
+    leggiFileBase64(file)
+      .then((base64) => postJSON('/api/portale-carica-richiesta', { token: TOKEN, richiestaId: id, nomeFile: file.name, contenutoBase64: base64 }, { accodabile: false }))
+      .then(() => { if (campoFile) campoFile.value = ''; return ricaricaVista().then(() => toastEsitoInvio('File inviato allo studio. Ti avvisiamo quando l\'abbiamo controllato.')); })
+      .catch((err) => { el.disabled = false; errore(err.message || 'Caricamento non riuscito.'); });
+    return;
+  }
+
+  if (azione === 'chiedi-info-scadenza') {
+    composePrefill = { id: el.dataset.id, nome: el.dataset.nome };
+    TAB = 'comunicazioni';
+    renderTabbar();
+    renderCorpo();
+    const box = document.getElementById('testoNuovoMessaggio');
+    if (box) { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); box.focus(); }
+    return;
+  }
+
+  if (azione === 'annulla-prefill') {
+    composePrefill = null;
+    renderCorpo();
+    return;
+  }
+
+  if (azione === 'invia-nuovo-messaggio') {
+    const campo = document.getElementById('testoNuovoMessaggio');
+    const campoFile = document.getElementById('fileNuovoMessaggio');
+    const esitoEl = document.getElementById('esitoNuovoMessaggio');
+    const testo = campo ? campo.value.trim() : '';
+    if (!testo) {
+      if (esitoEl) { esitoEl.textContent = 'Scrivi qualcosa prima di inviare.'; esitoEl.className = 'esito-invio errore'; }
+      return;
+    }
+    const file = campoFile && campoFile.files && campoFile.files[0];
+    el.disabled = true;
+    if (esitoEl) { esitoEl.textContent = file ? 'Caricamento allegato in corso...' : 'Invio in corso...'; esitoEl.className = 'esito-invio'; }
+    (file ? leggiFileBase64(file) : Promise.resolve(null))
+      .then((base64) => postJSON('/api/portale-messaggio', {
+        token: TOKEN, testo, scadenzaId: composePrefill ? composePrefill.id : null,
+        nomeFile: file ? file.name : undefined, contenutoBase64: base64 || undefined,
+      }))
+      .then((dati) => {
+        composePrefill = null;
+        // Stesso motivo del fix in invia-risposta: va svuotato sempre, non solo nel ramo "accodato",
+        // altrimenti corpoHaBozzaInCorso() blocca il re-render e il pulsante resta bloccato.
+        if (campo) campo.value = '';
+        if (campoFile) campoFile.value = '';
+        if (dati && dati.accodato) {
+          el.disabled = false;
+          toastEsitoInvio('Il server dello studio non è raggiungibile ora: il messaggio resta pronto su questo dispositivo e verrà inviato da solo appena possibile.');
+          return;
+        }
+        return ricaricaVista().then(() => toastEsitoInvio('Messaggio inviato. Lo studio ti risponderà qui.'));
+      })
+      .catch((err) => {
+        el.disabled = false;
+        const e2 = document.getElementById('esitoNuovoMessaggio');
+        if (e2) { e2.textContent = err.message; e2.className = 'esito-invio errore'; }
+      });
+    return;
+  }
+
+  if (azione === 'segnala-pagamento-ritenuta') {
+    const campoData = document.getElementById('ritDataPag_' + id);
+    const esitoEl = document.getElementById('esitoRitenuta_' + id);
+    const dataPagamento = campoData ? campoData.value : '';
+    if (!dataPagamento) {
+      if (esitoEl) { esitoEl.textContent = 'Indica la data in cui hai pagato la fattura.'; esitoEl.className = 'esito-invio errore'; }
+      return;
+    }
+    el.disabled = true;
+    if (esitoEl) { esitoEl.textContent = 'Invio in corso...'; esitoEl.className = 'esito-invio'; }
+    postJSON('/api/portale-ritenuta-pagamento', { token: TOKEN, ritenutaId: id, dataPagamento })
+      .then((dati) => {
+        if (dati && dati.accodato) {
+          // Resta disabilitato apposta: la riga sparirà da sola non appena la segnalazione in coda
+          // verrà davvero inviata (ricaricaVista, chiamata da svuotaCoda) - reinviarla nel frattempo
+          // creerebbe solo un secondo tentativo inutile per la stessa fattura.
+          if (esitoEl) { esitoEl.textContent = 'Il server dello studio non è raggiungibile ora: la segnalazione resta pronta su questo dispositivo e verrà inviata da sola appena possibile.'; esitoEl.className = 'esito-invio ok'; }
+          return;
+        }
+        return ricaricaVista().then(() => toastEsitoInvio('Pagamento segnalato. La scadenza per il versamento è già stata generata.'));
+      })
+      .catch((err) => {
+        el.disabled = false;
+        if (esitoEl) { esitoEl.textContent = err.message; esitoEl.className = 'esito-invio errore'; }
+      });
+    return;
+  }
+
+  if (azione === 'scelta-modalita-f24') {
+    const modalita = el.dataset.modalita;
+    const esitoEl = document.getElementById('esitoF24_' + id);
+    el.disabled = true;
+    // Disabilita anche l'altro pulsante della stessa riga (pago da solo / fate l'addebito), così
+    // non si può cliccarne uno e poi ripensarci cliccando l'altro mentre l'invio è in corso.
+    const riga = document.querySelector('.ritenuta-riga[data-f24-id="' + id + '"]');
+    if (riga) riga.querySelectorAll('[data-action="scelta-modalita-f24"]').forEach((b) => { b.disabled = true; });
+    if (esitoEl) { esitoEl.textContent = 'Invio in corso...'; esitoEl.className = 'esito-invio'; }
+    postJSON('/api/portale-f24-modalita', { token: TOKEN, f24Id: id, modalita })
+      .then((dati) => {
+        if (dati && dati.accodato) {
+          if (esitoEl) { esitoEl.textContent = 'Il server dello studio non è raggiungibile ora: la scelta resta pronta su questo dispositivo e verrà inviata da sola appena possibile.'; esitoEl.className = 'esito-invio ok'; }
+          return;
+        }
+        return ricaricaVista().then(() => toastEsitoInvio(modalita === 'addebito' ? 'Richiesta di addebito inviata allo studio.' : 'Scelta registrata: potrai segnalarci quando avrai pagato.'));
+      })
+      .catch((err) => {
+        if (riga) riga.querySelectorAll('[data-action="scelta-modalita-f24"]').forEach((b) => { b.disabled = false; });
+        if (esitoEl) { esitoEl.textContent = err.message; esitoEl.className = 'esito-invio errore'; }
+      });
+    return;
+  }
+
+  if (azione === 'segnala-pagamento-f24') {
+    const esitoEl = document.getElementById('esitoF24_' + id);
+    const blocco = document.querySelector('.ritenuta-riga[data-f24-id="' + id + '"]');
+    // Pagamento misto: raccogliamo, per ogni riga con la checkbox "Paga ora" spuntata, l'importo
+    // inserito - una riga lasciata deselezionata (o senza importo) viene semplicemente ignorata,
+    // esattamente come vuole Matteo: si può pagare un tributo per intero, lasciarne un altro non
+    // pagato, o pagarne uno solo in parte, tutto nello stesso invio.
+    const pagamenti = [];
+    if (blocco) {
+      blocco.querySelectorAll('.f24-riga-paga-check').forEach((chk) => {
+        if (!chk.checked) return;
+        const rigaId = chk.dataset.rigaId;
+        const input = blocco.querySelector('.f24-riga-importo[data-riga-id="' + rigaId + '"]');
+        const importo = input ? Number(input.value) : 0;
+        if (rigaId && importo > 0) pagamenti.push({ rigaId, importo });
+      });
+    }
+    if (!pagamenti.length) {
+      if (esitoEl) { esitoEl.textContent = 'Seleziona almeno una voce da pagare, con un importo maggiore di zero.'; esitoEl.className = 'esito-invio errore'; }
+      return;
+    }
+    el.disabled = true;
+    if (esitoEl) { esitoEl.textContent = 'Invio in corso...'; esitoEl.className = 'esito-invio'; }
+    postJSON('/api/portale-f24-pagamento', { token: TOKEN, f24Id: id, pagamenti })
+      .then((dati) => {
+        if (dati && dati.accodato) {
+          if (esitoEl) { esitoEl.textContent = 'Il server dello studio non è raggiungibile ora: la segnalazione resta pronta su questo dispositivo e verrà inviata da sola appena possibile.'; esitoEl.className = 'esito-invio ok'; }
+          return;
+        }
+        return ricaricaVista().then(() => toastEsitoInvio('Pagamento segnalato, grazie.'));
+      })
+      .catch((err) => {
+        el.disabled = false;
+        if (esitoEl) { esitoEl.textContent = err.message; esitoEl.className = 'esito-invio errore'; }
+      });
+    return;
+  }
+
+  if (azione === 'andamento-vista') { // (vedi anche apriComunicazioneDaNotifica più sopra per l'apertura da notifica)
+    AND_VISTA = el.dataset.v || 'sintesi';
+    renderCorpo();
+    const nav = document.querySelector('.and-nav');
+    if (nav) nav.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    return;
+  }
+
+  if (azione === 'rav-modalita') {
+    // Puro toggle di visibilità fra le due forme (mai un re-render): entrambe restano nel DOM così
+    // non si perde quello che il cliente ha già digitato nell'altra, se torna indietro a cambiarla.
+    const modalita = el.dataset.modalita;
+    RAV_MODALITA = modalita;
+    const formF24 = document.getElementById('ravFormF24');
+    const formLibero = document.getElementById('ravFormLibero');
+    const btnF24 = document.getElementById('ravBtnF24');
+    const btnLibero = document.getElementById('ravBtnLibero');
+    if (formF24) formF24.style.display = modalita === 'f24' ? '' : 'none';
+    if (formLibero) formLibero.style.display = modalita === 'libero' ? '' : 'none';
+    if (btnF24) btnF24.className = 'rav-seg' + (modalita === 'f24' ? ' attivo' : '');
+    if (btnLibero) btnLibero.className = 'rav-seg' + (modalita === 'libero' ? ' attivo' : '');
+    return;
+  }
+
+  if (azione === 'rav-calcola') {
+    const risultatoEl = document.getElementById('ravRisultatoPortale');
+    const formF24 = document.getElementById('ravFormF24');
+    const inModalitaF24 = formF24 && formF24.style.display !== 'none' && document.getElementById('ravF24Select');
+    let corpo;
+    if (inModalitaF24) {
+      const f24Id = document.getElementById('ravF24Select').value;
+      const dataVersamento = document.getElementById('ravF24Versamento').value;
+      if (!dataVersamento) { if (risultatoEl) { risultatoEl.innerHTML = '<div class="esito-invio errore">Scegli una data di versamento.</div>'; } return; }
+      corpo = { token: TOKEN, f24Id, dataVersamento };
+    } else {
+      const importo = Number(document.getElementById('ravLiberoImporto').value);
+      const dataScadenza = document.getElementById('ravLiberoScadenza').value;
+      const dataVersamento = document.getElementById('ravLiberoVersamento').value;
+      if (!importo || importo <= 0 || !dataScadenza || !dataVersamento) {
+        if (risultatoEl) { risultatoEl.innerHTML = '<div class="esito-invio errore">Inserisci importo, data di scadenza originaria e data di versamento.</div>'; }
+        return;
+      }
+      corpo = { token: TOKEN, importo, dataScadenza, dataVersamento };
+    }
+    el.disabled = true;
+    if (risultatoEl) risultatoEl.innerHTML = '<div class="esito-invio">Calcolo in corso...</div>';
+    postJSON('/api/portale-ravvedimento-simula', corpo, { accodabile: false })
+      .then((dati) => {
+        el.disabled = false;
+        const r = dati && dati.risultato;
+        if (!r) { if (risultatoEl) risultatoEl.innerHTML = '<div class="esito-invio errore">Con queste date non risulta un ritardo da ravvedere (il versamento è alla scadenza o in anticipo).</div>'; return; }
+        if (risultatoEl) risultatoEl.innerHTML = `
+          <div class="rav-risultato">
+            <div class="rav-hero">
+              <div class="rav-hero-l">Totale da versare</div>
+              <div class="rav-hero-n">${fmtEuro(r.totale)}</div>
+              <div class="rav-hero-sub">${r.giorniRitardo} ${r.giorniRitardo === 1 ? 'giorno' : 'giorni'} di ritardo · fascia ${escapeHtml(r.fasciaLabel)}</div>
+            </div>
+            <div class="rav-breakdown">
+              <div class="rav-riga"><span>Imposta</span><strong>${fmtEuro(r.importo)}</strong></div>
+              <div class="rav-riga"><span>Sanzione ridotta</span><strong>${fmtEuro(r.sanzione)}</strong></div>
+              <div class="rav-riga"><span>Interessi</span><strong>${fmtEuro(r.interessi)}</strong></div>
+            </div>
+            <div class="rav-nota">Calcolo indicativo — per il versamento vero aspetta le istruzioni dello studio, o scrivici da "Comunicazioni".</div>
+          </div>`;
+      })
+      .catch((err) => {
+        el.disabled = false;
+        if (risultatoEl) risultatoEl.innerHTML = `<div class="esito-invio errore">${escapeHtml(err.message)}</div>`;
+      });
+    return;
+  }
+
+  if (azione === 'apri-comunicazione') {
+    const item = el.closest('.item');
+    const dettaglio = document.getElementById('dettaglio_' + id);
+    if (dettaglio) dettaglio.hidden = !dettaglio.hidden;
+    if (item) item.classList.toggle('aperto', dettaglio ? !dettaglio.hidden : false);
+    if (dettaglio && !dettaglio.hidden) COM_APERTE.add(id); else COM_APERTE.delete(id);
+    const anteprima = document.getElementById('anteprima_' + id);
+    if (anteprima) anteprima.hidden = dettaglio ? !dettaglio.hidden : anteprima.hidden;
+    // Segna come vista (fa sparire il badge "Nuova") solo la prima volta che si apre: in locale
+    // subito, per un feedback immediato, e in background sul server perché resti così anche in
+    // un'altra visita/dispositivo. Silenzioso: se il POST fallisce il badge resta acceso e basta,
+    // niente da mostrare al cliente per un'azione così secondaria.
+    const c = (VISTA.comunicazioni || []).concat(VISTA.comunicazioniArchiviate || []).find(x => x.id === id);
+    if (c && c.nuova) {
+      c.nuova = false;
+      if (VISTA.numeri && VISTA.numeri.comunicazioniDaLeggere > 0) VISTA.numeri.comunicazioniDaLeggere--;
+      const badge = el.querySelector('.badge.nuova');
+      if (badge) badge.remove();
+      if (item) item.classList.remove('non-letta');
+      renderTabbar();
+      postJSON('/api/portale-segna-letta', { token: TOKEN, comunicazioneId: id }).catch(() => {});
+    }
+    return;
+  }
+
+  if (azione === 'toggla-risposta') {
+    const box = document.getElementById('rispostaBox_' + id);
+    if (box) {
+      box.hidden = !box.hidden;
+      if (!box.hidden) { const t = document.getElementById('rispostaTesto_' + id); if (t) t.focus(); }
+    }
+    return;
+  }
+
+  if (azione === 'invia-risposta') {
+    const campo = document.getElementById('rispostaTesto_' + id);
+    const campoFile = document.getElementById('rispostaFile_' + id);
+    const esitoEl = document.getElementById('esitoRisposta_' + id);
+    const testo = campo ? campo.value.trim() : '';
+    if (!testo) {
+      if (esitoEl) { esitoEl.textContent = 'Scrivi qualcosa prima di rispondere.'; esitoEl.className = 'esito-invio errore'; }
+      return;
+    }
+    const file = campoFile && campoFile.files && campoFile.files[0];
+    el.disabled = true;
+    if (esitoEl) { esitoEl.textContent = file ? 'Caricamento allegato in corso...' : 'Invio in corso...'; esitoEl.className = 'esito-invio'; }
+    (file ? leggiFileBase64(file) : Promise.resolve(null))
+      .then((base64) => postJSON('/api/portale-risposta', {
+        token: TOKEN, comunicazioneId: id, testo,
+        nomeFile: file ? file.name : undefined, contenutoBase64: base64 || undefined,
+      }))
+      .then((dati) => {
+        // Svuotare SEMPRE il campo prima di ricaricaVista() - non solo nel ramo "accodato" qui sotto.
+        // Bug segnalato da Matteo: se il testo resta nella textarea, corpoHaBozzaInCorso() lo scambia
+        // per una bozza non ancora inviata e salta il re-render del corpo, lasciando il pulsante
+        // bloccato su "Invio in corso..." per sempre anche se il messaggio è già arrivato allo studio.
+        if (campo) campo.value = '';
+        if (campoFile) campoFile.value = '';
+        if (dati && dati.accodato) {
+          el.disabled = false;
+          toastEsitoInvio('Il server dello studio non è raggiungibile ora: la risposta resta pronta su questo dispositivo e verrà inviata da sola appena possibile.');
+          return;
+        }
+        return ricaricaVista().then(() => toastEsitoInvio('Risposta inviata.'));
+      })
+      .catch((err) => {
+        el.disabled = false;
+        const e2 = document.getElementById('esitoRisposta_' + id);
+        if (e2) { e2.textContent = err.message; e2.className = 'esito-invio errore'; }
+      });
+    return;
+  }
+
+  // Conferma di lettura esplicita (task Matteo: "Ho visto" attivo, per comunicazioni con allegati
+  // importanti come i bilanci) - nessun campo di testo coinvolto, quindi niente da svuotare prima
+  // di ricaricaVista() come per invia-risposta qui sopra.
+  if (azione === 'conferma-lettura-comunicazione') {
+    const esitoEl = document.getElementById('esitoConferma_' + id);
+    el.disabled = true;
+    if (esitoEl) { esitoEl.textContent = 'Invio in corso...'; esitoEl.className = 'esito-invio'; }
+    postJSON('/api/portale-conferma-lettura', { token: TOKEN, comunicazioneId: id })
+      .then((dati) => {
+        if (dati && dati.accodato) {
+          if (esitoEl) { esitoEl.textContent = 'Il server dello studio non è raggiungibile ora: la conferma resta pronta su questo dispositivo e verrà inviata da sola appena possibile.'; esitoEl.className = 'esito-invio ok'; }
+          return;
+        }
+        return ricaricaVista().then(() => toastEsitoInvio('Conferma inviata allo studio.'));
+      })
+      .catch((err) => {
+        el.disabled = false;
+        if (esitoEl) { esitoEl.textContent = err.message; esitoEl.className = 'esito-invio errore'; }
+      });
+    return;
+  }
+}
+
+// Un breve messaggio di conferma "fluttuante": qui non c'è un box fisso adatto perché il corpo
+// viene appena ricreato dal refresh della vista, quindi un piccolo avviso in alto è più robusto
+// che cercare un elemento che potrebbe essere già scomparso dal DOM.
+function toastEsitoInvio(testo) {
+  const t = document.createElement('div');
+  t.textContent = testo;
+  t.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--verde);color:#fff;padding:9px 18px;border-radius:20px;font-size:12.5px;font-weight:700;box-shadow:var(--shadow-md);z-index:60;';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+document.getElementById('corpo').addEventListener('click', gestisciClicCorpo);
+avvia();
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prenota un appuntamento</title>
+<meta name="theme-color" content="#001D3D">
+<link rel="icon" type="image/png" href="/portale-icona-192.png">
+<link rel="apple-touch-icon" href="/portale-icona-180.png">
+<style>
+:root{--notte:#001D3D;--blu:#001D3D;--oro:#FFC300;--oro-velo:#FFF8E8;--bg:#F3F7FD;--card:#fff;--bordo:#C9D6EA;--testo:#001D3D;--mut:#3D5778;--rosso:#B4332C;--verde:#0F6B41}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--testo);line-height:1.45}
+header{background:linear-gradient(180deg,#001D3D,#000814);color:#fff;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:20px}header p{margin:6px 0 0;font-size:14px;opacity:.85}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bordo);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px}
+.tipo{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--bordo);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font:inherit;color:inherit}
+.tipo:hover,.tipo.sel{border-color:var(--oro);background:var(--oro-velo)}
+.tipo b{display:block;font-size:15px}.tipo span{font-size:13px;color:var(--mut)}
+.giorni{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.g{flex:0 0 auto;min-width:64px;text-align:center;border:1.5px solid var(--bordo);border-radius:10px;padding:8px 6px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.g small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase}.g b{font-size:18px}
+.g.sel{border-color:var(--oro);background:var(--oro-velo)}
+.ore{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:10px}
+.o{border:1.5px solid var(--bordo);border-radius:10px;padding:10px 0;background:#fff;cursor:pointer;font:inherit;font-weight:600;color:inherit}
+.o.sel{background:var(--oro);border-color:var(--oro);color:var(--notte)}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;padding:11px;border:1px solid var(--bordo);border-radius:9px;font:inherit;color:inherit;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.btn{display:block;width:100%;margin-top:14px;padding:13px;border:0;border-radius:10px;background:var(--oro);color:var(--notte);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.mut{color:var(--mut);font-size:13px}.err{color:var(--rosso);font-size:13px;min-height:18px;margin-top:8px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:12px}.chk input{margin-top:3px}
+.ok{text-align:center;padding:10px 0}.ok .big{font-size:40px}
+.trappola{position:absolute;left:-9999px;height:0;overflow:hidden}
+.nascosto{display:none}
+</style>
+</head>
+<body>
+<header><img src="/portale-icona-192.png" alt="" width="44" height="44" style="border-radius:11px;margin-bottom:8px"><h1 id="titolo">Prenota un appuntamento</h1><p id="sottotitolo">Scegli il giorno e l'orario che preferisci.</p></header>
+<main id="app"><div class="card mut">Caricamento…</div></main>
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var info = null, giorni = {}, scelta = { tipo: null, data: null, ora: null };
+  var GG = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'], MM = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, errore: 'Risposta non valida.' }; }); })
+      .catch(function () { return { ok: false, errore: 'Connessione assente. Riprova.' }; });
+  }
+  function dataLunga(iso) { var d = new Date(iso + 'T12:00:00'); return GG[d.getDay()] + ' ' + d.getDate() + ' ' + MM[d.getMonth()]; }
+  function svuota() { while (app.firstChild) app.removeChild(app.firstChild); }
+
+  function vistaTipi() {
+    svuota();
+    var c = el('div', 'card'); c.appendChild(el('h2', null, '1. Che appuntamento ti serve?'));
+    info.tipi.forEach(function (t) {
+      var b = el('button', 'tipo' + (scelta.tipo && scelta.tipo.id === t.id ? ' sel' : ''));
+      b.type = 'button';
+      b.appendChild(el('b', null, t.nome));
+      b.appendChild(el('span', null, t.durata + ' minuti · ' + (t.modalita === 'presenza' ? 'in presenza' + (info.luogo ? ' (' + info.luogo + ')' : '') : 'online') + (t.descrizione ? ' — ' + t.descrizione : '')));
+      b.addEventListener('click', function () { scegliTipo(t); });
+      c.appendChild(b);
+    });
+    app.appendChild(c);
+  }
+  function scegliTipo(t) {
+    scelta = { tipo: t, data: null, ora: null };
+    svuota(); app.appendChild(el('div', 'card mut', 'Cerco gli orari liberi…'));
+    post('/api/portale-prenota-info', { tipoId: t.id }).then(function (r) {
+      if (!r.ok) { errore(r.errore); return; }
+      giorni = r.giorni || {}; vistaGiorni();
+    });
+  }
+  function vistaGiorni() {
+    svuota();
+    var back = el('button', 'mut', '← Cambia tipo'); back.style.cssText = 'background:none;border:0;cursor:pointer;margin-bottom:8px;font:inherit'; back.addEventListener('click', vistaTipi); app.appendChild(back);
+    var c = el('div', 'card'); c.appendChild(el('h2', null, '2. Scegli giorno e orario'));
+    var date = Object.keys(giorni).sort();
+    if (!date.length) { c.appendChild(el('p', 'mut', 'Al momento non ci sono orari liberi. Riprova nei prossimi giorni o scrivici una mail.')); app.appendChild(c); return; }
+    var riga = el('div', 'giorni');
+    var ore = el('div', 'ore');
+    date.forEach(function (iso) {
+      var d = new Date(iso + 'T12:00:00'); var b = el('button', 'g'); b.type = 'button'; b.dataset.iso = iso;
+      b.appendChild(el('small', null, GG[d.getDay()])); b.appendChild(el('b', null, String(d.getDate()))); b.appendChild(el('small', null, MM[d.getMonth()]));
+      b.addEventListener('click', function () {
+        scelta.data = iso; scelta.ora = null;
+        Array.prototype.forEach.call(riga.children, function (x) { x.classList.toggle('sel', x === b); });
+        while (ore.firstChild) ore.removeChild(ore.firstChild);
+        giorni[iso].forEach(function (o) {
+          var ob = el('button', 'o', o); ob.type = 'button';
+          ob.addEventListener('click', function () { scelta.ora = o; vistaDati(); });
+          ore.appendChild(ob);
+        });
+      });
+      riga.appendChild(b);
+    });
+    c.appendChild(riga); c.appendChild(ore); app.appendChild(c);
+  }
+  function vistaDati() {
+    svuota();
+    var back = el('button', 'mut', '← Cambia orario'); back.style.cssText = 'background:none;border:0;cursor:pointer;margin-bottom:8px;font:inherit'; back.addEventListener('click', vistaGiorni); app.appendChild(back);
+    var c = el('div', 'card');
+    c.appendChild(el('h2', null, '3. I tuoi dati'));
+    c.appendChild(el('p', 'mut', scelta.tipo.nome + ' · ' + dataLunga(scelta.data) + ' alle ' + scelta.ora + ' (' + scelta.tipo.durata + ' min)'));
+    var campi = {};
+    [['nome', 'Nome e cognome', 'text'], ['email', 'Email', 'email'], ['telefono', 'Telefono (facoltativo)', 'tel']].forEach(function (f) {
+      var l = el('label', null, f[1]); var i = el('input'); i.type = f[2]; i.autocomplete = f[0] === 'nome' ? 'name' : f[0]; l.appendChild(i); campi[f[0]] = i; c.appendChild(l);
+    });
+    var ln = el('label', null, 'Di cosa vuoi parlare? (facoltativo)'); var note = el('textarea'); note.maxLength = 600; ln.appendChild(note); c.appendChild(ln);
+    var tr = el('div', 'trappola'); var sito = el('input'); sito.type = 'text'; sito.tabIndex = -1; sito.autocomplete = 'off'; tr.appendChild(sito); c.appendChild(tr);
+    var lp = el('label', 'chk'); var cb = el('input'); cb.type = 'checkbox'; lp.appendChild(cb);
+    lp.appendChild(el('span', null, 'Acconsento al trattamento dei miei dati per essere ricontattato in merito a questa richiesta.')); c.appendChild(lp);
+    var er = el('div', 'err'); c.appendChild(er);
+    var btn = el('button', 'btn', 'Invia la richiesta'); btn.type = 'button'; c.appendChild(btn);
+    c.appendChild(el('p', 'mut', 'La richiesta viene confermata dallo studio: ricevi una mail appena è approvata.'));
+    btn.addEventListener('click', function () {
+      er.textContent = '';
+      if (!cb.checked) { er.textContent = 'Serve il consenso per inviare la richiesta.'; return; }
+      btn.disabled = true; btn.textContent = 'Invio in corso…';
+      post('/api/portale-prenota-richiedi', { tipoId: scelta.tipo.id, data: scelta.data, ora: scelta.ora, nome: campi.nome.value, email: campi.email.value, telefono: campi.telefono.value, note: note.value, sito: sito.value, privacy: true })
+        .then(function (r) {
+          if (r.ok) { fatto(); return; }
+          btn.disabled = false; btn.textContent = 'Invia la richiesta'; er.textContent = r.errore || 'Invio non riuscito.';
+        });
+    });
+    app.appendChild(c);
+  }
+  function fatto() {
+    svuota();
+    var c = el('div', 'card ok'); c.appendChild(el('div', 'big', '✓'));
+    c.appendChild(el('h2', null, 'Richiesta inviata'));
+    c.appendChild(el('p', 'mut', dataLunga(scelta.data) + ' alle ' + scelta.ora + ' · ' + scelta.tipo.nome + '. Ti scrivo appena la confermo.'));
+    app.appendChild(c);
+  }
+  function errore(m) { svuota(); app.appendChild(el('div', 'card', m || 'Servizio non disponibile.')); }
+
+  post('/api/portale-prenota-info', {}).then(function (r) {
+    if (!r.ok) { errore(r.errore); return; }
+    info = r.info;
+    if (info.studioNome) document.getElementById('titolo').textContent = info.studioNome;
+    if (!info.attivo || !info.tipi || !info.tipi.length) { errore('Le prenotazioni online non sono attive al momento. Scrivici una mail.'); return; }
+    vistaTipi();
+  });
+})();
+</script>
+</body>
+</html>
