@@ -459,6 +459,8 @@ function statoIniziale() {
     incassi: [],
     /* Attività extra da fatturare (pratiche prestate oltre il canone): le inserisce chi le svolge, la segreteria le vede e le include nella fattura periodica del cliente. */
     attivitaFatturabili: [],
+    /* Fatture elettroniche emesse dai clienti forfettari dal portale (gestionale-23-fatture-clienti.js). */
+    fattureClienti: [],
     /* Libri sociali dei clienti: quali libri, chi li detiene, ultima stampa e ultima pagina. */
     libriSociali: [],
     /* Contratti di locazione dei clienti con promemoria imposta di registro (vedi gestionale-17-locazioni.js). */

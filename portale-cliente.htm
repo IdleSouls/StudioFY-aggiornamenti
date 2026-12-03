@@ -425,12 +425,35 @@ html,body{max-width:100%;overflow-x:hidden;}
   #tabbar .tab.solo-desk, .l-desk{display:none;}
   .l-mob{display:inline;}
   .solo-mob{display:flex;}
-  #tabbar .tab-dafare{order:1;} #tabbar .tab-scadenze{order:2;} #tabbar .tab-documenti{order:3;} #tabbar .tab-comunicazioni{order:4;}
+  #tabbar .tab-dafare{order:1;} #tabbar .tab-scadenze{order:2;} #tabbar .tab-documenti{order:3;} #tabbar .tab-comunicazioni{order:4;} #tabbar .tab-fatture{order:5;}
   .doc-desk{display:none;}
   .doc-mob{display:block;}
   .com-wrap .compose-box{order:2;}
   .com-wrap .com-lista{order:1;}
 }
+/* Fatture elettroniche emesse dal cliente (forfettari) */
+.ft-riga{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border);}
+.ft-riga:first-child{border-top:0;}
+.ft-riga .num{font-weight:800;color:var(--blu-scuro);min-width:58px;}
+.ft-riga .chi{flex:1;min-width:0;}
+.ft-riga .chi .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ft-riga .chi .s{font-size:12.5px;color:var(--text-mut);}
+.ft-riga .imp{font-weight:700;white-space:nowrap;}
+.ft-stato{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;}
+.ft-stato.da{background:var(--giallo-bg);color:#7a5a00;}
+.ft-stato.ok{background:var(--verde-bg);color:var(--verde);}
+.ft-form .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ft-form label{display:block;font-size:12px;font-weight:600;color:var(--text-mut);margin-bottom:3px;}
+.ft-form input,.ft-form select,.ft-form textarea{width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:8px;padding:9px 10px;font-size:14px;font-family:inherit;background:#fff;color:var(--text);}
+.ft-form .full{grid-column:1/-1;}
+.ft-form h3{font-size:14px;margin:16px 0 8px;color:var(--blu-scuro);}
+.ft-linea{display:grid;grid-template-columns:1fr 64px 100px 32px;gap:6px;margin-bottom:6px;align-items:center;}
+.ft-linea button{border:0;background:var(--grigio-bg);border-radius:8px;height:36px;cursor:pointer;color:var(--text-mut);}
+.ft-totali{margin-top:12px;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:13.5px;}
+.ft-totali div{display:flex;justify-content:space-between;padding:2px 0;}
+.ft-totali .tot{font-weight:800;font-size:15px;border-top:1px solid var(--border);margin-top:4px;padding-top:6px;}
+.ft-errori{color:var(--rosso);font-size:13px;margin-top:8px;}
+@media (max-width:699px){ .ft-form .grid{grid-template-columns:1fr;} .ft-linea{grid-template-columns:1fr 52px 84px 32px;} }
 </style>
 </head>
 <body>
@@ -554,13 +577,22 @@ function eIosSafari() {
   const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   return ios;
 }
+/* Link aperto da WhatsApp, Gmail, Facebook, Instagram...: quel browser "interno" non sa installare app. */
+function eBrowserInterno() {
+  const ua = navigator.userAgent || '';
+  return /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|GSA\/|; wv\)|Telegram/i.test(ua) || (eIosSafari() && !/Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua));
+}
 function mostraIstruzioniInstallazione() {
   const vecchio = document.getElementById('ovInstalla');
   if (vecchio) vecchio.remove();
   const ios = eIosSafari();
-  const passi = ios
+  const interno = eBrowserInterno();
+  const primaApri = interno ? (ios
+    ? '<li>Hai aperto il link da un\'altra app (WhatsApp, mail...): tocca i tre puntini o l\'icona della bussola e scegli <strong>Apri in Safari</strong>.</li>'
+    : '<li>Hai aperto il link da un\'altra app (WhatsApp, mail...): tocca i tre puntini in alto e scegli <strong>Apri in Chrome</strong> (o nel tuo browser).</li>') : '';
+  const passi = primaApri + (ios
     ? '<li>Tocca il tasto <strong>Condividi</strong> (il quadrato con la freccia) in basso nel browser.</li><li>Scorri e scegli <strong>Aggiungi alla schermata Home</strong>.</li><li>Conferma con <strong>Aggiungi</strong>: troverai l\'icona del portale tra le tue app.</li>'
-    : '<li>Apri il menu del browser (i tre puntini in alto a destra).</li><li>Scegli <strong>Installa app</strong> oppure <strong>Aggiungi alla schermata Home</strong>.</li><li>Conferma: l\'icona del portale comparirà tra le tue app.</li>';
+    : '<li>Apri il menu del browser (i tre puntini in alto a destra).</li><li>Scegli <strong>Installa app</strong> oppure <strong>Aggiungi alla schermata Home</strong>.</li><li>Conferma: l\'icona del portale comparirà tra le tue app.</li>');
   const ov = document.createElement('div');
   ov.id = 'ovInstalla';
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(10,18,38,.55);z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:16px;';
@@ -588,7 +620,9 @@ function inizializzaInstallazionePwa() {
   };
   // iPhone/iPad: nessun evento, si mostra sempre (se non già installata). Altrove, solo quando il
   // browser dice che l'installazione è possibile.
-  if (eIosSafari() || PROMPT_INSTALLAZIONE) btn.hidden = false;
+  // Su Android il pulsante c'è sempre: anche dove il browser non propone l'installazione (Samsung Internet,
+  // Firefox, link aperto da WhatsApp) le istruzioni spiegano come fare.
+  if (eIosSafari() || PROMPT_INSTALLAZIONE || /Android/i.test(navigator.userAgent || '')) btn.hidden = false;
   window.addEventListener('beforeinstallprompt', () => { btn.hidden = false; }); // eventuale evento arrivato dopo l'accesso
   window.addEventListener('appinstalled', () => { PROMPT_INSTALLAZIONE = null; btn.hidden = true; });
 }
@@ -716,6 +750,7 @@ const ICONE = {
   comunicazioni: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
   scadenze: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>',
   documenti: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2.5h8l5 5v13.5a1 1 0 0 1-1 1h-12a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1z"/><path d="M14.5 2.5v5h5"/></svg>',
+  fatture: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
   andamento: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V10M10 19V5M16 19v-8M22 19H2"/></svg>',
 };
 const SCHERMATE = [
@@ -725,6 +760,7 @@ const SCHERMATE = [
   { v: 'scadenze', l: 'Scadenze' },
   { v: 'documenti', l: 'Documenti' },
   { v: 'andamento', l: 'Andamento' },
+  { v: 'fatture', l: 'Fatture' },
 ];
 
 function escapeHtml(s) {
@@ -1055,7 +1091,7 @@ function renderHero() {
 
 function renderTabbar() {
   const badgeTab = { comunicazioni: VISTA.numeri.comunicazioniDaLeggere, dafare: contaDaFare(), scadenze: VISTA.numeri.scadenzeAperte, documenti: VISTA.numeri.richiesteAperte || 0 };
-  document.getElementById('tabbar').innerHTML = SCHERMATE.filter(s => s.v !== 'andamento' || VISTA.pacchetto).map(s => `
+  document.getElementById('tabbar').innerHTML = SCHERMATE.filter(s => (s.v !== 'andamento' || VISTA.pacchetto) && (s.v !== 'fatture' || VISTA.fatture)).map(s => `
     <button class="tab ${TAB === s.v ? 'active' : ''} tab-${s.v}${s.v === 'panoramica' || s.v === 'andamento' ? ' solo-desk' : ''}" data-tab="${s.v}">
       ${badgeTab[s.v] > 0 ? `<span class="puntino ${s.v === 'comunicazioni' ? '' : 'blu'}">${badgeTab[s.v] > 99 ? '99+' : badgeTab[s.v]}</span>` : ''}
       ${ICONE[s.v]}
@@ -2157,8 +2193,126 @@ function renderDaFare() {
   return altreViste + intro + panelPagamentiInRitardo() + panelRichieste + panelF24Da + panelCom + panelScad + panelRecenti;
 }
 
+/* ---------- Fatture elettroniche (solo forfettari/minimi, attivate dallo studio) ---------- */
+let FT_NUOVA = null; // bozza della fattura in compilazione (resta anche se la vista si aggiorna in background)
+function bozzaFatturaVuota() {
+  return { data: new Date().toISOString().slice(0, 10), cessionario: { tipo: 'azienda', denominazione: '', nome: '', cognome: '', partitaIva: '', codiceFiscale: '', indirizzo: '', cap: '', comune: '', provincia: '', codiceDestinatario: '', pec: '' }, righe: [{ descrizione: '', quantita: 1, prezzoUnitario: '' }], iban: (VISTA.fatture && VISTA.fatture.ibanPredefinito) || '', causale: '', errori: [] };
+}
+function totaliBozzaFattura(b) {
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const imponibile = r2(b.righe.reduce((t, r) => t + (Number(r.quantita) || 0) * (Number(r.prezzoUnitario) || 0), 0));
+  const cassa = VISTA.fatture.cassa ? r2(imponibile * 0.04) : 0;
+  const bollo = imponibile + cassa > 77.47 ? 2 : 0;
+  return { imponibile, cassa, bollo, totale: r2(imponibile + cassa + bollo) };
+}
+function renderFatture() {
+  const F = VISTA.fatture;
+  if (!F) return '<div class="panel"><div class="empty">La fatturazione dal portale non è attiva.</div></div>';
+  if (FT_NUOVA) return renderNuovaFattura();
+  const righe = F.elenco.map(f => `<div class="ft-riga">
+      <div class="num">n. ${escapeHtml(f.numero)}<div style="font-size:11.5px;font-weight:500;color:var(--text-mut);">${fmtData(f.data)}</div></div>
+      <div class="chi"><div class="t">${escapeHtml(f.cliente)}</div><div class="s"><span class="ft-stato ${f.stato === 'Inviata' ? 'ok' : 'da'}">${f.stato === 'Inviata' ? 'Inviata allo SdI' : 'Da inviare allo SdI'}</span></div></div>
+      <div class="imp">${fmtEuro(f.totale)}</div>
+      <button class="btn-secondario" data-action="ft-scarica" data-id="${escapeHtml(f.id)}" title="Scarica il file XML">XML</button>
+    </div>`).join('');
+  return `<div class="panel">${panelHeader(ICONE.fatture, 'var(--verde-bg)', 'var(--verde)', 'Le tue fatture', F.elenco.length)}
+    <div style="font-size:13px;color:var(--text-mut);margin:-4px 0 12px;">Compili la fattura qui: il portale prepara il file XML della fattura elettronica (regime ${F.regime === 'RF19' ? 'forfettario, senza IVA' : 'dei minimi'}, con il bollo da 2 € quando serve) e lo studio la vede subito.</div>
+    <button class="btn-invia" data-action="ft-nuova" style="margin:0 0 10px;">+ Nuova fattura n. ${F.prossimoNumero}</button>
+    ${righe || '<div class="empty">Non hai ancora emesso fatture dal portale.</div>'}
+    <div id="ftEsito" class="esito-invio"></div>
+  </div>`;
+}
+function renderNuovaFattura() {
+  const F = VISTA.fatture, b = FT_NUOVA, c = b.cessionario, t = totaliBozzaFattura(b);
+  const campo = (k, label, extra) => `<div class="${(extra && extra.full) ? 'full' : ''}"><label for="ft_${k}">${label}</label><input id="ft_${k}" data-ft-ces="${k}" value="${escapeHtml(c[k] || '')}" ${extra && extra.attr ? extra.attr : ''}></div>`;
+  const rubrica = F.rubrica.length ? `<div class="full"><label for="ftRubrica">Cliente già fatturato</label><select id="ftRubrica" data-ft-rubrica="1"><option value="">— nuovo cliente —</option>${F.rubrica.map((r, i) => `<option value="${i}">${escapeHtml(r.denominazione || [r.nome, r.cognome].join(' '))}${r.partitaIva ? ' · ' + escapeHtml(r.partitaIva) : ''}</option>`).join('')}</select></div>` : '';
+  return `<div class="panel ft-form">${panelHeader(ICONE.fatture, 'var(--verde-bg)', 'var(--verde)', 'Nuova fattura n. ' + F.prossimoNumero, null)}
+    <div class="grid">
+      <div><label for="ft_data">Data</label><input type="date" id="ft_data" data-ft-campo="data" value="${escapeHtml(b.data)}"></div>
+      <div><label for="ft_tipo">Intestata a</label><select id="ft_tipo" data-ft-ces="tipo"><option value="azienda" ${c.tipo === 'azienda' ? 'selected' : ''}>Azienda o professionista</option><option value="privato" ${c.tipo === 'privato' ? 'selected' : ''}>Privato (persona fisica)</option></select></div>
+      ${rubrica}
+    </div>
+    <h3>A chi fatturi</h3>
+    <div class="grid">
+      ${c.tipo === 'privato' ? campo('nome', 'Nome') + campo('cognome', 'Cognome') + campo('codiceFiscale', 'Codice fiscale', { attr: 'maxlength="16" style="text-transform:uppercase"' }) : campo('denominazione', 'Ragione sociale', { full: true }) + campo('partitaIva', 'Partita IVA', { attr: 'inputmode="numeric" maxlength="11"' }) + campo('codiceFiscale', 'Codice fiscale (se diverso)', { attr: 'maxlength="16" style="text-transform:uppercase"' })}
+      ${campo('indirizzo', 'Indirizzo (via e numero)', { full: true })}
+      ${campo('cap', 'CAP', { attr: 'inputmode="numeric" maxlength="5"' })}${campo('comune', 'Comune')}${campo('provincia', 'Provincia (sigla)', { attr: 'maxlength="2" style="text-transform:uppercase"' })}
+      ${c.tipo === 'privato' ? '' : campo('codiceDestinatario', 'Codice destinatario SdI (7 caratteri)', { attr: 'maxlength="7" style="text-transform:uppercase" placeholder="0000000 se non lo sai"' }) + campo('pec', 'oppure PEC del cliente')}
+    </div>
+    <h3>Cosa fatturi</h3>
+    <div class="ft-linea" style="font-size:12px;color:var(--text-mut);font-weight:600;"><span>Descrizione</span><span>Q.tà</span><span>Prezzo €</span><span></span></div>
+    ${b.righe.map((r, i) => `<div class="ft-linea"><input aria-label="Descrizione riga ${i + 1}" data-ft-riga="${i}" data-k="descrizione" value="${escapeHtml(r.descrizione)}" placeholder="es. Consulenza di marzo"><input aria-label="Quantità" type="number" min="0" step="any" data-ft-riga="${i}" data-k="quantita" value="${escapeHtml(r.quantita)}"><input aria-label="Prezzo" type="number" min="0" step="0.01" data-ft-riga="${i}" data-k="prezzoUnitario" value="${escapeHtml(r.prezzoUnitario)}"><button data-action="ft-riga-togli" data-i="${i}" title="Togli la riga" ${b.righe.length < 2 ? 'disabled' : ''}>✕</button></div>`).join('')}
+    <button class="btn-secondario" data-action="ft-riga-aggiungi">+ Aggiungi riga</button>
+    <div class="grid" style="margin-top:12px;">
+      <div class="full"><label for="ft_iban">IBAN per il pagamento (facoltativo)</label><input id="ft_iban" data-ft-campo="iban" value="${escapeHtml(b.iban)}"></div>
+      <div class="full"><label for="ft_causale">Note in fattura (facoltative)</label><input id="ft_causale" data-ft-campo="causale" maxlength="200" value="${escapeHtml(b.causale)}"></div>
+    </div>
+    <div class="ft-totali" id="ftTotali">${htmlTotaliFattura(t)}</div>
+    ${b.errori.length ? `<div class="ft-errori"><b>Da sistemare:</b><ul style="margin:4px 0 0 18px;">${b.errori.map(e => '<li>' + escapeHtml(e) + '</li>').join('')}</ul></div>` : ''}
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      <button class="btn-invia" data-action="ft-emetti" style="margin:0;">Emetti fattura e scarica XML</button>
+      <button class="btn-secondario" data-action="ft-annulla">Annulla</button>
+    </div>
+    <div style="font-size:12px;color:var(--text-mut);margin-top:8px;">Una volta emessa, la fattura prende il numero ${F.prossimoNumero} e non si può più modificare: per correggerla serve una nota di credito (chiedi allo studio).</div>
+  </div>`;
+}
+function htmlTotaliFattura(t) {
+  return `<div><span>Imponibile</span><span>${fmtEuro(t.imponibile)}</span></div>${t.cassa ? `<div><span>Contributo previdenziale 4%</span><span>${fmtEuro(t.cassa)}</span></div>` : ''}${t.bollo ? '<div><span>Rimborso bollo</span><span>' + fmtEuro(2) + '</span></div>' : ''}<div class="tot"><span>Totale fattura</span><span>${fmtEuro(t.totale)}</span></div><div style="font-size:11.5px;color:var(--text-mut);">Senza IVA: ${VISTA.fatture.regime === 'RF19' ? 'regime forfettario' : 'regime dei minimi'}.</div>`;
+}
+function scaricaXmlFattura(nomeFile, xml) {
+  const url = URL.createObjectURL(new Blob([xml], { type: 'application/xml' }));
+  const a = document.createElement('a'); a.href = url; a.download = nomeFile; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+/* I campi del modulo aggiornano la bozza mentre si scrive (niente re-render, così il cursore non salta). */
+function aggiornaBozzaFattura(e) {
+  if (!FT_NUOVA) return;
+  const el = e.target;
+  if (el.dataset.ftCes) {
+    FT_NUOVA.cessionario[el.dataset.ftCes] = el.value;
+    if (el.dataset.ftCes === 'tipo') renderCorpo();
+  } else if (el.dataset.ftCampo) FT_NUOVA[el.dataset.ftCampo] = el.value;
+  else if (el.dataset.ftRiga != null) FT_NUOVA.righe[Number(el.dataset.ftRiga)][el.dataset.k] = el.value;
+  else if (el.dataset.ftRubrica && e.type === 'change') {
+    const r = VISTA.fatture.rubrica[Number(el.value)];
+    if (r) { FT_NUOVA.cessionario = Object.assign(bozzaFatturaVuota().cessionario, r, { tipo: r.denominazione ? 'azienda' : 'privato' }); renderCorpo(); }
+    return;
+  }
+  const tot = document.getElementById('ftTotali'); if (tot) tot.innerHTML = htmlTotaliFattura(totaliBozzaFattura(FT_NUOVA));
+}
+function azioneFatture(azione, el) {
+  if (azione === 'ft-nuova') { FT_NUOVA = bozzaFatturaVuota(); renderCorpo(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true; }
+  if (azione === 'ft-annulla') { FT_NUOVA = null; renderCorpo(); return true; }
+  if (azione === 'ft-riga-aggiungi') { FT_NUOVA.righe.push({ descrizione: '', quantita: 1, prezzoUnitario: '' }); renderCorpo(); return true; }
+  if (azione === 'ft-riga-togli') { FT_NUOVA.righe.splice(Number(el.dataset.i), 1); renderCorpo(); return true; }
+  if (azione === 'ft-scarica') {
+    el.disabled = true;
+    postJSON('/api/portale-fattura-xml', { token: TOKEN, id: el.dataset.id })
+      .then((d) => { if (d && d.xml) scaricaXmlFattura(d.nomeFile, d.xml); })
+      .catch((err) => { const es = document.getElementById('ftEsito'); if (es) { es.textContent = err.message; es.className = 'esito-invio errore'; } })
+      .finally(() => { el.disabled = false; });
+    return true;
+  }
+  if (azione === 'ft-emetti') {
+    const b = FT_NUOVA; const c = Object.assign({}, b.cessionario);
+    if (c.tipo === 'privato') { c.denominazione = ''; c.partitaIva = ''; c.codiceDestinatario = ''; } else { c.nome = ''; c.cognome = ''; }
+    delete c.tipo;
+    el.disabled = true; el.textContent = 'Preparo la fattura...';
+    postJSON('/api/portale-fattura-crea', { token: TOKEN, fattura: { data: b.data, cessionario: c, righe: b.righe, iban: b.iban, causale: b.causale } })
+      .then((d) => {
+        if (d && d.accodato) { b.errori = ['Il server dello studio non è raggiungibile ora: riprova più tardi (la fattura non è stata emessa).']; renderCorpo(); return; }
+        if (d && d.xml) scaricaXmlFattura(d.nomeFile, d.xml);
+        FT_NUOVA = null;
+        return ricaricaVista().then(() => toastEsitoInvio('Fattura n. ' + d.numero + ' emessa: XML scaricato. Lo studio la vede già.'));
+      })
+      .catch((err) => { b.errori = String(err.message || 'Errore').split(/(?<=\.)\s+(?=[A-Z])/); renderCorpo(); });
+    return true;
+  }
+  return false;
+}
+
 function renderCorpo() {
-  const fn = { dafare: renderDaFare, panoramica: renderPanoramica, comunicazioni: renderComunicazioni, scadenze: renderScadenze, documenti: renderDocumenti, andamento: renderAndamento }[TAB] || renderPanoramica;
+  const fn = { dafare: renderDaFare, panoramica: renderPanoramica, comunicazioni: renderComunicazioni, scadenze: renderScadenze, documenti: renderDocumenti, andamento: renderAndamento, fatture: renderFatture }[TAB] || renderPanoramica;
   document.getElementById('corpo').innerHTML = fn();
   riapriComunicazioniAperte();
 }
@@ -2188,6 +2342,7 @@ function gestisciClicCorpo(e) {
   const azione = el.dataset.action;
   const id = el.dataset.id;
 
+  if (azione.indexOf('ft-') === 0 && azioneFatture(azione, el)) return;
   if (azione === 'vai-tab') { TAB = el.dataset.tab; renderTabbar(); renderCorpo(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
 
   if (azione === 'carica-richiesta') {
@@ -2531,6 +2686,8 @@ function toastEsitoInvio(testo) {
 }
 
 document.getElementById('corpo').addEventListener('click', gestisciClicCorpo);
+document.getElementById('corpo').addEventListener('input', aggiornaBozzaFattura);
+document.getElementById('corpo').addEventListener('change', (e) => { if (e.target.dataset && (e.target.dataset.ftRubrica || e.target.dataset.ftCes === 'tipo')) aggiornaBozzaFattura(e); });
 avvia();
 </script>
 </body>

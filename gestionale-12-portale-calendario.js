@@ -432,6 +432,7 @@ function costruisciVistaPortaleClienteEsterna(token, password) {
     documenti: puoVedere('documenti') ? documenti : [],
     richieste: puoVedere('documenti') ? vistaRichiestePortale(cliente) : [],
     andamento: (pacchetto && puoVedere('andamento')) ? andamento : null,
+    fatture: typeof vistaFatturePortale === 'function' ? vistaFatturePortale(cliente, accesso) : null,
   };
 }
 
@@ -997,7 +998,7 @@ function renderPortaleCliente() {
     <div class="field" style="align-self:flex-end;"><button class="btn small" data-action="portal-schermo-intero">Anteprima a schermo intero</button></div>
   </div>`;
 
-  return tabellaAccesso + banner + toolbar + cardAccessoPortaleReale(cliente) + cardAccessiSecondariPortale(cliente);
+  return tabellaAccesso + banner + toolbar + cardAccessoPortaleReale(cliente) + (typeof cardFatturePortaleCliente === 'function' ? cardFatturePortaleCliente(cliente) : '') + cardAccessiSecondariPortale(cliente);
 }
 
 /* Card "Accesso portale reale" (task #87): a differenza dell'anteprima sopra (che gira SEMPRE,
@@ -1492,6 +1493,7 @@ const MOTIVI_APPUNTAMENTO = [
 // trovato lo studio, stesso pattern a elenco fisso di MOTIVI_APPUNTAMENTO.
 const CANALI_PROVENIENZA_APPUNTAMENTO = [
   'Passaparola',
+  'Sito web',
   'Internet / Google',
   'Social media',
   'Cliente già esistente',

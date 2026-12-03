@@ -1515,9 +1515,11 @@ function renderPosizioniFatturanti() {
     ${emittentiFatturanti().map(e => `<div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;">
       <div style="font-weight:700;margin-bottom:8px;">${escapeHtml(e.nome)} <span class="badge ${e.regime === 'ordinario' ? 'info' : 'stato-da-fare'}">${e.regime === 'ordinario' ? 'con IVA' : 'forfettario, senza IVA'}</span></div>
       <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        ${campo(e, 'nome', 'Denominazione / nome')}${campo(e, 'cf', 'Codice fiscale / P.IVA')}
+        ${campo(e, 'nome', 'Denominazione / nome')}${campo(e, 'cf', 'Codice fiscale')}
+        ${campo(e, 'piva', 'Partita IVA')}<div class="field"><label>Cassa previdenziale (4%)</label><select data-emittente="${e.id}" data-campo="tipoCassa">${Object.keys(CASSE_PREVIDENZIALI).map(k => `<option value="${k}" ${(e.tipoCassa != null ? e.tipoCassa : (e.regime === 'forfettario' ? 'TC06' : '')) === k ? 'selected' : ''}>${CASSE_PREVIDENZIALI[k]}</option>`).join('')}</select></div>
         ${campo(e, 'iscrizione', 'Iscrizione albo')}<div class="field"><label>Regime</label><select data-emittente="${e.id}" data-campo="regime"><option value="ordinario" ${e.regime === 'ordinario' ? 'selected' : ''}>Ordinario (con IVA)</option><option value="forfettario" ${e.regime === 'forfettario' ? 'selected' : ''}>Forfettario (senza IVA, con C.P.)</option></select></div>
-        ${campo(e, 'indirizzo', 'Indirizzo', 'text', true)}
+        ${campo(e, 'indirizzo', 'Indirizzo (via e numero)', 'text', true)}
+        ${campo(e, 'cap', 'CAP')}${campo(e, 'comune', 'Comune')}${campo(e, 'provincia', 'Provincia (sigla)')}
         ${campo(e, 'pec', 'PEC')}${campo(e, 'email', 'Email')}${campo(e, 'telefono', 'Telefono')}${campo(e, 'iban', 'IBAN per i pagamenti')}${campo(e, 'ivaPerc', 'Aliquota IVA (%)', 'number')}${campo(e, 'polizza', 'Polizza RC professionale')}
         ${campo(e, 'clausolaRegime', 'Clausola «Regime fiscale» nei preventivi', 'area', true)}
         ${campo(e, 'notaCompenso', 'Nota sul compenso (es. «oltre IVA di legge»)', 'text', true)}
@@ -1698,7 +1700,7 @@ function renderImpostazioniTeam() {
   ${cardAccessoRete()}`;
 }
 function renderImpostazioniPortale() {
-  return cardAccessoEsterno();
+  return cardAccessoEsterno() + (typeof cardRichiesteSito === 'function' ? cardRichiesteSito() : '');
 }
 
 function renderImpostazioniDati() {

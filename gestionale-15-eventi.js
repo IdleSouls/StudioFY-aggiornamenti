@@ -1050,6 +1050,25 @@ function onClickDelegatoInterno(e) {
       chiudiModal(); render(); toast(`${r.segnate} attività segnate come fatturate${r.incasso ? ' · incasso creato' : ''}.`);
       break;
     }
+    case 'fattcli-xml': { const f = (STATE.fattureClienti || []).find(x => x.id === id); if (f) salvaFileScaricabile(f.nomeFile, f.xml); break; }
+    case 'fatt-xml': {
+      const modalEl = document.querySelector('.modal');
+      const ids = (modalEl && modalEl.dataset.ids ? modalEl.dataset.ids.split(',') : []).filter(Boolean);
+      const c = clienteById(el.dataset.cliente); if (!c) break;
+      const codDest = (h('sfCodDest').value || '').trim().toUpperCase();
+      const tot = h('sfImporto') ? h('sfImporto').value : (STATE.attivitaFatturabili || []).filter(a => ids.includes(a.id)).reduce((t, a) => t + (Number(a.importo) || 0), 0);
+      const dati = datiFatturaPADaAttivita(c.id, ids, { numero: h('sfNumero').value.trim(), data: h('sfData').value || oggiISO(), importo: tot, periodica: !!(h('sfPeriodica') && h('sfPeriodica').checked), codiceDestinatario: codDest, progressivoInvio: 'X' });
+      const prova = generaFatturaPA(dati);
+      const esito = h('sfXmlEsito');
+      if (!prova.ok) { esito.innerHTML = '<div style="color:var(--danger,#b00020);font-weight:600;">Da sistemare prima di creare l\'XML:</div><ul style="margin:4px 0 0 18px;">' + prova.errori.map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ul><div>I dati dello studio si completano in Impostazioni → Studio → Posizioni fatturanti; quelli del cliente nella sua scheda.</div>'; break; }
+      dati.progressivoInvio = prossimoProgressivoSdi();
+      const r = generaFatturaPA(dati);
+      if (codDest && c.codiceDestinatario !== codDest) c.codiceDestinatario = codDest;
+      salvaStato();
+      salvaFileScaricabile(r.nomeFile, r.xml);
+      esito.innerHTML = 'Scaricato <b>' + escapeHtml(r.nomeFile) + '</b> · totale documento ' + fmtEuro(r.totali.totaleDocumento) + (r.totali.bollo ? ' (compresi 2 € di bollo)' : '') + '. Caricalo su Fatture e Corrispettivi, poi premi Conferma.';
+      break;
+    }
     case 'preventivo-accetta-apri': modalAccettazionePreventivo(id); break;
     case 'preventivo-accetta-conferma': {
       const p = STATE.preventivi.find(x => x.id === id);
@@ -2350,6 +2369,11 @@ function onChangeDelegato(e) {
       campo.dispatchEvent(new Event('change', { bubbles: true }));
       break;
     }
+    case 'sito-richieste-toggle': { richiesteSitoConfig().attivo = !!el.checked; salvaStato(); render(); toast(el.checked ? 'Richieste di preventivo dal sito attive.' : 'Richieste dal sito disattivate.'); break; }
+    case 'sito-richieste-risposta': { richiesteSitoConfig().rispostaAutomatica = !!el.checked; salvaStato(); break; }
+    case 'fattcli-toggle': { aggiornaCliente(el.dataset.id, { fatturePortale: !!el.checked }); render(); toast(el.checked ? 'Il cliente ora può emettere fatture dal portale.' : 'Fatture dal portale disattivate: quelle già emesse restano.'); break; }
+    case 'fattcli-cassa': { aggiornaCliente(el.dataset.id, { fattureCassa: el.value || null }); toast('Contributo previdenziale salvato.'); break; }
+    case 'fattcli-inviata': { segnaFatturaClienteInviata(el.dataset.id, !!el.checked); render(); break; }
     case 'portale-pacchetto-toggle': { aggiornaCliente(el.dataset.id, { pacchettoPortale: !!el.checked }); render(); toast(el.checked ? 'Portale avanzato attivato per questo cliente.' : 'Portale avanzato disattivato: i dati restano, ma non compaiono più.'); break; }
     case 'compenso-pratica-default': { const v = Number(el.value); STATE.meta.compensoPraticaDefault = v > 0 ? v : null; salvaStato(); toast('Compenso predefinito della pratica salvato.'); break; }
     case 'addeb-attivita': { const b = ADDEBITO_BOZZA; if (!b) break; b.attivitaId = el.value; if (el.value === '__default__') b.compenso = compensoPraticaPredefinito(); else { const a = (STATE.catalogoAttivitaStudio || []).find(x => x.id === el.value); if (a && a.prezzo != null) b.compenso = a.prezzo; } disegnaModalAddebito(); break; }

@@ -420,8 +420,58 @@ function modalSegnaFatturate(clienteId, ids) {
         ${moduloAttivo('incassi') ? `<div class="field full" style="grid-column:1/-1;"><label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="sfIncasso"> Crea l'incasso da riscuotere</label></div>
         <div class="field"><label>Importo fattura (€)</label><input type="number" step="0.01" min="0" id="sfImporto" value="${tot || ''}"></div>` : ''}
       </div></form>
+      ${typeof generaFatturaPA === 'function' ? `<div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+        <div style="font-weight:700;margin-bottom:4px;">Fattura elettronica</div>
+        <div class="helptext" style="margin-bottom:8px;">Prepara il file XML da caricare sul portale Fatture e Corrispettivi (o dal tuo intermediario). Usa numero, data e importo qui sopra.</div>
+        <div class="grid2"><div class="field"><label>Codice destinatario SdI</label><input id="sfCodDest" maxlength="7" placeholder="0000000 se non lo ha" value="${escapeHtml(c.codiceDestinatario || '')}"></div>
+        <div class="field"><label>&nbsp;</label><button class="btn" data-action="fatt-xml" data-cliente="${c.id}">Scarica XML FatturaPA</button></div></div>
+        <div id="sfXmlEsito" class="helptext"></div>
+      </div>` : ''}
       <div class="modal-actions"><button class="btn" data-action="chiudi-modal">Annulla</button><button class="btn primary" data-action="fatt-segna-conferma" data-cliente="${c.id}">Conferma</button></div>
     </div></div>`;
+}
+
+/* ---- Fattura elettronica dalla modale «Segna fatturate» (generatore in gestionale-22-fatturapa.js) ---- */
+/* L'indirizzo dello studio è spesso scritto in una riga sola («Strada di Casale, 98 – 36100 Vicenza (VI)»): se CAP e comune
+   non sono compilati a parte, li ricavo da lì. */
+function scomponiIndirizzo(riga) {
+  const t = String(riga || '').trim();
+  const m = t.match(/^(.*?)[\s,–-]*\b(\d{5})\s+([^,(]+?)\s*(?:\(?\b([A-Za-z]{2})\)?)?\s*$/);
+  if (!m) return { indirizzo: t, cap: '', comune: '', provincia: '' };
+  let comune = m[3].trim(), prov = m[4] || '';
+  if (!prov) { const p = comune.match(/^(.*\S)\s+([A-Z]{2})$/); if (p) { comune = p[1]; prov = p[2]; } }
+  return { indirizzo: m[1].replace(/[\s,–-]+$/, ''), cap: m[2], comune, provincia: prov.toUpperCase() };
+}
+const CASSE_PREVIDENZIALI = { '': 'Nessuna', TC06: 'CNPR ragionieri (TC06)', TC02: 'CNPADC dottori commercialisti (TC02)', TC22: 'INPS gestione separata (TC22)' };
+function cedenteFatturaPA(em) {
+  const sc = scomponiIndirizzo(em.indirizzo);
+  const cf = String(em.cf || '').replace(/\s+/g, '').toUpperCase();
+  const piva = String(em.piva || '').replace(/\s+/g, '').replace(/^IT/i, '') || (/^\d{11}$/.test(cf) ? cf : '');
+  return { partitaIva: piva, codiceFiscale: cf, denominazione: em.nome, regimeFiscale: em.regime === 'forfettario' ? 'RF19' : 'RF01',
+    indirizzo: em.cap ? em.indirizzo : sc.indirizzo, cap: em.cap || sc.cap, comune: em.comune || sc.comune, provincia: em.provincia || sc.provincia };
+}
+function cessionarioFatturaPA(c, codDest) {
+  const k = c.contatti || {};
+  const sc = k.cap ? { indirizzo: k.indirizzo } : scomponiIndirizzo(k.indirizzo);
+  return { partitaIva: String(c.partitaIva || '').replace(/\s+/g, ''), codiceFiscale: String(c.codiceFiscale || '').replace(/\s+/g, ''), denominazione: c.ragioneSociale,
+    indirizzo: sc.indirizzo || k.indirizzo, cap: k.cap || sc.cap, comune: k.localita || sc.comune, provincia: k.provincia || sc.provincia, codiceDestinatario: codDest, pec: k.pec || '' };
+}
+/* Dati per generaFatturaPA: le attività selezionate diventano righe; se l'importo della fattura è più alto, la differenza è il compenso periodico. */
+function datiFatturaPADaAttivita(clienteId, ids, opz) {
+  const c = clienteById(clienteId);
+  const em = emittenteById(opz.emittenteId || emittentePredefinitoPerCliente(clienteId)) || emittentiFatturanti()[0];
+  const sel = (STATE.attivitaFatturabili || []).filter(a => ids.includes(a.id));
+  const righe = sel.map(a => ({ descrizione: a.descrizione + (a.data ? ' (' + fmtData(a.data) + ')' : ''), prezzoUnitario: Number(a.importo) || 0, aliquotaIva: em.regime === 'forfettario' ? 0 : (Number(em.ivaPerc) || 22) }));
+  const somma = righe.reduce((t, r) => t + r.prezzoUnitario, 0);
+  const totale = Number(opz.importo) || 0;
+  if (totale - somma > 0.004) righe.unshift({ descrizione: opz.periodica ? 'Compenso per assistenza contabile e fiscale' + (c.fatturazione ? ' (' + c.fatturazione.toLowerCase() + ')' : '') : 'Compenso professionale', prezzoUnitario: Math.round((totale - somma) * 100) / 100, aliquotaIva: em.regime === 'forfettario' ? 0 : (Number(em.ivaPerc) || 22) });
+  const tipoCassa = em.tipoCassa != null ? em.tipoCassa : (em.regime === 'forfettario' ? 'TC06' : '');
+  return { cedente: cedenteFatturaPA(em), cessionario: cessionarioFatturaPA(c, opz.codiceDestinatario), numero: opz.numero, data: opz.data, righe,
+    cassa: tipoCassa ? { tipo: tipoCassa, aliquota: 4 } : null, pagamento: em.iban ? { modalita: 'MP05', iban: em.iban } : null, progressivoInvio: opz.progressivoInvio };
+}
+function prossimoProgressivoSdi() {
+  STATE.meta.progressivoSdi = (Number(STATE.meta.progressivoSdi) || 0) + 1;
+  return STATE.meta.progressivoSdi.toString(36).toUpperCase().padStart(5, '0');
 }
 
 /* -------------------- LIBRI SOCIALI --------------------

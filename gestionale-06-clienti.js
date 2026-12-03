@@ -1776,7 +1776,7 @@ function renderProspect() {
     const scad = p.prossimaData && STATI_PROSPECT_APERTI.includes(p.stato) && p.prossimaData <= oggi;
     const ultimo = ultimoContattoProspect(p);
     return `<tr>
-      <td><strong>${escapeHtml(p.nome)}</strong>${p.attivita ? `<div class="helptext">${escapeHtml(p.attivita)}</div>` : ''}</td>
+      <td><strong>${escapeHtml(p.nome)}</strong>${p.origine === 'sito' ? ` <span class="badge ${p.daVedere ? 'stato-errore' : 'info'}">${p.daVedere ? 'nuovo dal sito' : 'dal sito'}</span>` : ''}${(p.allegati || []).length ? ' 📎' : ''}${p.attivita ? `<div class="helptext">${escapeHtml(p.attivita)}</div>` : ''}</td>
       <td>${escapeHtml(p.telefono || '')}${p.telefono && p.email ? '<br>' : ''}${escapeHtml(p.email || '')}</td>
       <td><span class="badge ${st.cls}">${escapeHtml(st.label)}</span>${p.stato === 'perso' && p.motivoPerso ? `<div class="helptext">${escapeHtml(p.motivoPerso)}</div>` : ''}</td>
       <td>${p.prossimoPasso ? escapeHtml(p.prossimoPasso) : '<span class="helptext">—</span>'}${p.prossimaData ? `<div class="helptext" ${scad ? 'style="color:var(--rosso);font-weight:700;"' : ''}>entro ${escapeHtml(fmtData(p.prossimaData))}</div>` : ''}</td>
@@ -1802,6 +1802,7 @@ function modalProspect(id) {
   const p = id ? prospectById(id) : null;
   if (id && !p) { toast('Prospect non trovato.', true); return; }
   PROSPECT_APERTO = p ? p.id : null;
+  if (p && p.daVedere && typeof segnaProspectVisto === 'function') segnaProspectVisto(p.id);
   const d = p || { nome: '', tipoSoggetto: '', haPiva: '', piva: '', cf: '', attivita: '', pec: '', email: '', telefono: '', indirizzo: '', fonte: '', stato: 'primo-incontro', responsabile: operatoreCorrente() || '', prossimoPasso: '', prossimaData: '', note: [], appuntamentoIds: [], clienteId: null, apertura: {} };
   const opt = (arr, v) => arr.map(o => { const val = typeof o === 'string' ? o : o.v, l = typeof o === 'string' ? o : o.l; return `<option value="${escapeHtml(val)}" ${v === val ? 'selected' : ''}>${escapeHtml(l)}</option>`; }).join('');
   const apps = (d.appuntamentoIds || []).map(trovaAppuntamento).filter(Boolean).sort((a, b) => String(a.data).localeCompare(String(b.data)));
@@ -1828,7 +1829,7 @@ function modalProspect(id) {
   document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" data-action="chiudi-modal-backdrop">
     <div class="modal" style="max-width:760px;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-        <div><h2>${p ? escapeHtml(d.nome) : 'Nuovo prospect'}</h2>${p ? `<div class="modal-sub"><span class="badge ${statoProspectInfo(d.stato).cls}">${escapeHtml(statoProspectInfo(d.stato).label)}</span> · creato il ${escapeHtml(fmtData(d.creatoIl))}${d.origine === 'appuntamento' ? ' da un appuntamento' : ''}</div>` : ''}</div>
+        <div><h2>${p ? escapeHtml(d.nome) : 'Nuovo prospect'}</h2>${p ? `<div class="modal-sub"><span class="badge ${statoProspectInfo(d.stato).cls}">${escapeHtml(statoProspectInfo(d.stato).label)}</span> · creato il ${escapeHtml(fmtData(d.creatoIl))}${d.origine === 'appuntamento' ? ' da un appuntamento' : (d.origine === 'sito' ? ' da una richiesta sul sito' : '')}${d.referente ? ' · referente ' + escapeHtml(d.referente) : ''}</div>` : ''}</div>
         <button class="icon-x" data-action="chiudi-modal" title="Chiudi">✕</button>
       </div>
       <form id="formProspect" onsubmit="return false;">
@@ -1856,6 +1857,7 @@ function modalProspect(id) {
       ${p ? `<div class="section-title" style="margin-top:14px;">Note</div>
       <div style="display:flex;gap:8px;align-items:flex-start;"><textarea id="prNuovaNota" rows="2" placeholder="Cosa ci siamo detti, cosa serve..." style="flex:1;border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-family:inherit;font-size:12.5px;resize:vertical;"></textarea><button class="btn small" data-action="prospect-nota-aggiungi" data-id="${d.id}">Aggiungi</button></div>
       <div style="max-height:200px;overflow-y:auto;margin-top:6px;">${htmlNoteProspect(d)}</div>` : ''}
+      ${typeof htmlAllegatiProspect === 'function' ? htmlAllegatiProspect(p) : ''}
       ${blocco}
       ${apertura}
       <div class="modal-actions">

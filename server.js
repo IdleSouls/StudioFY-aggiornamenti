@@ -483,7 +483,7 @@ scriviLog('Avvio di Studiofy...');
 const URL_MANIFESTO_AGGIORNAMENTI = 'https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/main/versione.json';
 // Cambiala qui a ogni nuova versione pubblicata (deve combaciare con quella scritta nel
 // "versione.json" caricato su GitHub, altrimenti il confronto non ha senso).
-const VERSIONE_LOCALE = '1.27.1';
+const VERSIONE_LOCALE = '1.28.0';
 // Solo questi file possono essere sovrascritti da un aggiornamento - mai un nome libero/a piacere
 // del manifesto, per non correre il rischio (anche solo teorico, es. account GitHub compromesso)
 // di far scrivere un file arbitrario altrove sul PC del cliente.
@@ -817,6 +817,55 @@ function prenotazioneChiama(nomeFunzione, argomento, scrivi) {
     console.error('[gestionale] Errore nella prenotazione online:', err.message);
     return { errore: 'Errore interno.' };
   }
+}
+/* Richiesta di preventivo dal sito dello studio (gestionale-24-richieste-sito.js). Corpo JSON:
+   { nome, azienda?, email, telefono?, tipoSoggetto?, attivita?, servizi?: [..], messaggio?, privacy: true, sito: '' (campo-trappola),
+     allegati?: [{ nomeFile, contenutoBase64 }] (max 3, 10 MB l'uno) }. Specifiche complete: 1-Applicazione-Studiofy/RICHIESTE-PREVENTIVO-DAL-SITO.md */
+const ESTENSIONI_ALLEGATI_SITO = /\.(pdf|jpe?g|png|heic|heif|webp|xlsx?|csv|docx?|odt|ods|txt|p7m)$/i;
+function gestisciRichiestaPreventivoSito(req, res) {
+  const origine = req.headers.origin;
+  const cors = origine ? { 'Access-Control-Allow-Origin': origine, 'Vary': 'Origin', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600' } : {};
+  if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
+  const rispondi = (codice, obj) => { res.writeHead(codice, Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, cors)); res.end(JSON.stringify(obj)); };
+  if (req.method !== 'POST') return rispondi(405, { ok: false, errore: 'Metodo non consentito.' });
+  leggiCorpoRichiesta(req, (corpo) => {
+    if (corpo.length > 32 * 1024 * 1024) return rispondi(413, { ok: false, errore: 'Richiesta troppo grande: allega al massimo 3 file da 10 MB.' });
+    let d; try { d = JSON.parse(corpo); } catch (err) { return rispondi(400, { ok: false, errore: 'Richiesta non valida.' }); }
+    if (!d || typeof d !== 'object') return rispondi(400, { ok: false, errore: 'Richiesta non valida.' });
+    if (d.sito) return rispondi(200, { ok: true }); // bot: finge di aver funzionato
+    if (d.privacy !== true) return rispondi(400, { ok: false, errore: 'Per inviare la richiesta devi accettare l\'informativa privacy.' });
+    const attiva = prenotazioneChiama('richiestePreventivoSitoAttive', undefined, false);
+    if (attiva.errore) return rispondi(503, { ok: false, errore: 'Servizio non disponibile al momento. Riprova più tardi.' });
+    if (!attiva.risultato) return rispondi(403, { ok: false, errore: 'Le richieste online non sono attive: scrivici per email.' });
+    const allegatiIn = Array.isArray(d.allegati) ? d.allegati : [];
+    if (allegatiIn.length > 3) return rispondi(400, { ok: false, errore: 'Puoi allegare al massimo 3 file.' });
+    for (const a of allegatiIn) {
+      if (!a || typeof a.nomeFile !== 'string' || typeof a.contenutoBase64 !== 'string' || !a.contenutoBase64) return rispondi(400, { ok: false, errore: 'Allegato non valido.' });
+      if (!ESTENSIONI_ALLEGATI_SITO.test(a.nomeFile)) return rispondi(400, { ok: false, errore: 'Formato non accettato per «' + a.nomeFile.slice(0, 60) + '»: allega PDF, foto o file Excel/Word.' });
+      if (a.contenutoBase64.length > 14 * 1024 * 1024) return rispondi(400, { ok: false, errore: 'Il file «' + a.nomeFile.slice(0, 60) + '» è troppo grande (massimo 10 MB).' });
+    }
+    if (!prenotazioneLimiteIp(req)) return rispondi(429, { ok: false, errore: 'Troppe richieste da questo indirizzo. Riprova più tardi.' });
+    const s = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+    const email = s(d.email, 120).trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return rispondi(400, { ok: false, errore: 'Scrivi un indirizzo email valido.' });
+    if (!s(d.nome, 100).trim()) return rispondi(400, { ok: false, errore: 'Scrivi il tuo nome.' });
+    const allegati = [];
+    try {
+      const oggi = new Date().toISOString().slice(0, 10);
+      allegatiIn.forEach((a) => {
+        const w = scriviFileClienteCaricato({ clienteId: 'richieste-sito', clienteNome: 'Richieste dal sito', sottocartella: oggi + ' ' + (s(d.azienda, 60) || s(d.nome, 60)).replace(/[^\p{L}\p{N} .,'-]+/gu, ' ').trim(), nomeFile: a.nomeFile.slice(0, 150), contenutoBase64: a.contenutoBase64 });
+        allegati.push({ nomeFile: w.nomeFile, percorso: w.percorso, dimensione: w.dimensione });
+      });
+    } catch (err) {
+      console.error('[gestionale] Errore salvando un allegato dal sito:', err.message);
+      return rispondi(400, { ok: false, errore: 'Non riesco a salvare un allegato: riprova senza o mandalo per email.' });
+    }
+    const r = prenotazioneChiama('richiestaPreventivoDalSito', { nome: s(d.nome, 100), azienda: s(d.azienda, 120), email, telefono: s(d.telefono, 30), tipoSoggetto: s(d.tipoSoggetto, 60),
+      attivita: s(d.attivita, 600), servizi: Array.isArray(d.servizi) ? d.servizi.slice(0, 10).map(x => s(x, 60)) : [], messaggio: s(d.messaggio, 2000), allegati }, true);
+    if (r.errore) return rispondi(503, { ok: false, errore: 'Servizio non disponibile al momento. Riprova più tardi.' });
+    if (!r.risultato || !r.risultato.ok) return rispondi(400, { ok: false, errore: (r.risultato && r.risultato.errore) || 'Richiesta non valida.' });
+    rispondi(200, { ok: true });
+  });
 }
 const _prenotazioniPerIp = new Map();
 function prenotazioneLimiteIp(req) {
@@ -1721,6 +1770,10 @@ function gestisciRichiesta(req, res) {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
   res.setHeader('Referrer-Policy', 'no-referrer');
+
+  // Unica eccezione al "nessun CORS" qui sotto: il modulo «Richiedi un preventivo» del SITO dello studio (altro dominio)
+  // manda la richiesta a questo indirizzo. Solo scrittura, niente dati in risposta, attivabile/disattivabile da Impostazioni.
+  if (url === '/api/sito-richiesta-preventivo') { gestisciRichiestaPreventivoSito(req, res); return; }
 
   // SICUREZZA: nessun header CORS. Prima c'era "Access-Control-Allow-Origin: *", che permetteva a
   // QUALUNQUE sito aperto nel browser di leggere i dati dello studio da questo server. La pagina di
@@ -3645,6 +3698,10 @@ function gestisciRichiesta(req, res) {
     '/api/portale-f24-pagamento': { fn: 'portaleSegnalaPagamentoF24', scrive: true, args: (d) => [d.token, d.f24Id, d.pagamenti], errore: 'Indica almeno una voce pagata, con un importo valido.' },
     '/api/portale-conferma-lettura': { fn: 'portaleConfermaLettura', scrive: true, args: (d) => [d.token, d.comunicazioneId], errore: 'Questa comunicazione non richiede conferma o non è più disponibile.' },
     '/api/portale-ravvedimento-simula': { fn: 'portaleSimulaRavvedimento', scrive: false, args: (d) => [d.token, d], errore: null },
+    // Fatture elettroniche emesse dal cliente (solo forfettari/minimi, attivate dallo studio): gestionale-23-fatture-clienti.js
+    '/api/portale-fattura-crea': { fn: 'portaleCreaFattura', scrive: true, args: (d) => [d.token, d.fattura], errore: 'La fatturazione dal portale non è attiva.' },
+    '/api/portale-fattura-xml': { fn: 'portaleScaricaFattura', scrive: false, args: (d) => [d.token, d.id], errore: 'Fattura non trovata.' },
+    '/api/portale-fattura-anteprima': { fn: 'portaleAnteprimaFattura', scrive: false, args: (d) => [d.token, d.fattura], errore: 'La fatturazione dal portale non è attiva.' },
   };
   if (AZIONI_PORTALE_AVANZATO[url] && req.method === 'POST') {
     const az = AZIONI_PORTALE_AVANZATO[url];
@@ -3658,9 +3715,11 @@ function gestisciRichiesta(req, res) {
       try {
         ricaricaDatiMotorePortale(win);
         const r = win[az.fn](...az.args(dati));
+        if (r && Array.isArray(r.errori)) return rispondi(400, { ok: false, errore: r.errori.join(' '), errori: r.errori });
         if (az.scrive && r) { scriviDati(win.getSTATE()); notificaClientiSSE(null); }
         if (az.fn === 'portaleSimulaRavvedimento') return rispondi(200, { ok: true, risultato: r || null });
         if (!r) return rispondi(404, { ok: false, errore: az.errore });
+        if (r.risposta) return rispondi(200, Object.assign({ ok: true }, JSON.parse(JSON.stringify(r.risposta))));
         return rispondi(200, { ok: true });
       } catch (err) {
         console.error('[gestionale] Errore nel portale avanzato (' + url + '):', err.message);
@@ -3699,7 +3758,7 @@ function hostConsentito(req) {
 // Il server conserva solo l'hash della password (scrypt) e l'hash (sha256) dei cookie dei dispositivi.
 // ---------------------------------------------------------------------------
 function percorsoPortaleLibero(url) {
-  return url === '/prenota' || url.indexOf('/portale/') === 0 || url.indexOf('/api/portale-') === 0 || url === '/portale-manifest.json' || url === '/portale-sw.js' || url === '/portale-push-chiave' || /^\/portale-icona-(180|192|512)\.png$/.test(url);
+  return url === '/prenota' || url === '/api/sito-richiesta-preventivo' || url.indexOf('/portale/') === 0 || url.indexOf('/api/portale-') === 0 || url === '/portale-manifest.json' || url === '/portale-sw.js' || url === '/portale-push-chiave' || /^\/portale-icona-(180|192|512)\.png$/.test(url);
 }
 const FILE_ACCESSO_LAN = path.join(CARTELLA_DATI, 'accesso-lan.json');
 const FILE_PASSWORD_LAN_INIZIALE = path.join(CARTELLA_DATI, 'password-accesso-rete-locale.txt');

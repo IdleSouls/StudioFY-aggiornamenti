@@ -368,7 +368,7 @@ function accettaPreventivo(id, opz) {
         if (!Array.isArray(STATE.bozzeMail)) STATE.bozzeMail = [];
         STATE.bozzeMail.push({ id: uid('bm'), stato: 'bozza', creataIl: new Date().toISOString(), creataDa: operatoreCorrente() || '', clienteId: cl.id, a: mail, cc: '', bcc: '',
           oggetto: 'Benvenuto in ' + (STATE.meta.studioNome || 'studio'),
-          corpo: 'Buongiorno,\ngrazie per aver accettato il preventivo: da oggi siamo operativi insieme.\n\n' + (linkPubblico ? 'Da questo link accedi alla tua area riservata, dove trovi documenti, scadenze e messaggi e puoi caricare i file che ti chiediamo:\n' + linkPubblico + '\n\n' : 'A breve ti mandiamo il link alla tua area riservata, dove troverai documenti, scadenze e messaggi.\n\n') + 'Nei prossimi giorni fissiamo l\'incontro di apertura per mandato, antiriciclaggio e deleghe.\n\nCordiali saluti,\n' + firmaMail() });
+          corpo: 'Buongiorno,\ngrazie per aver accettato il preventivo: da oggi siamo operativi insieme.\n\n' + (linkPubblico ? 'Da questo link accedi alla tua area riservata, dove trovi documenti, scadenze e messaggi e puoi caricare i file che ti chiediamo:\n' + linkPubblico + '\n\nConsiglio: aprilo dal telefono e aggiungilo alla schermata Home, così lo ritrovi come un\'app. Su iPhone: aprilo in Safari, tocca Condividi e poi "Aggiungi alla schermata Home". Su Android: aprilo in Chrome, tocca i tre puntini e poi "Installa app".\n\n' : 'A breve ti mandiamo il link alla tua area riservata, dove troverai documenti, scadenze e messaggi.\n\n') + 'Nei prossimi giorni fissiamo l\'incontro di apertura per mandato, antiriciclaggio e deleghe.\n\nCordiali saluti,\n' + firmaMail() });
       }
       salvaStato();
     }
