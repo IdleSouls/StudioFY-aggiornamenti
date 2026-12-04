@@ -1,173 +1,173 @@
 {
-  "versione": "1.29.0",
-  "note": "Fatture allo SdI tramite Openapi: invio, esiti e fatture dei fornitori (Impostazioni > Studio) | Scarti SdI in Home e split payment | Compila il cliente dalla partita IVA | Portale clienti: elenco di chi fattura dal portale e guida per i clienti (tasto ?) | Gestionale usabile da telefono | Backup: fatture ricevute incluse e pulsante Fai un backup ora e verificalo | Sicurezza: corretto un difetto che poteva spegnere Studiofy, blocco dopo 5 password errate | Uso con la tastiera migliorato",
+  "versione": "1.29.1",
+  "note": "Nuova pagina Fatture elettroniche nel menu Fatturazione: esiti SdI, fatture dei fornitori e clienti che fatturano dal portale | Portale clienti spostato nel menu Clienti | Icone nelle sotto voci del menu | Grafica uniforme tra le pagine e tema scuro pi├╣ leggibile | Impostazioni rifatte: menu con tutte le sezioni, ricerca e indice | Simulatore forfettario sistemato, previdenza Nessuna e Altra cassa con importo libero | Schermata di caricamento pi├╣ pulita | Conteggi dei gruppi chiari (1 modello, 3 modelli) | Archivio documenti per cliente (menu Clienti) con creazione di preventivi, mandati e documenti | Colonne Clienti: Togli tutte | Testo piccolo pi├╣ leggibile, menu senza freccine | Sfondo decorativo in Il mio lavoro | Moduli divisi per menu | Proroghe: scegli le scadenze e applica la nuova data con anteprima | Portale clienti rifatto da capo, tolto da Impostazioni | Preventivo che si compone da solo: scegli i servizi e scrivi l'importo | Archivio del cliente diviso in sottocartelle per categoria, con ricerca e vista a griglia | Solo il mandato, tolta la lettera di incarico | Menu riorganizzato: Anagrafiche, Rapporto clienti, Adempimenti | Dall Archivio si apre la cartella del cliente sul disco",
   "richiedeNpmInstall": false,
   "file": [
     {
       "nome": "gestionale.htm",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale.htm",
-      "sha256": "6f53ec3ca3ce8bf3d15abac13a748b065aca06acd27f9d0ff8d1af2f5ca7a78a"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale.htm",
+      "sha256": "54cd7704b006d906beaf8074989f44ecdae3d4044a21c4628e237d412b6db05c"
     },
     {
       "nome": "server.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/server.js",
-      "sha256": "0c043aed8f6fb9ab75fa130fc5f4a18be8017f99c6e4101c5df34b0641e706f3"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/server.js",
+      "sha256": "df2232ead3eaa49c99c5eff0e49965627dc98e52ffb4ceb7fa88737b8706ebc6"
     },
     {
       "nome": "portale-cliente.htm",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/portale-cliente.htm",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/portale-cliente.htm",
       "sha256": "24d3c009f8fe3625f851e2bcd1eee2d2b586c4303307c0da98ed1092855a1c85"
     },
     {
       "nome": "prenota.htm",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/prenota.htm",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/prenota.htm",
       "sha256": "d7ee064808db98fb7b0b57f96cb587dc63fdb7cc5b4f3f547ebbd068e4637cbb"
     },
     {
       "nome": "portale-sw.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/portale-sw.js",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/portale-sw.js",
       "sha256": "84f57db83d7de55e06518f8ac33da9b9f32e16900691d5c94a366224323ea0e7"
     },
     {
       "nome": "mail-gmail.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/mail-gmail.js",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/mail-gmail.js",
       "sha256": "9ba83f1e1e4e92fcdc470e3645410472610be0b41a77d9f56bb258dac06094f3"
     },
     {
       "nome": "mail-google.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/mail-google.js",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/mail-google.js",
       "sha256": "aad56833d81d2d152242b5dda45bbf464d48769eda2adc9b4ed7a7c22ef990c2"
     },
     {
       "nome": "gestionale-01-motore.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-01-motore.js",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-01-motore.js",
       "sha256": "dfc13809ece980e1a7e8dae69ccf9ea76d1ea06691162d6f7c25f82a73687919"
     },
     {
       "nome": "gestionale-02-stato.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-02-stato.js",
-      "sha256": "3da1603c69ecf5a5e25fe660011bdc9766502280f0a8bbab30aa1e2ffaf4492e"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-02-stato.js",
+      "sha256": "2eefb482eca80035928a5767d245d7e3df5d18ba015bd6980bbb464466b3b20a"
     },
     {
       "nome": "gestionale-03-utilita.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-03-utilita.js",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-03-utilita.js",
       "sha256": "2fa5353d2b249c29d5607c92374b9041f02365c54dc085a68e3774b9137443ff"
     },
     {
       "nome": "gestionale-04-modelli-documento.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-04-modelli-documento.js",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-04-modelli-documento.js",
       "sha256": "87699803a6812a04a3d921e3627f5bd7e0ae0d814f051dc62be907909df0095b"
     },
     {
       "nome": "gestionale-05-interfaccia-base.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-05-interfaccia-base.js",
-      "sha256": "a663b413ed6d4adb9e87d20b77df294601a8f70e0197094b767b603af8832795"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-05-interfaccia-base.js",
+      "sha256": "3b94ed57d86c0f25aa1fe22f7f7ebb43f6cd0a9de92270d11d8cc56144b8094b"
     },
     {
       "nome": "gestionale-06-clienti.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-06-clienti.js",
-      "sha256": "1f5a5a3efebadd6dc598bf25cfc8f78e51680543ca47218ac40752b1e2bf42c3"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-06-clienti.js",
+      "sha256": "c5703cb2193afb63f8a4ca81992d5cc446b05dda4f1f6fa6090fede55804980a"
     },
     {
       "nome": "gestionale-07-scadenze.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-07-scadenze.js",
-      "sha256": "991c9082269c38b4ca98311a907f735287c6d08118267c5cfeb5aac64c568b4d"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-07-scadenze.js",
+      "sha256": "efcd0991f10c138225c4c10f53134c20ece790e9d6c2723d02e2d2472d265bd8"
     },
     {
       "nome": "gestionale-08-comunicazioni.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-08-comunicazioni.js",
-      "sha256": "7b24c919005a5053c9a9ba5f415e08160f8cef72f6f20a7add49738d60826f01"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-08-comunicazioni.js",
+      "sha256": "7b5cefe899217bd74be1253b510ea0798b2c03c8c623ca6cc3d4b4b384f76eb0"
     },
     {
       "nome": "gestionale-09-incassi-libri.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-09-incassi-libri.js",
-      "sha256": "e35bcd0d8f061a94fec0ec47581fa7d9d51f38ce6729125903c0e02d20cf0bf9"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-09-incassi-libri.js",
+      "sha256": "5577cdc1e8dc014449a6948bdfa05ee978e15d72a7923d75abd84fa511ec5091"
     },
     {
       "nome": "gestionale-10-preventivi-task.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-10-preventivi-task.js",
-      "sha256": "4e3f7e922fbdbea1312e60323f1fd5a066007ca14a0a9108f92222b8cbe3cc70"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-10-preventivi-task.js",
+      "sha256": "3fa47f429355aa65499ce4a04ac3fb7417f2e8325f1e02a6841c8fe864791785"
     },
     {
       "nome": "gestionale-11-bilanci.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-11-bilanci.js",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-11-bilanci.js",
       "sha256": "c05c676a6165196fa9ad85c5fa52398ad8d8fb5cfb4ac35ae24ad1f8ee2534f4"
     },
     {
       "nome": "gestionale-12-portale-calendario.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-12-portale-calendario.js",
-      "sha256": "7833e0768f82bb3c9894ff07f8df7819922dd5c71126475d29c10812efaa53f0"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-12-portale-calendario.js",
+      "sha256": "5ef3504cfa4578020b0f7c2271dafa3f2f20240255a83e8032f3da43b16aab93"
     },
     {
       "nome": "gestionale-13-impostazioni.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-13-impostazioni.js",
-      "sha256": "d08f1622ae96aa48c375a415ca0f8cbbd40f8537cbaeac252801bcebdf88dc99"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-13-impostazioni.js",
+      "sha256": "51f599f34614d14fc2a8391384226f9ab9b36a5afcc124f94620929b7d9c2a23"
     },
     {
       "nome": "gestionale-14-dati-esempio.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-14-dati-esempio.js",
-      "sha256": "dc70dfa47d2f1e750d72306220bf02029f2117b7d789922058cfb4ac53235620"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-14-dati-esempio.js",
+      "sha256": "8dfff7b27148dee10dae040deb6cd99b4f752cd96d92d2735f40f0e14ef79dd6"
     },
     {
       "nome": "gestionale-15-eventi.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-15-eventi.js",
-      "sha256": "a6101082a99139b233205f7d31f928d73e0cb59b91fa84970d3e21c01ec84707"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-15-eventi.js",
+      "sha256": "cbef9b7a576a203da9413444add473da39bb9b8a6be6a03eabf9fe7f838402dd"
     },
     {
       "nome": "gestionale-16-avvio.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-16-avvio.js",
-      "sha256": "4637763e836d13bd81a6528fc93e7e571cd9b38b19e9ee56020be87119e564c7"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-16-avvio.js",
+      "sha256": "8401854b4b556a6721ea32c2947cf38ae2f263a27f6d3f2fb0018b54dc3d0640"
     },
     {
       "nome": "gestionale-17-locazioni.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-17-locazioni.js",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-17-locazioni.js",
       "sha256": "4f4ec7ca598c3664712b59136f6e9adf8d1896cf9ce109f133871ab5043d69cb"
     },
     {
       "nome": "gestionale-18-strumenti-personali.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-18-strumenti-personali.js",
-      "sha256": "1a2371ffb5c03d940f8543ceed36d0482e1e305ab8f00f1c99f2dff6d96b7441"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-18-strumenti-personali.js",
+      "sha256": "c932052d653b6eea46dd38583cb94c145f961f4c3d99acd0a6384499a11d133f"
     },
     {
       "nome": "gestionale-19-punto-cliente.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-19-punto-cliente.js",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-19-punto-cliente.js",
       "sha256": "5f57c2715c376405ba83daf6dfb9768126781c18e638b98418d1688d3ff29ef1"
     },
     {
       "nome": "gestionale-20-richieste-portale.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-20-richieste-portale.js",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-20-richieste-portale.js",
       "sha256": "060ea4125e85655a6c09ef817aea7746b1ff37bbd670ef273e26a47b39380ce6"
     },
     {
       "nome": "gestionale-21-prenotazioni.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-21-prenotazioni.js",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-21-prenotazioni.js",
       "sha256": "e8fe289eb775d99af91bca7a592e91cc0556862400c00d9a55338fc0521dad4d"
     },
     {
       "nome": "gestionale-22-fatturapa.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-22-fatturapa.js",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-22-fatturapa.js",
       "sha256": "eb8792bd16a1e84fbe420cadbafd28d1cec48f595221248bde977452479b2b34"
     },
     {
       "nome": "gestionale-23-fatture-clienti.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-23-fatture-clienti.js",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-23-fatture-clienti.js",
       "sha256": "35c9879eba44b717f523a8d25012cede748a84a274c948b66f9645792b382435"
     },
     {
       "nome": "gestionale-24-richieste-sito.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-24-richieste-sito.js",
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-24-richieste-sito.js",
       "sha256": "c8479c445c5711adc6826f2d6d43e58b17ca90ad0b42e8b9e8538b686e90a32e"
     },
     {
       "nome": "gestionale-25-invio-sdi.js",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale-25-invio-sdi.js",
-      "sha256": "498eb2124aa5fee08c5777d1360438a22a480d24882d18ef1efa016237d69717"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale-25-invio-sdi.js",
+      "sha256": "099a4706ab109fb6fa33d160ca682b57c0e73640fcfdbb0e28944b8ff2d9a26f"
     },
     {
       "nome": "gestionale.css",
-      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/3e438e5c5e564f40e4046f253bd64d6430d35dd3/gestionale.css",
-      "sha256": "913f7bac481ef9d683ea276feaf8206ca1af8794140fe25ea5962a19d0a4ca79"
+      "url": "https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/19f7befc916e9e7ab290f835f8d757ff2f5eeac2/gestionale.css",
+      "sha256": "ec5e258ad2fa7e41df65a9ada24c0ebf6964ada406d5b38d26fe4b0178b3c9a0"
     }
   ],
-  "firma": "NMpwa2tseGtWCvvHcyg3JNoh0KsgHwO3TX7u6JiTIDa3tqKEFYRNg7p3QmAbLAgqk/QYDA3Bw7v06Xc/+0HjAQ=="
+  "firma": "XS1zuXSqByXZxJrBGkjlq/2jwBGzCrZP+YCFciQuFRTDtALor6itBpsRRqWTGV91K4xBHqr1q5hqWdlSsL6/AA=="
 }
