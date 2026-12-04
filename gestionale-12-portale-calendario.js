@@ -953,7 +953,7 @@ function avvisoBasePortale() {
   caricaBasePortale();
   const b = PORTALE_BASE_CACHE;
   if (!b || b.tipo === 'ngrok') return '';
-  return `<div class="helptext" style="margin-bottom:14px;color:var(--warn,#b45309);">I link qui sotto usano ${b.tipo === 'rete' ? 'l\'indirizzo di rete locale: funzionano solo da PC collegati alla rete dello studio' : 'l\'indirizzo di questo PC: funzionano solo qui'}. Per link utilizzabili dai clienti da internet avvia ngrok (Impostazioni → Accesso esterno): i link si aggiorneranno da soli.</div>`;
+  return `<div class="helptext" style="margin-bottom:14px;color:var(--warn,#b45309);">I link qui sotto usano ${b.tipo === 'rete' ? 'l\'indirizzo di rete locale: funzionano solo da PC collegati alla rete dello studio' : 'l\'indirizzo di questo PC: funzionano solo qui'}. Per link utilizzabili dai clienti da internet avvia ngrok (pulsante «Accesso da internet» qui sopra): i link si aggiornano da soli.</div>`;
 }
 function tabellaAccessoPortaleClienti(attivi) {
   if (!HTTP_SYNC_ATTIVO) {
@@ -979,26 +979,65 @@ function tabellaAccessoPortaleClienti(attivi) {
   </div>`;
 }
 
+/* -------------------- PAGINA «PORTALE CLIENTI» (menu Clienti) --------------------
+   Rifatta da capo (Matteo: «non si capisce nulla»): a sinistra l'elenco dei clienti con lo stato del portale,
+   a destra il cliente scelto con una cosa principale da fare alla volta: 1) dargli l'accesso, 2) vedere cosa vede,
+   3) fatturazione dal portale; le opzioni rare (password, accessi limitati, portale avanzato) sono in fondo.
+   Stesse funzioni e stessi dati di prima. L'accesso da internet (ngrok) è in Impostazioni › Squadra e accessi. */
+let PORTALE_UI = { q: '', filtro: '' };
 function renderPortaleCliente() {
   const attivi = STATE.clienti.filter(c => clienteAttivo(c)).sort((a,b)=>a.ragioneSociale.localeCompare(b.ragioneSociale));
   if (attivi.length === 0) {
-    return `<div class="card"><div class="empty"><div class="big">Nessun cliente attivo</div>Aggiungi un cliente per vedere l'anteprima del portale.</div></div>`;
+    return `<div class="card"><div class="empty"><div class="big">Nessun cliente attivo</div>Aggiungi un cliente per dargli l'accesso al portale.</div></div>`;
   }
   if (!PORTAL_CLIENTE || !attivi.find(c=>c.id===PORTAL_CLIENTE)) PORTAL_CLIENTE = attivi[0].id;
   const cliente = clienteById(PORTAL_CLIENTE);
-
-  const tabellaAccesso = avvisoBasePortale() + tabellaAccessoPortaleClienti(attivi) + (typeof cardElencoFatturazionePortale === 'function' ? cardElencoFatturazionePortale(attivi) : '');
-
-  const banner = `<div class="portal-banner"><span class="tag-anteprima">Anteprima</span> Per dare a un cliente un accesso VERO (un link che apre solo i suoi dati, utilizzabile da computer o telefono) usa la tabella qui sopra, o scegli il cliente qui sotto per il suo link e — se vuoi vedere esattamente cosa vedrebbe lui — l'anteprima a schermo intero.</div>`;
-
-  const toolbar = `<div class="toolbar">
-    <div class="field grow"><label>Cliente</label><select data-action="portal-seleziona-cliente">
-      ${attivi.map(c=>`<option value="${c.id}" ${c.id===PORTAL_CLIENTE?'selected':''}>${escapeHtml(c.ragioneSociale)}</option>`).join('')}
-    </select></div>
-    <div class="field" style="align-self:flex-end;"><button class="btn small" data-action="portal-schermo-intero">Anteprima a schermo intero</button></div>
+  const nAttivi = attivi.filter(c => c.portaleToken).length;
+  const nFatt = attivi.filter(c => c.fatturePortale && regimeFatturaPortale(c)).length;
+  const q = (PORTALE_UI.q || '').trim().toLowerCase();
+  const lista = attivi.filter(c => (!q || c.ragioneSociale.toLowerCase().includes(q)) && (!PORTALE_UI.filtro || (PORTALE_UI.filtro === 'si') === !!c.portaleToken));
+  const chip = (v, t, n) => `<button type="button" class="mod-chip ${PORTALE_UI.filtro === v ? 'attivo' : ''}" data-action="portale-filtro" data-val="${v}">${t} <span class="mod-chip-n">${n}</span></button>`;
+  const elenco = lista.map(c => `<button type="button" class="por-cli${c.id === PORTAL_CLIENTE ? ' attivo' : ''}" data-action="portale-scegli" data-id="${c.id}">
+      <span class="por-pallino ${c.portaleToken ? 'on' : ''}" aria-hidden="true"></span>
+      <span class="por-cli-testo"><span class="por-cli-nome">${escapeHtml(c.ragioneSociale)}</span>
+      <span class="por-cli-stato">${c.portaleToken ? 'Portale attivo' + (c.portaleAttivatoIl ? ' dal ' + fmtDataBreve(c.portaleAttivatoIl) : '') : 'Senza portale'}${c.fatturePortale && regimeFatturaPortale(c) ? ' · fattura dal portale' : ''}</span></span></button>`).join('')
+    || '<div class="helptext" style="padding:10px;">Nessun cliente.</div>';
+  const sinistra = `<div class="card por-sx">
+    <input type="text" placeholder="Cerca un cliente..." value="${escapeHtml(PORTALE_UI.q)}" data-action="portale-cerca" autocomplete="off" style="width:100%;">
+    <div class="mod-chips" style="margin:8px 0;">${chip('', 'Tutti', attivi.length)}${chip('si', 'Con portale', nAttivi)}${chip('no', 'Senza', attivi.length - nAttivi)}</div>
+    <div class="por-lista">${elenco}</div></div>`;
+  const fatt = regimeFatturaPortale(cliente) && typeof cardFatturePortaleCliente === 'function' ? cardFatturePortaleCliente(cliente)
+    : `<div class="card"><div class="section-title">Fatture dal portale</div><div class="helptext">Non disponibile per questo cliente: si attiva solo per i regimi forfettario e dei minimi (questo cliente è «${escapeHtml(cliente.regimeFiscale || 'regime non indicato')}»).</div></div>`;
+  const altre = HTTP_SYNC_ATTIVO ? `<details class="card por-altre"><summary>Altre opzioni: password, accessi limitati per l'amministrazione${moduloAttivo('servizi') ? ', portale avanzato' : ''}</summary>
+      ${cardPasswordPortaleCliente(cliente)}${cardAccessiSecondariPortale(cliente)}</details>` : '';
+  const destra = `<div class="por-dx">
+    <div class="card por-testa">
+      <div class="field por-sel-tel"><label>Cliente</label><select data-action="portal-seleziona-cliente">${attivi.map(c=>`<option value="${c.id}" ${c.id===PORTAL_CLIENTE?'selected':''}>${escapeHtml(c.ragioneSociale)}</option>`).join('')}</select></div>
+      <div class="por-nome">${escapeHtml(cliente.ragioneSociale)}</div>
+      <div>${cliente.portaleToken ? '<span class="badge stato-inviato-telematicamente">Portale attivo</span>' : '<span class="badge">Senza portale</span>'} ${cliente.fatturePortale && regimeFatturaPortale(cliente) ? '<span class="badge info">Fattura dal portale</span>' : ''}</div>
+    </div>
+    ${cardAccessoPortaleReale(cliente)}
+    <div class="card"><div class="section-title">Cosa vede il cliente</div>
+      <div class="portal-banner"><span class="tag-anteprima">Anteprima</span> Apri il portale di ${escapeHtml(cliente.ragioneSociale)} esattamente come lo vede lui: comunicazioni, scadenze, documenti${moduloAttivo('servizi') && cliente.pacchettoPortale ? ', F24 e andamento' : ''}.</div>
+      <button class="btn" data-action="portal-schermo-intero" style="margin-top:10px;">Apri l'anteprima</button></div>
+    ${fatt}
+    ${altre}
   </div>`;
-
-  return tabellaAccesso + banner + toolbar + cardAccessoPortaleReale(cliente) + (typeof cardFatturePortaleCliente === 'function' ? cardFatturePortaleCliente(cliente) : '') + cardAccessiSecondariPortale(cliente);
+  const testa = `<div class="card por-riepilogo"><div><b>${nAttivi}</b> di ${attivi.length} clienti hanno il portale${nFatt ? ` · <b>${nFatt}</b> fatturano dal portale` : ''}.</div>
+    ${operatoreMaster() ? '<button class="btn small" data-action="portale-imp-accesso">Accesso da internet</button>' : ''}</div>${avvisoBasePortale()}`;
+  return testa + `<div class="por">${sinistra}${destra}</div>`;
+}
+/* Password del portale del cliente (era in Impostazioni › Portale clienti): stessa logica e stessi campi. */
+function cardPasswordPortaleCliente(c) {
+  const valore = Object.prototype.hasOwnProperty.call(PORTALE_PASSWORD_DRAFT, c.id) ? PORTALE_PASSWORD_DRAFT[c.id] : (c.portalePassword || '');
+  const pwdAttiva = !!c.portalePassword;
+  return `<div class="card"><div class="section-title">Password del cliente ${pwdAttiva ? '<span class="cnt">attiva</span>' : ''}</div>
+    <div class="helptext" style="margin-bottom:8px;">${pwdAttiva ? 'Il cliente deve scrivere questa password oltre ad aprire il link.' : 'Facoltativa: senza password basta il link per entrare.'}</div>
+    <div style="display:flex;gap:8px;max-width:460px;flex-wrap:wrap;">
+      <input type="text" id="portPassword_${c.id}" value="${escapeHtml(valore)}" placeholder="es. una parola facile da dettare al telefono" data-action="portale-password-campo" data-id="${c.id}" style="flex:1;min-width:180px;">
+      <button class="btn small" data-action="portale-password-salva" data-id="${c.id}">Salva</button>
+      ${pwdAttiva ? `<button class="btn small ghost" data-action="portale-password-rimuovi" data-id="${c.id}">Rimuovi</button>` : ''}
+    </div></div>`;
 }
 
 /* Card "Accesso portale reale" (task #87): a differenza dell'anteprima sopra (che gira SEMPRE,
@@ -1010,7 +1049,7 @@ function renderPortaleCliente() {
 function cardAccessoPortaleReale(cliente) {
   if (!HTTP_SYNC_ATTIVO) {
     return `<div class="card" id="cardAccessoPortaleReale">
-      <div class="section-title">Accesso portale reale</div>
+      <div class="section-title">Accesso al portale</div>
       <div class="helptext">Per attivare un link vero per ${escapeHtml(cliente.ragioneSociale)} serve il server locale acceso (vedi Impostazioni → Server e sincronizzazione): è lui a servire il portale ai clienti esterni, senza mai esporgli i dati degli altri clienti. Con il gestionale aperto come semplice file, questa funzione resta disattivata.</div>
     </div>`;
   }
@@ -1025,12 +1064,12 @@ function cardAccessoPortaleReale(cliente) {
         <button class="btn small" data-action="portale-rigenera-link" data-id="${cliente.id}" title="Genera un nuovo link: quello vecchio smette subito di funzionare">Rigenera link</button>
         <button class="btn small danger" data-action="portale-disattiva-accesso" data-id="${cliente.id}">Disattiva accesso</button>
       </div>
-      <div class="helptext">La password di accesso si gestisce in Impostazioni → Accesso esterno → Area riservata clienti.</div>`
+      <div class="helptext">Mandagli il link via email o chat. Password e accessi limitati sono in «Altre opzioni» qui sotto.</div>`
     : `<div class="helptext" style="margin-bottom:12px;">${escapeHtml(cliente.ragioneSociale)} non ha ancora un accesso al portale. Attivandolo genera un link personale (con un token di sicurezza, non indovinabile) da mandargli via email o chat: da lì vede solo i propri dati, mai quelli di altri clienti.</div>
-      <button class="btn small" data-action="portale-attiva-accesso" data-id="${cliente.id}">Attiva accesso portale</button>`;
+      <button class="btn primary" data-action="portale-attiva-accesso" data-id="${cliente.id}">Attiva accesso portale</button>`;
   const pacchetto = moduloAttivo('servizi') ? `<div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px;"><label class="checkline"><input type="checkbox" data-action="portale-pacchetto-toggle" data-id="${cliente.id}" ${cliente.pacchettoPortale ? 'checked' : ''}> <b>Portale avanzato</b> per questo cliente</label><div class="helptext">Ritenute, F24 (con ravvedimento), bilanci e KPI/Andamento. Richiede che lo studio li tenga aggiornati: attivalo solo per chi lo vuole.</div></div>` : '';
   return `<div class="card" id="cardAccessoPortaleReale">
-    <div class="section-title">Accesso portale reale</div>
+    <div class="section-title">Accesso al portale</div>
     ${stato}${pacchetto}
   </div>`;
 }

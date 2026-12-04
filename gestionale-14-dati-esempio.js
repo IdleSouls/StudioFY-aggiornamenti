@@ -297,9 +297,9 @@ function generaDatiEsempio() {
       'Firmato in studio il ' + fmtData(giorniFa(55)) + '.',
       { dettaglioAttivita: 'Consulenza fiscale continuativa su operazioni IVA intracomunitarie ed extra-UE, assistenza in sede di verifica e controllo, supporto nella gestione degli adempimenti Intrastat.',
         condizioniPagamento: 'Fatturazione trimestrale posticipata, pagamento a 30 giorni data fattura.' }),
-    // Lettera di incarico: nessun modello di default per questa categoria — testo scritto a mano,
+    // Mandato scritto a mano: nessun modello di default per questa categoria — testo scritto a mano,
     // a dimostrazione che un documento non richiede necessariamente un modello.
-    creaDocumentoDemo(clienti[1].id, 'Lettera di incarico', null, 'Predisposizione bilancio d\'esercizio ' + (anno-1), 1400, giorniFa(200), null, 'Rifiutato',
+    creaDocumentoDemo(clienti[1].id, 'Mandato professionale', null, 'Predisposizione bilancio d\'esercizio ' + (anno-1), 1400, giorniFa(200), null, 'Rifiutato',
       'Il cliente ha preferito rivolgersi a un altro studio per questo incarico specifico.', {},
       `Spett.le Bianchi Costruzioni SNC\n\nOggetto: Predisposizione bilancio d'esercizio ${anno-1}\n\nCon la presente Le trasmettiamo la nostra proposta per la redazione del bilancio d'esercizio, comprensiva di nota integrativa e deposito presso la Camera di Commercio.\n\nCompenso concordato: € 1.400,00.\n\nRestiamo a disposizione per ogni chiarimento.\n\nDistinti saluti.`),
     creaDocumentoDemo(clienti[3].id, 'Preventivo', modPreventivo, 'Apertura nuova posizione IVA e primo anno di gestione', 1800, oggiISO(), giorniTra_(30), 'Bozza', '',

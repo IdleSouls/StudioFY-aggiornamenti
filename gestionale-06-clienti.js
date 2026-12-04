@@ -215,8 +215,8 @@ function renderClienti() {
   </div>`;
 
   const sceltaColonne = CLI_TAB.sceltaAperta ? `<div class="card" style="margin-bottom:10px;">
-    <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;"><strong>Colonne visibili</strong>
-      <button class="btn small" data-action="cli-col-default">Predefinite</button><button class="btn small" data-action="cli-col-tutte">Tutte</button><button class="btn small" data-action="cli-col-scelta">Chiudi</button></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;"><strong style="margin-right:4px;">Colonne visibili</strong>
+      <button class="btn small" data-action="cli-col-default">Predefinite</button><button class="btn small" data-action="cli-col-tutte">Seleziona tutte</button><button class="btn small" data-action="cli-col-nessuna" title="Lascia solo il nome del cliente, che resta sempre visibile">Togli tutte</button><button class="btn small" data-action="cli-col-scelta">Chiudi</button></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;">
       ${CLI_COLONNE.map(c => `<label class="checkline"><input type="checkbox" data-action="cli-col-toggle" data-col="${c.id}" ${CLI_TAB.visibili.includes(c.id)?'checked':''} ${c.id==='ragioneSociale'?'disabled':''}> ${escapeHtml(c.label)}</label>`).join('')}
     </div></div>` : '';

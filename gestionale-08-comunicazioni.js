@@ -570,7 +570,165 @@ function statoDocumento(d) {
   return { txt: 'Valido', cls: 'stato-inviato-telematicamente' };
 }
 
+/* -------------------- ARCHIVIO DOCUMENTI («esplora risorse» dello studio) --------------------
+   Matteo: "la sezione documenti la metterei sotto il tab dei clienti e deve essere praticamente il nostro
+   esplora risorse dove teniamo l'archivio di tutti i documenti, così anche se inserisco clienti a mano
+   lì dopo posso crearci il preventivo, mandato e tutto il resto".
+   Nessun dato nuovo: le «cartelle» sono una vista su ciò che c'è già, cliente per cliente:
+   STATE.documenti (file caricati, per categoria) e STATE.preventivi (preventivi, mandati, AML... per categoria
+   del modello). I pulsanti riusano le finestre esistenti con il cliente già scelto. */
+let DOC_ARCH = { vista: 'archivio', cliente: '', q: '', cartella: '', qc: '', ordine: 'data', layout: 'elenco' };
+/* Sottocartelle dell'archivio del cliente: sempre le stesse dieci, in quest'ordine. Sono una classificazione
+   calcolata al volo dalla categoria già salvata (e, se è «Altro» o sconosciuta, dal nome del file):
+   nessun dato viene modificato, un documento già archiviato non si perde e non si sposta. */
+const ARCH_CATEGORIE = ['Anagrafica e atti', 'Preventivi', 'Mandati e incarichi', 'Antiriciclaggio', 'Fiscale e dichiarazioni', 'Contabilità e bilanci', 'F24 e pagamenti', 'Fatture', 'Corrispondenza', 'Altro'];
+const ARCH_PER_CATEGORIA = {
+  'Anagrafica': 'Anagrafica e atti', 'Visura camerale': 'Anagrafica e atti', 'Atto costitutivo/Statuto': 'Anagrafica e atti', 'Verbale / decisione societaria': 'Anagrafica e atti', 'Contratto': 'Anagrafica e atti',
+  'Dichiarazione fiscale': 'Fiscale e dichiarazioni', 'Certificazione': 'Fiscale e dichiarazioni',
+  'Bilancio': 'Contabilità e bilanci', 'Registro contabile': 'Contabilità e bilanci', 'Busta paga': 'Contabilità e bilanci',
+  'F24': 'F24 e pagamenti', 'Delega addebito F24': 'F24 e pagamenti',
+  'Corrispondenza Enti': 'Corrispondenza',
+  'Preventivo': 'Preventivi', 'Mandato professionale': 'Mandati e incarichi', 'Lettera di incarico': 'Mandati e incarichi',
+};
+const ARCH_PAROLE = [
+  [/fattur|nota di credito/i, 'Fatture'],
+  [/\bf24\b|delega/i, 'F24 e pagamenti'],
+  [/\baml\b|antiricicl|adeguata verifica/i, 'Antiriciclaggio'],
+  [/preventiv/i, 'Preventivi'],
+  [/mandato|incarico/i, 'Mandati e incarichi'],
+  [/\b730\b|redditi|\bunico\b|dichiaraz|\birap\b|\bimu\b|\bcu\b|certificazione unica|\bisa\b/i, 'Fiscale e dichiarazioni'],
+  [/bilancio|registro|cedolin|busta paga|prima nota|libro giornale/i, 'Contabilità e bilanci'],
+  [/visura|statuto|atto costitutivo|verbale|anagrafic|documento d.identit|carta d.identit|codice fiscale/i, 'Anagrafica e atti'],
+  [/\bpec\b|lettera|comunicazion|avviso|cartella esattoriale|agenzia|inps|inail/i, 'Corrispondenza'],
+];
+try { if (localStorage.getItem('studiofy-arch-layout') === 'griglia') DOC_ARCH.layout = 'griglia'; } catch (e) { /* facoltativo */ }
+function archivioCategoria(categoria, nome) {
+  if (/^AML\b/i.test(categoria || '')) return 'Antiriciclaggio';
+  if (ARCH_PER_CATEGORIA[categoria]) return ARCH_PER_CATEGORIA[categoria];
+  const testo = (nome || '') + ' ' + (categoria || '');
+  for (const [re, cat] of ARCH_PAROLE) if (re.test(testo)) return cat;
+  return 'Altro';
+}
+function archivioVociCliente(cid) {
+  const voci = [];
+  (STATE.documenti || []).filter(d => d.clienteId === cid).forEach(d => voci.push({ tipo: 'file', id: d.id, nome: d.nome, categoria: d.categoria || 'Altro', cartella: archivioCategoria(d.categoria, (d.nome || '') + ' ' + (d.fileNome || '')), ext: archivioEstensione(d.fileNome || d.filePercorso || ''), data: d.dataCaricamento || '', stato: statoDocumento(d), d }));
+  (STATE.preventivi || []).filter(p => p.clienteId === cid).forEach(p => voci.push({ tipo: 'doc', id: p.id, nome: p.oggetto || p.categoria || 'Documento', categoria: p.categoria || 'Documento dello studio', cartella: archivioCategoria(p.categoria, p.oggetto), ext: 'doc', data: p.dataEmissione || p.creatoIl || '', stato: { txt: p.stato || 'Bozza', cls: classeDocumentoStato(p.stato) }, importo: p.importo, p }));
+  return voci.sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+}
+function archivioEstensione(nome) {
+  const m = String(nome || '').toLowerCase().match(/\.([a-z0-9]{1,5})$/);
+  if (!m) return '';
+  const e = m[1];
+  if (e === 'pdf') return 'pdf';
+  if (['doc', 'docx', 'odt', 'rtf', 'txt'].includes(e)) return 'word';
+  if (['xls', 'xlsx', 'ods', 'csv'].includes(e)) return 'excel';
+  if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'tif', 'tiff'].includes(e)) return 'img';
+  if (['xml', 'p7m'].includes(e)) return 'xml';
+  if (['zip', 'rar', '7z'].includes(e)) return 'zip';
+  if (['eml', 'msg'].includes(e)) return 'mail';
+  return '';
+}
+function archivioOrdina(voci, ordine) {
+  const v = voci.slice();
+  if (ordine === 'vecchi') v.sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+  else if (ordine === 'nome') v.sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'it', { sensitivity: 'base' }));
+  else if (ordine === 'cartella') v.sort((a, b) => ARCH_CATEGORIE.indexOf(a.cartella) - ARCH_CATEGORIE.indexOf(b.cartella) || (b.data || '').localeCompare(a.data || ''));
+  else v.sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+  return v;
+}
+function archivioIconaCartella() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5h8.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></svg>'; }
+function archivioIconaFile(tipo, ext) {
+  const foglio = '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>';
+  const dentro = {
+    doc: '<path d="M9 13h6M9 17h4"/>',
+    pdf: '<path d="M8.5 17v-4h1.3a1.2 1.2 0 0 1 0 2.4H8.5"/><path d="M13 13v4h.8a1.6 1.6 0 0 0 1.6-1.6v-.8A1.6 1.6 0 0 0 13.8 13z"/>',
+    word: '<path d="M8.5 13l1.2 4 1.3-3 1.3 3 1.2-4"/>',
+    excel: '<path d="M9 13l4 4M13 13l-4 4"/><path d="M15 13v4"/>',
+    img: '<circle cx="10" cy="12.5" r="1.3"/><path d="M8 18l3-3 2 2 2-2 2 3"/>',
+    xml: '<path d="M10 13l-2 2 2 2M14 13l2 2-2 2"/>',
+    zip: '<path d="M11 9v1M11 11v1M11 13v1"/><rect x="10" y="15" width="2" height="2.5" rx=".5"/>',
+    mail: '<path d="M8 13h8v5H8z"/><path d="M8 13l4 3 4-3"/>',
+  }[tipo === 'doc' ? 'doc' : ext] || '';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + foglio + dentro + '</svg>';
+}
+function archivioRigaHtml(v, conCliente) {
+  const apri = v.tipo === 'doc'
+    ? `<button class="btn small" data-action="apri-preventivo" data-id="${v.id}">Apri</button>`
+    : (v.d.filePercorso ? `<a class="btn small" href="${linkScaricaFileReale(v.d.filePercorso)}" target="_blank">Apri</a>` : '<span class="helptext">Senza file</span>');
+  return `<div class="arch-file">
+    <span class="arch-file-ic ${v.tipo} ${v.ext || ''}">${archivioIconaFile(v.tipo, v.ext)}</span>
+    <div class="arch-file-testo"><div class="arch-file-nome" title="${escapeHtml(v.nome)}">${escapeHtml(v.nome)}</div>
+      <div class="arch-file-meta">${conCliente ? escapeHtml(nomeCliente(v.d ? v.d.clienteId : v.p.clienteId)) + ' · ' : ''}${escapeHtml(v.cartella)}${v.categoria && v.categoria !== v.cartella ? ' (' + escapeHtml(v.categoria) + ')' : ''}${v.data ? ' · ' + fmtDataBreve(v.data) : ''}${v.importo != null ? ' · ' + fmtEuro(v.importo) : ''}</div></div>
+    <span class="badge ${v.stato.cls}">${escapeHtml(v.stato.txt)}</span>
+    <div class="arch-file-az">${apri}</div>
+  </div>`;
+}
+function renderArchivioDocumenti() {
+  const q = (DOC_ARCH.q || '').trim().toLowerCase();
+  const clienti = (STATE.clienti || []).slice().sort((a, b) => (a.ragioneSociale || '').localeCompare(b.ragioneSociale || ''));
+  if (DOC_ARCH.cliente && !clienteById(DOC_ARCH.cliente)) DOC_ARCH.cliente = '';
+  const conta = {};
+  (STATE.documenti || []).forEach(d => { conta[d.clienteId] = (conta[d.clienteId] || 0) + 1; });
+  (STATE.preventivi || []).forEach(p => { conta[p.clienteId] = (conta[p.clienteId] || 0) + 1; });
+  const visibili = clienti.filter(c => !q || (c.ragioneSociale || '').toLowerCase().includes(q));
+  const elencoCartelle = visibili.map(c => `<button type="button" class="arch-cli${DOC_ARCH.cliente === c.id ? ' attivo' : ''}" data-action="arch-cliente" data-id="${c.id}">
+      <span class="arch-cli-ic">${archivioIconaCartella()}</span><span class="arch-cli-nome">${escapeHtml(c.ragioneSociale)}${c.stato === 'potenziale' ? ' <small>(potenziale)</small>' : (c.stato === 'cessato' ? ' <small>(cessato)</small>' : '')}</span><span class="arch-cli-n">${conta[c.id] || 0}</span></button>`).join('')
+    || '<div class="helptext" style="padding:10px;">Nessun cliente con questo nome.</div>';
+  const sinistra = `<div class="card arch-sx">
+    <input type="text" class="arch-cerca" placeholder="Cerca un cliente o un documento..." value="${escapeHtml(DOC_ARCH.q)}" data-action="arch-cerca" autocomplete="off">
+    <button class="btn small" data-action="nuovo-cliente" style="width:100%;margin:8px 0;">+ Nuovo cliente</button>
+    <div class="arch-cli-lista">${elencoCartelle}</div>
+  </div>`;
+  let destra;
+  const cl = DOC_ARCH.cliente ? clienteById(DOC_ARCH.cliente) : null;
+  if (!cl) {
+    let risultati = '';
+    if (q) {
+      const trovati = clienti.flatMap(c => archivioVociCliente(c.id)).filter(v => (v.nome || '').toLowerCase().includes(q) || (v.cartella || '').toLowerCase().includes(q)).slice(0, 50);
+      risultati = trovati.length ? `<div class="arch-tit">Documenti trovati</div>${trovati.map(v => archivioRigaHtml(v, true)).join('')}` : '';
+    }
+    destra = `<div class="card arch-dx">${risultati || `<div class="empty"><div class="big">Scegli un cliente</div>Ogni cliente ha la sua cartella con tutti i suoi documenti: file caricati, preventivi, mandati, documenti antiriciclaggio. Da lì crei anche i documenti nuovi.</div>`}</div>`;
+  } else {
+    const voci = archivioVociCliente(cl.id);
+    if (DOC_ARCH.cartella && !ARCH_CATEGORIE.includes(DOC_ARCH.cartella)) DOC_ARCH.cartella = '';
+    const qc = (DOC_ARCH.qc || '').trim().toLowerCase();
+    const mostra = archivioOrdina(voci.filter(v => (!DOC_ARCH.cartella || v.cartella === DOC_ARCH.cartella)
+      && (!qc || ((v.nome || '') + ' ' + (v.categoria || '') + ' ' + (v.d && v.d.fileNome || '')).toLowerCase().includes(qc))), DOC_ARCH.ordine);
+    const opz = (val, t) => `<option value="${val}"${DOC_ARCH.ordine === val ? ' selected' : ''}>${t}</option>`;
+    const bLayout = (val, t, ic) => `<button type="button" class="arch-layout-b${DOC_ARCH.layout === val ? ' attivo' : ''}" data-action="arch-layout" data-layout="${val}" title="${t}" aria-label="${t}" aria-pressed="${DOC_ARCH.layout === val}">${ic}</button>`;
+    const barra = `<div class="arch-barra">
+        <input type="search" class="arch-cerca-cli" placeholder="Cerca in ${escapeHtml(cl.ragioneSociale)}..." value="${escapeHtml(DOC_ARCH.qc)}" data-action="arch-cerca-cli" autocomplete="off" aria-label="Cerca nei documenti del cliente">
+        <select data-action="arch-ordine" aria-label="Ordina i documenti">${opz('data', 'Più recenti')}${opz('vecchi', 'Meno recenti')}${opz('nome', 'Nome A-Z')}${opz('cartella', 'Per cartella')}</select>
+        <div class="arch-layout">${bLayout('elenco', 'Vista a elenco', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>')}${bLayout('griglia', 'Vista a griglia', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg>')}</div>
+      </div>`;
+    const modelli = (STATE.modelliDocumento || []).filter(m => m.attivo).sort((a, b) => (a.categoria || '').localeCompare(b.categoria || '') || a.nome.localeCompare(b.nome));
+    const opzModelli = Array.from(new Set(modelli.map(m => m.categoria))).map(cat => `<optgroup label="${escapeHtml(cat)}">${modelli.filter(m => m.categoria === cat).map(m => `<option value="${m.id}">${escapeHtml(m.nome)}</option>`).join('')}</optgroup>`).join('');
+    const tile = (val, nome, n) => `<button type="button" class="arch-cartella${DOC_ARCH.cartella === val ? ' attivo' : ''}${n ? '' : ' vuota'}" data-action="arch-cartella" data-cartella="${escapeHtml(val)}"><span class="arch-cartella-ic">${archivioIconaCartella()}</span><span class="arch-cartella-nome">${escapeHtml(nome)}</span><span class="arch-cartella-n">${n}</span></button>`;
+    destra = `<div class="card arch-dx">
+      <div class="arch-testa">
+        <div><div class="arch-percorso"><a href="#" data-action="arch-cliente" data-id="">Archivio</a> › ${escapeHtml(cl.ragioneSociale)}${DOC_ARCH.cartella ? ' › ' + escapeHtml(DOC_ARCH.cartella) : ''}</div>
+          <div class="arch-nome">${escapeHtml(cl.ragioneSociale)}</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">${HTTP_SYNC_ATTIVO ? `<button class="btn small" data-action="arch-apri-disco" data-cliente="${cl.id}" title="Apre la cartella del cliente in Esplora risorse">Apri sul disco</button>` : ''}<button class="btn small" data-action="apri-cliente" data-id="${cl.id}">Scheda cliente</button></div>
+      </div>
+      <div class="arch-azioni">
+        <button class="btn primary" data-action="nuovo-preventivo" data-cliente="${cl.id}">+ Preventivo</button>
+        <select class="arch-da-modello" data-action="arch-da-modello" data-cliente="${cl.id}" aria-label="Crea un documento da un modello"><option value="">+ Crea da modello (mandato, delega, AML...)</option>${opzModelli}</select>
+        <button class="btn" data-action="arch-carica" data-cliente="${cl.id}">↑ Carica un file</button>
+      </div>
+      <div class="arch-cartelle">${tile('', 'Tutto', voci.length)}${ARCH_CATEGORIE.map(c => tile(c, c, voci.filter(v => v.cartella === c).length)).join('')}</div>
+      ${barra}
+      <div class="arch-files ${DOC_ARCH.layout === 'griglia' ? 'griglia' : ''}">${mostra.length ? mostra.map(v => archivioRigaHtml(v, false)).join('') : `<div class="empty" style="padding:24px 10px;">${qc ? 'Nessun documento trovato con questa ricerca.' : 'Cartella vuota. Crea un documento o carica un file con i pulsanti qui sopra.'}</div>`}</div>
+    </div>`;
+  }
+  return `<div class="arch">${sinistra}${destra}</div>`;
+}
 function renderDocumenti() {
+  const pill = (v, t) => `<button type="button" role="tab" class="sez-tab${DOC_ARCH.vista === v ? ' attivo' : ''}" data-action="arch-vista" data-vista="${v}">${t}</button>`;
+  const tabs = `<div class="sez-tabs" role="tablist">${pill('archivio', 'Archivio per cliente')}${pill('elenco', 'Elenco e scadenze')}</div>`;
+  if (!(STATE.clienti || []).length) return tabs + '<div class="card"><div class="empty"><div class="big">Aggiungi prima un cliente</div>I documenti sono sempre legati a un cliente. <button class="btn primary" data-action="nuovo-cliente" style="margin-top:10px;">+ Nuovo cliente</button></div></div>';
+  return tabs + (DOC_ARCH.vista === 'elenco' ? renderDocumentiElenco() : renderArchivioDocumenti());
+}
+function renderDocumentiElenco() {
   const tutti = STATE.documenti;
   const scaduti = tutti.filter(d => d.dataScadenza && giorniTra(oggiISO(), d.dataScadenza) < 0).length;
   const inScadenza = tutti.filter(d => d.dataScadenza && giorniTra(oggiISO(), d.dataScadenza) >= 0 && giorniTra(oggiISO(), d.dataScadenza) <= 30).length;
@@ -634,7 +792,7 @@ function renderDocumenti() {
   </div>` + controlliPaginazione(pag) + htmlSezionePratiche();
 }
 
-function modalDocumento() {
+function modalDocumento(clientePre) {
   if (STATE.clienti.length === 0) { toast('Aggiungi prima almeno un cliente.'); return; }
   const sezioneFile = HTTP_SYNC_ATTIVO
     ? `<div class="field full" style="grid-column:1/-1;"><label>File (opzionale)</label><input type="file" id="dFile">
@@ -648,7 +806,7 @@ function modalDocumento() {
       </div>
       <form id="formDocumento" onsubmit="return false;">
         <div class="grid2">
-          <div class="field"><label>Cliente *</label><select id="dCliente">${STATE.clienti.filter(c=>clienteAttivo(c)).map(c=>`<option value="${c.id}">${escapeHtml(c.ragioneSociale)}</option>`).join('')}</select></div>
+          <div class="field"><label>Cliente *</label><select id="dCliente">${STATE.clienti.filter(c=>clienteAttivo(c) || c.id === clientePre).map(c=>`<option value="${c.id}" ${c.id === clientePre ? 'selected' : ''}>${escapeHtml(c.ragioneSociale)}</option>`).join('')}</select></div>
           <div class="field"><label>Categoria</label><select id="dCategoria" data-action="doc-categoria-manual">${CATEGORIE_DOCUMENTO.map(c=>`<option>${c}</option>`).join('')}</select><div class="helptext" id="dCategoriaSuggerimento" style="margin-top:4px;"></div></div>
           <div class="field full" style="grid-column:1/-1;"><label>Nome documento *</label><input id="dNome" required data-action="doc-nome-suggerisci" placeholder="es. Visura camerale 2026"></div>
           <div class="field"><label>Caricato il</label><input type="date" id="dDataCaricamento" value="${oggiISO()}"></div>
@@ -666,7 +824,7 @@ function modalDocumento() {
 }
 
 /* -------------------- RENDER: MODELLI DOCUMENTO (task #122-128) -------------------- */
-const CATEGORIE_MODELLO_BASE = ['Preventivo', 'Mandato professionale', 'Lettera di incarico', 'Delega addebito F24', 'AML - Dichiarazione cliente', 'AML - Nota di accettazione incarico'];
+const CATEGORIE_MODELLO_BASE = ['Preventivo', 'Mandato professionale', 'Delega addebito F24', 'AML - Dichiarazione cliente', 'AML - Nota di accettazione incarico'];
 
 
 /* ============================================================================================
@@ -1018,7 +1176,7 @@ Per accettazione, il Cliente restituisce copia firmata del presente documento.
 | ______________________ | ______________________ |
 
 Luogo e data: ____________________`),
-    mk('Lettera di incarico', 'Lettera di incarico strutturata', `>> {{data.luogoOggi}}
+    mk('Mandato professionale', 'Mandato professionale strutturato', `>> {{data.luogoOggi}}
 
 **Spett.le**
 **{{cliente.ragioneSociale}}**
@@ -1070,7 +1228,7 @@ Per ogni controversia è competente il Foro di {{studio.citta}}.
 | ______________________ | ______________________ |
 
 Luogo e data: ____________________`),
-    mk('Lettera di incarico', 'Lettera di rinuncia / cessazione dell\'incarico', `>> {{data.luogoOggi}}
+    mk('Mandato professionale', 'Lettera di rinuncia / cessazione dell\'incarico', `>> {{data.luogoOggi}}
 
 **Spett.le**
 **{{cliente.ragioneSociale}}**
@@ -1103,7 +1261,7 @@ let MOD_FILTRO = { q: '', cat: '' }; // cat: '' = tutte, '__moduli' = moduli dei
 function renderModelliDocumento() {
   const modelli = STATE.modelliDocumento;
   const moduli = STATE.moduliPreventivo || [];
-  const bottoni = `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;"><button class="btn" data-action="setup-vai" data-imp="studio" data-nav="impostazioni" title="Carica il logo e imposta il piè di pagina che compaiono nei documenti">🖼 Logo e piè di pagina</button><button class="btn" data-action="modelli-base-strutturati" title="Aggiunge un preventivo a voci e una lettera di incarico completi di tabella compensi, polizza, recesso, privacy">+ Aggiungi modelli base strutturati</button><button class="btn primary" data-action="nuovo-modello">+ Nuovo modello</button></div>`;
+  const bottoni = `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;"><button class="btn" data-action="setup-vai" data-imp="studio" data-nav="impostazioni" title="Carica il logo e imposta il piè di pagina che compaiono nei documenti">🖼 Logo e piè di pagina</button><button class="btn" data-action="modelli-base-strutturati" title="Aggiunge un preventivo a voci e un mandato completi di tabella compensi, polizza, recesso, privacy">+ Aggiungi modelli base strutturati</button><button class="btn primary" data-action="nuovo-modello">+ Nuovo modello</button></div>`;
   if (modelli.length === 0) {
     return `<div style="margin-bottom:10px;">${bottoni}</div>` + `<div class="card"><div class="empty"><div class="big">Nessun modello ancora</div>Crea un modello per Preventivi, Mandati o documenti Antiriciclaggio: scrivi il testo con segnaposto {{così}}. Quelli automatici (dati cliente/studio/data) si compilano da soli.</div></div>` + renderModuliPreventivo();
   }
@@ -1136,7 +1294,7 @@ function renderModelliDocumento() {
           <button class="btn small danger" data-action="elimina-modello" data-id="${m.id}">Elimina</button>
         </div>
       </div>`).join('');
-      return `<div class="section-title" style="margin-top:16px;">${escapeHtml(cat)} <span class="cnt">${modelliCat.length}</span>${categoriaEAml(cat) ? ' <span class="helptext" style="font-weight:400;">— compare nel fascicolo Antiriciclaggio del cliente</span>' : ''}</div><div class="card" style="padding:4px 14px;">${righe}</div>`;
+      return `<div class="section-title mod-gruppo-tit" style="margin-top:16px;">${escapeHtml(cat)} <span class="cnt">${modelliCat.length} ${modelliCat.length === 1 ? 'modello' : 'modelli'}</span></div>${categoriaEAml(cat) ? '<div class="helptext mod-gruppo-nota">Questi modelli compaiono nel fascicolo Antiriciclaggio del cliente.</div>' : ''}<div class="card" style="padding:4px 14px;">${righe}</div>`;
     }).join('');
     if (!corpo && q) corpo = `<div class="card" style="margin-top:12px;"><div class="empty">Nessun modello corrisponde a "${escapeHtml(MOD_FILTRO.q)}".</div></div>`;
   }
@@ -1148,7 +1306,7 @@ function renderModuliPreventivo(q) {
   const righe = moduli.map(m => `<div class="card" style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
     <div><div style="font-weight:600;">${escapeHtml(m.nome)}</div></div>
     <div style="display:flex;gap:6px;"><button class="btn small" data-action="modulo-prev-modifica" data-id="${m.id}">Modifica</button><button class="btn small" data-action="modulo-prev-duplica" data-id="${m.id}">Duplica</button><button class="btn small danger" data-action="modulo-prev-elimina" data-id="${m.id}">Elimina</button></div></div></div>`).join('');
-  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:26px;"><div class="section-title" style="margin:0;">Moduli dei preventivi</div><button class="btn primary" data-action="modulo-prev-nuovo">+ Nuovo modulo</button></div>
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 14px;"><div class="section-title" style="margin:0;">Moduli dei preventivi <span class="cnt">${moduli.length} ${moduli.length === 1 ? 'modulo' : 'moduli'}</span></div><button class="btn primary" data-action="modulo-prev-nuovo">+ Nuovo modulo</button></div>
     ${righe || '<div class="card"><div class="empty">Nessun modulo ancora.</div></div>'}`;
 }
 function modalModuloPreventivo(id) {

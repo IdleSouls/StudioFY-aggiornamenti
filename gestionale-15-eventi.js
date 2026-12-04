@@ -226,6 +226,7 @@ function onClickDelegatoInterno(e) {
     case 'cli-col-scelta': CLI_TAB.sceltaAperta = !CLI_TAB.sceltaAperta; render(); break;
     case 'cli-col-reset': CLI_TAB.filtri = {}; CLI_FILTRO.regime = 'Tutti'; CLI_FILTRO.resp = 'Tutti'; CLI_FILTRO.mandatario = 'Tutti'; resetPagina('clienti'); render(); break;
     case 'cli-col-default': cliColonneVisibili(); CLI_TAB.visibili = CLI_COL_DEFAULT.slice(); cliSalvaColonne(); render(); break;
+    case 'cli-col-nessuna': CLI_TAB.visibili = ['ragioneSociale']; cliSalvaColonne(); render(); break;
     case 'cli-col-tutte': CLI_TAB.visibili = CLI_COLONNE.map(c => c.id); cliSalvaColonne(); render(); break;
     case 'cli-esporta-vista': CLI_TAB.menuDati = false; render(); salvaFileScaricabile('clienti-' + oggiISO() + '.csv', new Blob([cliCsvVistaCorrente()], { type: 'text/csv;charset=utf-8' })); break;
     case 'cli-esporta-completo': CLI_TAB.menuDati = false; render(); esportaAnagraficheComplete(); break;
@@ -624,6 +625,15 @@ function onClickDelegatoInterno(e) {
     }
 
     case 'nuovo-documento': modalDocumento(); break;
+    case 'portale-scegli': PORTAL_CLIENTE = id; render(); aggiornaAnteprimaPortaleSchermoIntero(); break;
+    case 'portale-filtro': PORTALE_UI.filtro = el.dataset.val || ''; render(); break;
+    case 'portale-imp-accesso': IMP_SEZIONE = 'team'; setView('impostazioni'); setTimeout(() => { const c = document.getElementById('cardAccessoEsterno') || Array.from(document.querySelectorAll('.card .section-title')).find(x => /Accesso esterno/.test(x.textContent)); if (c) c.scrollIntoView({ behavior: 'smooth' }); }, 150); break;
+    case 'arch-vista': DOC_ARCH.vista = el.dataset.vista; render(); break;
+    case 'arch-cliente': if (e && e.preventDefault) e.preventDefault(); DOC_ARCH.cliente = id || ''; DOC_ARCH.cartella = ''; DOC_ARCH.qc = ''; render(); break;
+    case 'arch-apri-disco': { const c = el.dataset.cliente ? clienteById(el.dataset.cliente) : null; apriCartellaClienteSulDisco(c ? c.id : '', c ? c.ragioneSociale : ''); break; }
+    case 'arch-layout': DOC_ARCH.layout = el.dataset.layout === 'griglia' ? 'griglia' : 'elenco'; try { localStorage.setItem('studiofy-arch-layout', DOC_ARCH.layout); } catch (err) { /* facoltativo */ } render(); break;
+    case 'arch-cartella': DOC_ARCH.cartella = el.dataset.cartella || ''; render(); break;
+    case 'arch-carica': modalDocumento(el.dataset.cliente); break;
     case 'elimina-documento':
       if (confermaAzione('Eliminare questo documento dal tracciamento?')) { eliminaDocumento(id); render(); toast('Documento eliminato.'); }
       break;
@@ -644,7 +654,7 @@ function onClickDelegatoInterno(e) {
       const file = (inputFile && inputFile.files && inputFile.files[0]) || null;
       if (file) {
         const clienteNome = clienteById(clienteId).ragioneSociale;
-        uploadFileReale(file, clienteId, clienteNome, sottocartellaPerCategoria(categoria, dataCaricamento)).then(esito => {
+        uploadFileReale(file, clienteId, clienteNome, sottocartellaPerCategoria(categoria, dataCaricamento, nome + ' ' + file.name)).then(esito => {
           aggiungiDocumento(Object.assign({}, datiBase, { filePercorso: esito.percorso, fileNome: esito.nomeFile, fileDimensione: esito.dimensione }));
           chiudiModal(); render(); toast('Documento e file caricati.');
         }).catch(err => {
@@ -671,6 +681,7 @@ function onClickDelegatoInterno(e) {
       IMP_SEZIONE = el.dataset.sezione;
       render();
       break;
+    case 'imp-vai-riquadro': { const c = document.querySelector('[data-imp-ancora="' + el.dataset.ancora + '"]'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
     // Task #215: bottoni della checklist di avvio in "Oggi". "manuale" = passo senza un dato che lo
     // dimostri (es. team): si considera fatto nel momento in cui l'utente ci va.
     case 'task-vista': impostaVistaTask(el.dataset.v); render(); break;
@@ -711,6 +722,15 @@ function onClickDelegatoInterno(e) {
       salvaStato();
       render();
       break;
+    case 'moduli-gruppo': {
+      if (!STATE.meta) break;
+      const g = moduliPerGruppoMenu().find(x => x.id === el.dataset.gruppo); if (!g) break;
+      const ids = g.moduli.map(m => m.id);
+      const resto = (STATE.meta.moduliDisattivati || []).filter(x => !ids.includes(x));
+      STATE.meta.moduliDisattivati = el.dataset.val === '1' ? resto : resto.concat(ids);
+      salvaStato(); render();
+      break;
+    }
     case 'moduli-tutti': {
       if (!STATE.meta) break;
       STATE.meta.moduliDisattivati = el.dataset.val === '1' ? [] : MODULI.map(m => m.id);
@@ -984,6 +1004,9 @@ function onClickDelegatoInterno(e) {
       toast('Mandato generato dal preventivo accettato.');
       break;
     }
+    case 'pro-esempio': usaEsempioProroga(); break;
+    case 'pro-applica': applicaProrogheScelte(); break;
+    case 'pro-sel-visibili': document.querySelectorAll('input[data-action="pro-sel"]').forEach(x => { if (el.dataset.val === '1') PRO_UI.sel.add(x.dataset.k); else PRO_UI.sel.delete(x.dataset.k); }); render(); break;
     case 'proroga-crea': {
       const o = opzioniProroga()[Number(h('prScad').value)];
       const nd = h('prData').value;
@@ -1135,7 +1158,8 @@ function onClickDelegatoInterno(e) {
     case 'menu-mobile-chiudi': document.body.classList.remove('menu-aperto'); break;
     case 'fattcli-dettagli': PORTAL_CLIENTE = id; render(); setTimeout(() => { const c = document.getElementById('cardFatturePortale'); if (c) c.scrollIntoView({ behavior: 'smooth' }); }, 100); break;
     case 'oa-salva': case 'oa-prova': case 'oa-configura': case 'oa-cancella': azioneOpenapi(action, el); break;
-    case 'oa-scarti-apri': IMP_SEZIONE = 'studio'; setView('impostazioni'); setTimeout(() => { const c = document.getElementById('cardRegistroSdi'); if (c) c.scrollIntoView({ behavior: 'smooth' }); }, 150); break;
+    case 'oa-scarti-apri': setView('fattureelettroniche'); setTimeout(() => { const c = document.getElementById('cardRegistroSdi'); if (c) c.scrollIntoView({ behavior: 'smooth' }); }, 150); break;
+    case 'fe-impostazioni': IMP_SEZIONE = 'studio'; setView('impostazioni'); setTimeout(() => { const c = document.getElementById('cardInvioSdi') || document.getElementById('cardRegistroSdi'); if (c) c.scrollIntoView({ behavior: 'smooth' }); }, 150); break;
     case 'oa-sincronizza': case 'oa-registro-tutte': case 'oa-inv-risolta': case 'oa-ric-xml': case 'oa-ric-apri': azioneRegistroSdi(action, el); break;
     case 'fatt-xml-sdi': { if (!ULTIMO_XML_FATTURA) break; el.disabled = true; const daInviare = ULTIMO_XML_FATTURA; inviaXmlAlloSdi(daInviare.xml, 'fattura ' + daInviare.descrizione, { tipo: 'studio' }).then(r => { if (!r) { el.disabled = false; return; } if (ULTIMO_XML_FATTURA === daInviare) ULTIMO_XML_FATTURA = null; if (h('sfXmlEsito')) h('sfXmlEsito').innerHTML = h('sfXmlEsito').innerHTML.replace(/<button[^>]*fatt-xml-sdi[sS]*$/, '') + '<div style="color:var(--verde,#1b7f3b);font-weight:600;">Inviata allo SdI' + (r.ambiente === 'produzione' ? '' : ' in prova (sandbox)') + ' tramite Openapi: ora premi Conferma.</div>'; }); break; }
     case 'fattcli-sdi-registra': {
@@ -1206,9 +1230,11 @@ function onClickDelegatoInterno(e) {
       } else fine(null);
       break;
     }
+    case 'prev-passo': passoPreventivo(Number(el.dataset.verso) || 1); break;
     case 'prev-riga-aggiungi': { const c = document.getElementById('righePreventivo'); if (c) c.insertAdjacentHTML('beforeend', rigaPreventivoHtml()); break; }
     case 'prev-riga-rimuovi': { const r = el.closest('.riga-prev'); const c = document.getElementById('righePreventivo'); if (r && c) { if (c.children.length > 1) r.remove(); else { r.querySelector('.riga-prev-desc').value = ''; r.querySelector('.riga-prev-importo').value = ''; } aggiornaTotalePreventivoSemplice(); } break; }
     case 'prev-form-completo': { const m = document.querySelector('.modal'); const cid = h('pCliente') ? h('pCliente').value : (m ? m.dataset.clienteAttuale : null); const bl = m && m.dataset.clienteBloccato === '1'; PREV_FORM_COMPLETO = true; modalPreventivo(null, cid, false, null, bl); PREV_FORM_COMPLETO = false; break; }
+    case 'salva-preventivo-rapido': salvaPreventivoRapido(); break;
     case 'salva-preventivo-semplice': {
       const m = document.querySelector('.modal');
       const clienteId = h('pCliente') ? h('pCliente').value : (m ? m.dataset.clienteAttuale : null);
@@ -2440,6 +2466,12 @@ function onChangeDelegato(e) {
 
   switch (action) {
     case 'task-stato-modal': aggiornaMotivoModalTask(true); break;
+    case 'prev-rapido-modulo': aggiornaPreventivoRapido(); break;
+    case 'pro-sel': if (el.checked) PRO_UI.sel.add(el.dataset.k); else PRO_UI.sel.delete(el.dataset.k); render(); break;
+    case 'pro-mese': PRO_UI.mese = el.value; render(); break;
+    case 'pro-campo': PRO_UI[el.dataset.campo] = el.value; if (el.dataset.campo === 'dataNuova') render(); break; // il motivo non ridisegna: il clic su «Applica» subito dopo non va perso
+    case 'arch-ordine': DOC_ARCH.ordine = el.value; render(); break;
+    case 'arch-da-modello': { const mId = el.value; const cid = el.dataset.cliente; el.value = ''; const m = (STATE.modelliDocumento || []).find(x => x.id === mId); if (m) modalPreventivo(null, cid, categoriaEAml(m.categoria), m.id, true); break; }
     case 'rd-collega-cliente': { const r = richiestaDocById(id); if (r && el.value) { r.clienteId = el.value; salvaStato(); modalControllaRichiesta(id); render(); } break; }
     case 'bm-cliente': { const cl = el.value ? clienteById(el.value) : null; if (cl && h('bmA') && !h('bmA').value.trim()) h('bmA').value = emailCliente(cl); break; }
     case 'scad-cambia-esito': cambiaEsitoIvaScadenza(id, el.value); render(); break;
@@ -2987,6 +3019,11 @@ function onInputDelegato(e) {
     // come in altri casi) perché qui, a differenza di una checklist di checkbox, non c'è stato non
     // salvato da perdere — restoreFocus tiene comunque il campo a fuoco dopo il ridisegno.
     case 'onboard-filtro-q': ONBOARD_FILTRO_Q = el.value; render(); restoreFocus('[data-action="onboard-filtro-q"]'); break;
+    case 'pro-cerca': PRO_UI.q = el.value; render(); restoreFocus('[data-action="pro-cerca"]'); break;
+    case 'portale-cerca': PORTALE_UI.q = el.value; render(); restoreFocus('[data-action="portale-cerca"]'); break;
+    case 'prev-rapido-importo': el.dataset.manuale = el.value === '' ? '' : '1'; break;
+    case 'arch-cerca': DOC_ARCH.q = el.value; render(); restoreFocus('[data-action="arch-cerca"]'); break;
+    case 'arch-cerca-cli': DOC_ARCH.qc = el.value; render(); restoreFocus('[data-action="arch-cerca-cli"]'); break;
     case 'mod-filtro-q': MOD_FILTRO.q = el.value; render(); restoreFocus('[data-action="mod-filtro-q"]'); break;
     case 'aml-filtro-q': AML_FILTRO_Q = el.value; render(); restoreFocus('[data-action="aml-filtro-q"]'); break;
     case 'proc-filtro-q': PROC_FILTRO_Q = el.value; render(); restoreFocus('[data-action="proc-filtro-q"]'); break;

@@ -383,13 +383,14 @@ const NAV = [
   { group: 'Relazione cliente', items: [
     { id: 'onboarding', label: 'Onboarding', ic:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>' },
     { id: 'antiriciclaggio', label: 'Antiriciclaggio', ic:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3.2v5.3c0 4.6-3 8.8-7 10-4-1.2-7-5.4-7-10V6.2z"/><path d="M9.2 12l2 2 3.6-4.2"/></svg>' },
-    { id: 'comunicazioni', label: 'Comunicazioni', ic:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 6.5l9 6.5 9-6.5"/></svg>' },
-    { id: 'documenti', label: 'Documenti', ic:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5h8.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></svg>' },
+    { id: 'comunicazioni', label: 'Comunicazioni clienti', ic:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 6.5l9 6.5 9-6.5"/></svg>' },
+    { id: 'documenti', label: 'Archivio documenti', ic:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5h8.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></svg>' },
     { id: 'libri', label: 'Libri sociali', ic:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h12"/></svg>' },
-    { id: 'portale', label: 'Portale cliente', ic:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><line x1="3" y1="8.5" x2="21" y2="8.5"/><circle cx="6" cy="6.5" r=".6" fill="currentColor" stroke="none"/><circle cx="8.2" cy="6.5" r=".6" fill="currentColor" stroke="none"/></svg>' },
+    { id: 'portale', label: 'Portale clienti', ic:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><line x1="3" y1="8.5" x2="21" y2="8.5"/><circle cx="6" cy="6.5" r=".6" fill="currentColor" stroke="none"/><circle cx="8.2" cy="6.5" r=".6" fill="currentColor" stroke="none"/></svg>' },
   ]},
   { group: 'Fatturazione', items: [
     { id: 'preventivi', label: 'Preventivi e mandati', ic:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-18a1 1 0 0 1 1-1z"/><path d="M14 2.5v5h5"/><path d="M8 12.5l2.5 2.5 5.5-6"/></svg>' },
+    { id: 'fattureelettroniche', label: 'Fatture elettroniche', ic:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9.5 14.5l2 2 3.5-4"/></svg>' },
     { id: 'fatturazione', label: 'Da fatturare', ic:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>' },
     { id: 'incassi', label: 'Incassi', ic:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg>' },
   ]},
@@ -431,10 +432,10 @@ const PAGE_TITLES = {
   taskteam: ['Task team', 'Cose da fare assegnate tra colleghi dello studio, per cliente o generali'],
   onboarding: ['Onboarding clienti', 'Checklist di attivazione nuovo cliente'],
   antiriciclaggio: ['Antiriciclaggio', 'Fascicolo per l\'adeguata verifica: profilo di rischio, checklist, storico verifiche'],
-  comunicazioni: ['Comunicazioni', 'Messaggi pubblicati nel portale cliente — singoli, broadcast o ricorrenti'],
-  documenti: ['Documenti', 'Documenti ricevuti o da tracciare per cliente'],
+  comunicazioni: ['Comunicazioni clienti', 'Messaggi pubblicati nel portale cliente — singoli, broadcast o ricorrenti'],
+  documenti: ['Archivio documenti', 'Tutti i documenti dello studio, cliente per cliente: apri, carica e crea preventivi, mandati e altri documenti'],
   preventivi: ['Preventivi e mandati', 'Preventivi, mandati professionali e lettere di incarico da modelli precompilati'],
-  portale: ['Portale cliente', 'Anteprima di cosa vedrebbe il cliente (in sviluppo)'],
+  portale: ['Portale clienti', 'Accessi dei clienti al portale, chi fattura dal portale e anteprima di cosa vede ogni cliente'],
   bilanci: ['Bilanci & KPI', 'Carica situazioni economico-patrimoniali e ottieni indicatori e grafici automatici'],
   contabilita: ['Contabilità', 'Import periodico da Excel/CSV: nessuna doppia registrazione, nessuna data indovinata'],
   modelli: ['Modelli documenti', 'Testi precompilati per preventivi, mandati e documenti antiriciclaggio: i segnaposto {{così}} si trasformano in campi da compilare'],
@@ -445,6 +446,7 @@ const PAGE_TITLES = {
   imposte: ['Imposte calcolate', 'Imposte per cliente e anno, con storico di tutte le modifiche'],
   deontologia: ['Deontologia', 'Accettazione incarico, equo compenso, uso dell\'IA, formazione continua e riservatezza'],
   libri: ['Libri sociali', 'Quali libri ha ogni società, chi li detiene e quando sono stati stampati l\'ultima volta'],
+  fattureelettroniche: ['Fatture elettroniche', 'Fatture inviate allo SdI con i loro esiti, fatture ricevute dai fornitori e clienti che fatturano dal portale'],
   fatturazione: ['Da fatturare', 'Attività extra prestate ai clienti, da includere nella prossima fattura periodica'],
   procedure: ['Procedure interne', 'Indicazioni operative per lo staff, passo per passo, con la checklist dei documenti necessari'],
   strumenti: ['Strumenti', 'Convertitore file Word ↔ PDF ↔ PDF/A (serve LibreOffice installato sul PC del server locale)'],
@@ -525,6 +527,7 @@ function operatorePuoVedere(tabId) {
   // da renderNav, setView e render (vedi task #156) per decidere se una sezione è raggiungibile.
   if (tabId === 'contabilita' && !STATE.meta.contabilitaAttiva) return false;
   const consentiti = tabConsentitiOperatore(OPERATORE);
+  if (tabId === 'fattureelettroniche' && consentiti && consentiti.includes('fatturazione')) return true;
   return consentiti === null || consentiti.includes(tabId);
 }
 function badgeVoceNav(it) {
@@ -645,17 +648,23 @@ function ripristinaNavLayout() {
    pagina vista. Una pagina non elencata qui (es. Proroghe) resta raggiungibile dai suoi link ma non ha voce di menu. */
 const HUBS = [
   { id: 'home', label: 'Home', icona: 'dashboard', tabs: ['oggi', 'dashboard', 'calendario'] },
-  { id: 'clienti', label: 'Clienti', icona: 'clienti', tabs: ['clienti', 'schedacliente', 'prospect', 'rubrica', 'soci'] },
-  { id: 'scadenze', label: 'Scadenze', icona: 'scadenze', tabs: ['scadenze', 'annuali', 'ritenute', 'locazioni', 'f24', 'cpb', 'imposte'] },
-  { id: 'pratiche', label: 'Pratiche', icona: 'documenti', tabs: ['documenti', 'comunicazioni', 'portale', 'onboarding', 'antiriciclaggio', 'libri'] },
-  { id: 'incassi', label: 'Incassi', icona: 'incassi', tabs: ['preventivi', 'fatturazione', 'incassi'] },
+  /* Menu riorganizzato (Matteo, dic 2026): «Pratiche» non era azzeccato (le comunicazioni non sono pratiche) e
+     Clienti / Scheda cliente erano doppioni. Anagrafiche = chi sono i clienti e le loro carte; Rapporto clienti =
+     come lavoriamo con loro; Adempimenti = le scadenze. La Scheda cliente sta in Anagrafiche ma non ha voce
+     (nascoste): si apre cliccando un cliente, e nel sottomenù resta evidenziato «Clienti». Gli id dei contenitori
+     restano quelli di prima ('clienti', 'scadenze') per non perdere preferenze salvate e collegamenti. */
+  { id: 'clienti', label: 'Anagrafiche', icona: 'clienti', tabs: ['clienti', 'schedacliente', 'soci', 'rubrica', 'libri', 'documenti'], nascoste: ['schedacliente'] },
+  { id: 'rapporto', label: 'Rapporto clienti', icona: 'comunicazioni', tabs: ['portale', 'comunicazioni', 'prospect', 'onboarding', 'preventivi'] },
+  { id: 'scadenze', label: 'Adempimenti', icona: 'scadenze', tabs: ['scadenze', 'annuali', 'ritenute', 'locazioni', 'f24', 'cpb', 'imposte', 'antiriciclaggio'] },
+  { id: 'incassi', label: 'Fatturazione', icona: 'incassi', tabs: ['fattureelettroniche', 'fatturazione', 'incassi'] },
   { id: 'studio', label: 'Studio', icona: 'cruscotto', tabs: ['cruscotto', 'bilanci', 'contabilita', 'carico', 'taskteam', 'chat', 'procedure'] },
   { id: 'impostazioni', label: 'Impostazioni', icona: 'impostazioni', tabs: ['miei', 'modelli', 'strumenti', 'credenziali', 'impostazioni'] },
 ];
 const HUB_ULTIMA = {};
 function voceNavDaId(id) { for (const g of NAV) { const it = g.items.find(x => x.id === id); if (it) return it; } return null; }
 function hubDiTab(tabId) { return HUBS.find(h => h.tabs.includes(tabId)) || null; }
-function tabVisibiliHub(hub) { return hub.tabs.filter(t => voceNavDaId(t) && operatorePuoVedere(t)); }
+function tabVisibiliHub(hub) { return hub.tabs.filter(t => voceNavDaId(t) && operatorePuoVedere(t) && !(hub.nascoste || []).includes(t)); }
+function voceMenuAttiva(id) { return VIEW === id || (id === 'clienti' && VIEW === 'schedacliente'); }
 function apriHub(hubId) {
   const hub = HUBS.find(h => h.id === hubId); if (!hub) return;
   const visibili = tabVisibiliHub(hub); if (!visibili.length) return;
@@ -695,11 +704,11 @@ function renderNav() {
        (freccina, ricordato per dispositivo) o se contiene la pagina corrente. Un contenitore con una sola pagina non ha freccina. */
     const conFigli = visibili.length > 1;
     const aperto = conFigli && NAV_GRUPPI_APERTI.has('hub:' + hub.id);
-    html += `<div class="navitem ${hub.tabs.includes(VIEW) ? 'active' : ''}" data-hub="${hub.id}"><span class="ic">${ic}</span>${escapeHtml(hub.label)}${badge && !aperto ? `<span class="nav-badge">${badge}</span>` : ''}${conFigli ? `<span class="hub-chev ${aperto ? 'aperto' : ''}" data-hub-toggle="${hub.id}" title="${aperto ? 'Chiudi' : 'Apri'} il sottomenù">▸</span>` : ''}</div>`;
+    html += `<div class="navitem ${hub.tabs.includes(VIEW) ? 'active' : ''}" data-hub="${hub.id}"><span class="ic">${ic}</span>${escapeHtml(hub.label)}${badge && !aperto ? `<span class="nav-badge">${badge}</span>` : ''}</div>`; /* niente freccina (Matteo: «sembrano quadratini»): il clic sul contenitore apre il sottomenù, un secondo clic lo chiude */
     if (aperto) {
       html += `<div class="navsub-wrap">${visibili.map(id => {
         const it = voceNavDaId(id); const b = badgeVoceNav(it);
-        return `<div class="navsub ${VIEW === id ? 'active' : ''}" data-nav="${id}">${escapeHtml(it.label)}${b ? `<span class="nav-badge">${b}</span>` : ''}</div>`;
+        return `<div class="navsub ${voceMenuAttiva(id) ? 'active' : ''}" data-nav="${id}">${it.ic ? `<span class="navsub-ic" aria-hidden="true">${it.ic}</span>` : ''}${escapeHtml(it.label)}${b ? `<span class="nav-badge">${b}</span>` : ''}</div>`;
       }).join('')}</div>`;
     }
   }
@@ -846,6 +855,7 @@ function render() {
     case 'procedure': content.innerHTML = renderProcedureInterne(); break;
     case 'incassi': content.innerHTML = renderIncassi(); break;
     case 'fatturazione': content.innerHTML = renderFatturazione(); break;
+    case 'fattureelettroniche': content.innerHTML = renderFattureElettroniche(); break;
     case 'libri': content.innerHTML = renderLibriSociali(); break;
     case 'deontologia': content.innerHTML = renderDeontologia(); break;
     case 'carico': content.innerHTML = renderCarico(); break;

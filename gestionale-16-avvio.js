@@ -532,7 +532,14 @@ function init() {
     const tg = e.target.closest('[data-hub-toggle]');
     if (tg) { toggleNavGruppo('hub:' + tg.dataset.hubToggle); renderNav(); e.stopPropagation(); return; }
     const hubEl = e.target.closest('[data-hub]');
-    if (hubEl) { apriHub(hubEl.dataset.hub); return; }
+    if (hubEl) {
+      const k = 'hub:' + hubEl.dataset.hub;
+      const hub = HUBS.find(x => x.id === hubEl.dataset.hub);
+      const conFigli = hub && tabVisibiliHub(hub).length > 1;
+      if (conFigli && NAV_GRUPPI_APERTI.has(k) && hub.tabs.includes(VIEW)) { toggleNavGruppo(k); renderNav(); return; }
+      if (conFigli && !NAV_GRUPPI_APERTI.has(k)) toggleNavGruppo(k);
+      apriHub(hubEl.dataset.hub); renderNav(); return;
+    }
     const el = e.target.closest('[data-nav]');
     if (el) setView(el.dataset.nav);
   });
@@ -657,7 +664,7 @@ const GUIDA_TAB = {
   comunicazioni: { cosa: 'Messaggi tra studio e clienti e comunicazioni ricorrenti.', funzioni: ['Conversazioni per cliente con stato aperto/chiuso', 'Comunicazioni ricorrenti (es. richieste periodiche)', 'Notifiche per i messaggi non letti'], consiglio: 'I messaggi arrivano al cliente solo se ha il portale attivo.' },
   documenti: { cosa: 'Archivio documenti dello studio e dei clienti.', funzioni: ['Cartelle per cliente', 'Richieste di documenti con checklist e solleciti', 'Anteprima e download'], consiglio: 'Le richieste documenti sono il modo più veloce per sollecitare un cliente.' },
   preventivi: { cosa: 'Preventivi, mandati e lettere d\'incarico da modelli precompilati.', funzioni: ['Crea documento dal modello e dal catalogo attività', 'Accettazione: crea il cliente e l\'onboarding', 'Mandati in scadenza da rinnovare'], consiglio: 'Il catalogo attività (Impostazioni) calcola da solo gli importi.' },
-  portale: { cosa: 'Anteprima di ciò che vede il cliente nel suo portale.', funzioni: ['Scadenze, documenti e comunicazioni', 'Accesso individuale per cliente'], consiglio: 'Attivalo solo per i clienti che lo useranno davvero: non sostituisce la mail.' },
+  portale: { cosa: 'I portali dei clienti: chi ha il link di accesso, chi fattura dal portale e anteprima di ciò che vede ogni cliente.', funzioni: ['Attiva, copia, rigenera o disattiva il link di ogni cliente', 'Fatturazione dal portale per forfettari e minimi, con lo stato SdI', 'Anteprima di scadenze, documenti e comunicazioni come le vede il cliente'], consiglio: 'Attivalo solo per i clienti che lo useranno davvero: non sostituisce la mail.' },
   bilanci: { cosa: 'Situazioni economico-patrimoniali, indici e grafici.', funzioni: ['Carica un bilancio e ottieni indici con semafori', 'Confronto tra periodi', 'Spiegazioni degli indici in parole semplici'], consiglio: 'Utile se fate consulenza sui numeri dei clienti; altrimenti spegni il modulo.' },
   modelli: { cosa: 'Testi precompilati per preventivi, mandati e antiriciclaggio.', funzioni: ['Editor con segnaposto {{così}} che diventano campi', 'Immagini e formattazione di base'], consiglio: 'I segnaposto mancanti si evidenziano in giallo prima dell\'uso.' },
   incassi: { cosa: 'Compensi da incassare, scadenze di pagamento e solleciti.', funzioni: ['Elenco per cliente e stato', 'Solleciti dal portale', 'Registrazione dell\'incasso'], consiglio: 'È un promemoria per lo studio, non un programma di fatturazione.' },
@@ -669,7 +676,8 @@ const GUIDA_TAB = {
   miei: { cosa: 'Strumenti riservati a Matteo per i clienti forfettari.', funzioni: ['Simulatore di imposta sostitutiva e contributi', 'Quanto mettere da parte, sugli incassi inseriti a mano', 'Promemoria delle cause ostative al regime'], consiglio: 'Sono stime: verifica aliquote, minimale e coefficienti ogni anno.' },
   locazioni: { cosa: 'Contratti di locazione dei clienti con il promemoria dell\'imposta di registro annuale e della proroga.', funzioni: ['Scadenze calcolate da sole (30 giorni dalla fine di ogni annualità, weekend → lunedì)', 'Imposta 2% con minimo 67 € e quota del cliente', 'Cedolare secca e versamento in unica soluzione: nessuna scadenza', 'Registrazione dei versamenti e storico'], consiglio: 'Verifica sempre importo e codice tributo F24 prima di versare; aggiorna il canone se cambia con l\'ISTAT.' },
   libri: { cosa: 'Libri sociali dei clienti.', funzioni: ['Chi detiene il libro', 'Ultima stampa e ultima pagina'], consiglio: 'Aggiorna la data dopo ogni stampa o vidimazione.' },
-  fatturazione: { cosa: 'Attività extra da fatturare e periodicità di fatturazione di ogni cliente.', funzioni: ['Registra le pratiche extra man mano', 'Segnale "da fatturare" alla prossima fattura periodica', 'Segna come fatturate'], consiglio: 'È un promemoria: la fattura la emetti nel tuo software di fatturazione.' },
+  fatturazione: { cosa: 'Attività extra da fatturare e periodicità di fatturazione di ogni cliente.', funzioni: ['Registra le pratiche extra man mano', 'Segnale "da fatturare" alla prossima fattura periodica', 'Segna come fatturate'], consiglio: 'Quando segni le attività come fatturate puoi scaricare la fattura elettronica (XML) e, con Openapi collegato, inviarla subito allo SdI.' },
+  fattureelettroniche: { cosa: 'Le fatture elettroniche dello studio: inviate allo SdI con il loro esito e ricevute dai fornitori, più i clienti che fatturano dal portale.', funzioni: ['Esito di ogni invio (consegnata, scartata, non recapitata) con «Segna come sistemata»', 'Fatture dei fornitori scaricate da sole ogni 30 minuti: apri, scarica il file XML, segna come registrata', 'Elenco dei clienti forfettari e minimi che fatturano dal portale, con attivazione e costi'], consiglio: 'Le fatture scartate vanno corrette e rinviate entro 5 giorni dallo scarto. La chiave Openapi e le tariffe si impostano in Impostazioni › Studio.' },
   procedure: { cosa: 'Istruzioni operative passo per passo per lo staff.', funzioni: ['Procedure con checklist documenti', 'Collegamento a task e appuntamenti'], consiglio: 'Scrivi una procedura per ogni cosa che spieghi più di due volte.' },
   strumenti: { cosa: 'Convertitore Word/PDF e unisci/dividi PDF.', funzioni: ['Conversione file', 'Unione PDF', 'Divisione PDF in più sezioni (un file per ogni intervallo di pagine)'], consiglio: 'La conversione richiede LibreOffice sul PC del server.' },
   credenziali: { cosa: 'Archivio delle credenziali dello studio e dei clienti (Entratel, Telemaco, home banking…).', funzioni: ['Campi personalizzabili per voce', 'Cifrate sul PC dello studio'], consiglio: 'Fai il backup anche del file chiave: senza non si leggono.' },
@@ -1363,6 +1371,7 @@ window.renderNoteAggiornamento = renderNoteAggiornamento;
 window.cardAccessoRete = cardAccessoRete;
 window.sottocartellaArea = sottocartellaArea;
 window.sottocartellaPerCategoria = sottocartellaPerCategoria;
+window.archivioCategoria = archivioCategoria;
 window.procedureTaskFiltrate = procedureTaskFiltrate;
 window.htmlListaProcedureTask = htmlListaProcedureTask;
 window.impostaProceduraTask = impostaProceduraTask;

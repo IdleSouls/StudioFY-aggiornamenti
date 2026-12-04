@@ -138,7 +138,8 @@ function documentoPreventivoStudiofyHtml(p, perWord) {
   const titolo = (n, s) => `<table class="tit" width="100%" cellspacing="0" cellpadding="0"><tr><td class="tit-n" style="${fondo(ORO)}">${n}</td><td class="tit-t">${esc(s)}</td></tr></table>`;
   const righeTab = t.righe.map((r, i) => {
     const prezzo = r.prezzo == null || r.prezzo === '' ? '—' : (Number(r.prezzo) === 0 ? 'Incluso' : eur(Number(r.prezzo)));
-    return `<tr><td class="c-att" style="${fondo(i % 2 ? FASCIA : '#FFFFFF')}">${esc(r.nome)}</td><td class="c-imp" style="${fondo(i % 2 ? FASCIA : '#FFFFFF')}">${prezzo}</td></tr>`;
+    const det = Array.isArray(r.dettaglio) && r.dettaglio.length ? `<div class="det">${r.dettaglio.map(x => '– ' + esc(x)).join('<br>')}</div>` : '';
+    return `<tr><td class="c-att" style="${fondo(i % 2 ? FASCIA : '#FFFFFF')}"><span class="att-nome">${esc(r.nome)}</span>${det}</td><td class="c-imp" style="${fondo(i % 2 ? FASCIA : '#FFFFFF')}">${prezzo}</td></tr>`;
   }).join('');
   const rigaTot = (k, v) => `<tr><td class="t-k">${esc(k)}</td><td class="t-v">${eur(v)}</td></tr>`;
   const totali = `<table class="totali" align="right" cellspacing="0" cellpadding="0">
@@ -178,6 +179,7 @@ function documentoPreventivoStudiofyHtml(p, perWord) {
     .servizi th{color:#FFFFFF;font-size:8.5pt;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;text-align:left;}
     .servizi td{padding:8px 12px;border-bottom:1px solid ${RIGA};vertical-align:top;}
     .c-imp{text-align:right;white-space:nowrap;width:130px;font-weight:700;} .servizi th.c-imp{text-align:right;}
+    .att-nome{font-weight:700;} .det{font-size:8.8pt;color:${MUTE};line-height:1.5;margin-top:3px;}
     .blocco-tot{page-break-inside:avoid;overflow:hidden;margin-top:10px;}
     .totali{width:300px;} .totali td{padding:6px 12px;border-bottom:1px solid ${RIGA};}
     .t-k{color:${MUTE};font-size:9.5pt;} .t-v{text-align:right;font-weight:700;white-space:nowrap;}
@@ -208,7 +210,7 @@ function documentoPreventivoStudiofyHtml(p, perWord) {
         <div class="piccolo">Totale: <strong style="color:${NOTTE};">${esc(eur(t.totale))}</strong></div>
         ${cl.responsabileStudio ? `<div class="piccolo">Referente: <strong style="color:${NOTTE};">${esc(cl.responsabileStudio)}</strong></div>` : ''}</td>
     </tr></table>
-    <div class="oggetto"><div class="etich">Oggetto</div><div class="forte">${esc(p.oggetto || '')}</div></div>
+    <div class="oggetto"><div class="etich">Oggetto</div><div class="forte">${esc(String(p.oggetto || '').replace(/^\S/, c => c.toUpperCase()))}</div></div>
     ${titolo(1, 'Attività e compenso')}
     <table class="servizi" width="100%" cellspacing="0" cellpadding="0">
       <thead><tr><th style="${fondo(NOTTE)}">Attività</th><th class="c-imp" style="${fondo(NOTTE)}">Importo</th></tr></thead>
@@ -411,7 +413,7 @@ function renderPreventiviBase() {
       ${STATI_PREVENTIVO.map(s=>`<option ${PREV_FILTRO.stato===s?'selected':''}>${s}</option>`).join('')}
     </select></div>
     <div class="field" style="min-width:max-content;"><label>&nbsp;</label><label class="checkline" style="white-space:nowrap;"><input type="checkbox" data-action="prev-filtro-potenziali" ${PREV_FILTRO.soloPotenziali ? 'checked' : ''}> Solo potenziali clienti</label></div>
-    <div class="field" style="margin-left:auto;"><label>&nbsp;</label><button class="btn" data-action="nuovo-potenziale-apri">+ Preventivo a nuovo cliente</button> <button class="btn primary" data-action="nuovo-preventivo">+ Nuovo documento</button></div>
+    <div class="field" style="margin-left:auto;"><label>&nbsp;</label><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn" data-action="nuovo-potenziale-apri">+ Preventivo a nuovo cliente</button><button class="btn primary" data-action="nuovo-preventivo">+ Nuovo documento</button></div></div>
   </div>`;
 
   if (STATE.clienti.length === 0) {
@@ -419,7 +421,7 @@ function renderPreventiviBase() {
   }
   const modelliAttivi = STATE.modelliDocumento.filter(m => m.attivo && !categoriaEAml(m.categoria));
   if (modelliAttivi.length === 0) {
-    return `<div class="card"><div class="empty"><div class="big">Nessun modello attivo</div>Prima di creare un documento serve almeno un modello (Preventivo, Mandato professionale, Lettera di incarico...).<div style="margin-top:12px;"><button class="btn primary" data-action="vai-modelli">Vai a Modelli documenti →</button></div></div></div>`;
+    return `<div class="card"><div class="empty"><div class="big">Nessun modello attivo</div>Prima di creare un documento serve almeno un modello (Preventivo, Mandato professionale...).<div style="margin-top:12px;"><button class="btn primary" data-action="vai-modelli">Vai a Modelli documenti →</button></div></div></div>`;
   }
   if (tutti.length === 0) {
     return kpi + toolbar + `<div class="card"><div class="empty"><div class="big">Nessun preventivo o mandato</div>Crea un documento da uno dei modelli configurati in "Modelli documenti".</div></div>`;
@@ -478,46 +480,188 @@ function totaleRighePreventivo() {
 }
 function aggiornaTotalePreventivoSemplice() { const t = document.getElementById('pTotale'); if (t) t.textContent = fmtEuro(totaleRighePreventivo()); }
 function etichettaSuffissoEmittente(id) { const e = emittenteById(id); return e && e.suffisso === 'IVA' ? 'IVA' + (e.ivaPerc ? ' ' + e.ivaPerc + '%' : '') : 'C.P. 4%'; }
+/* Nuovo preventivo a PASSI (richiesta Matteo: "difficile da fare e da capire"). Tre passi, uno alla volta:
+   1) Per chi (cliente, oggetto)  2) Attività e compenso (con totale sempre in vista)  3) Pagamento, validità e riepilogo.
+   I campi restano tutti nella finestra (solo nascosti), con gli stessi id di prima: il salvataggio
+   ("salva-preventivo-semplice") e cosa viene salvato non cambiano. Modello ed emittente stanno in "Altre opzioni". */
+/* -------------------- PREVENTIVO RAPIDO (Matteo: «definiamo noi prima come si compone il preventivo così si crea da solo
+   e poi semplicemente si mette l'importo e i moduli per i servizi da offrire») --------------------
+   La struttura è fissa e si compila da sola: intestazione dello studio, destinatario dall'anagrafica, oggetto e
+   «attività e compenso» dai moduli scelti (Modelli documenti › Moduli dei preventivi), totali secondo il regime di chi
+   emette, condizioni di pagamento e generali (Impostazioni › Studio), accettazione e firme. Chi crea sceglie solo i
+   moduli e scrive l'importo. Il documento finisce da solo nella cartella del cliente (Archivio documenti). */
+function modelloPreventivoRapido(modelloIdForzato) {
+  const ok = (m) => m && m.attivo && m.categoria === 'Preventivo' && /elencoModuli/.test(m.corpo || '');
+  const forzato = modelloIdForzato ? (STATE.modelliDocumento || []).find(m => m.id === modelloIdForzato) : null;
+  if (modelloIdForzato) return ok(forzato) ? forzato : null;
+  const tutti = (STATE.modelliDocumento || []).filter(ok);
+  return tutti.find(m => m.predefinito) || tutti[0] || null;
+}
+function modalPreventivoRapido(modello, clienteCorrenteId, clienteBloccato) {
+  const clientiAttivi = STATE.clienti.filter(c => c.stato !== 'cessato').sort((a, b) => a.ragioneSociale.localeCompare(b.ragioneSociale));
+  const moduli = (STATE.moduliPreventivo || []).filter(m => m.attivo !== false);
+  const selCliente = clienteBloccato
+    ? `<div class="field"><label>Cliente</label><div class="prev-wiz-fisso">${escapeHtml(nomeCliente(clienteCorrenteId))}</div></div>`
+    : `<div class="field"><label>Cliente</label><select id="pCliente">${clientiAttivi.map(c => `<option value="${c.id}" ${clienteCorrenteId === c.id ? 'selected' : ''}>${escapeHtml(c.ragioneSociale)}${c.stato === 'potenziale' ? ' (potenziale)' : ''}</option>`).join('')}</select></div>`;
+  const carte = moduli.map(m => `<label class="prev-rap-mod">
+      <input type="checkbox" data-action="prev-rapido-modulo" data-modulo-rapido data-id="${m.id}">
+      <span class="prev-rap-mod-testo"><b>${escapeHtml(m.nome)}</b><span class="helptext">${(m.attivita || []).map(a => escapeHtml(a.titolo)).join(' · ') || 'Nessuna attività'}</span></span>
+      <span class="prev-rap-mod-prezzo">${m.compenso != null && m.compenso !== '' ? fmtEuro(Number(m.compenso)) : ''}</span>
+    </label>`).join('');
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" data-action="chiudi-modal-backdrop">
+    <div class="modal prev-rapido" data-cliente-bloccato="${clienteBloccato ? '1' : '0'}" data-cliente-attuale="${clienteCorrenteId || ''}" data-modello="${modello.id}" style="max-width:640px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div><h2>Nuovo preventivo</h2><div class="modal-sub">Scegli i servizi da offrire e scrivi l'importo: il resto del preventivo si compone da solo.</div></div>
+        <button class="icon-x" data-action="chiudi-modal" title="Chiudi">✕</button>
+      </div>
+      <form id="formPreventivoRapido" onsubmit="return false;">
+        ${selCliente}
+        <div class="prev-rap-tit">Servizi da offrire</div>
+        <div class="prev-rap-moduli">${carte || '<div class="helptext">Nessun modulo: crealo in Modelli documenti › Moduli dei preventivi.</div>'}</div>
+        <div class="prev-rap-importo">
+          <div class="field"><label for="pImportoRapido">Importo (€)</label><input type="number" id="pImportoRapido" min="0" step="0.01" placeholder="0,00" data-action="prev-rapido-importo" inputmode="decimal"></div>
+          <div class="field"><label for="pPagamentoRapido">Pagamento</label><select id="pPagamentoRapido"><option value="unica">Unica soluzione alla firma</option><option value="5050">50% alla firma, 50% a fine lavoro</option></select></div>
+        </div>
+        <div class="prev-rap-oggetto helptext" id="pOggettoRapido">Scegli almeno un servizio.</div>
+        <details class="prev-wiz-altro"><summary>Altre opzioni (chi emette, data, validità)</summary>
+          <div class="grid2" style="margin-top:10px;">
+            ${selectEmittenteHtml(emittentePredefinitoPerCliente(clienteCorrenteId), 'pEmittente')}
+            <div class="field"><label>Data del preventivo</label><input type="date" id="pDataRapido" value="${oggiISO()}"></div>
+            <div class="field"><label>Valido per (giorni)</label><input type="number" id="pValiditaRapido" value="30" min="1"></div>
+          </div>
+          <button type="button" class="btn small" data-action="prev-form-completo" style="margin-top:10px;">Scrivi il preventivo a mano (modulo completo)</button>
+        </details>
+      </form>
+      <div class="modal-actions">
+        <button class="btn" data-action="chiudi-modal">Annulla</button>
+        <button class="btn primary" data-action="salva-preventivo-rapido">Crea preventivo</button>
+      </div>
+    </div>
+  </div>`;
+}
+/* Aggiorna importo suggerito e oggetto quando si spuntano i moduli (senza ridisegnare la finestra). */
+function aggiornaPreventivoRapido() {
+  const scelti = Array.from(document.querySelectorAll('[data-modulo-rapido]:checked')).map(c => (STATE.moduliPreventivo || []).find(x => x.id === c.dataset.id)).filter(Boolean);
+  const t = testoModuliPreventivo(scelti);
+  const imp = h('pImportoRapido');
+  if (imp && imp.dataset.manuale !== '1') imp.value = t.compenso != null ? t.compenso.toFixed(2) : '';
+  const ogg = h('pOggettoRapido');
+  if (ogg) ogg.innerHTML = scelti.length ? 'Oggetto: <b>proposta di ' + escapeHtml(t.oggetto || scelti.map(m => m.nome).join(', ')) + '</b>' : 'Scegli almeno un servizio.';
+  document.querySelectorAll('.prev-rap-mod').forEach(l => l.classList.toggle('scelto', !!l.querySelector('input:checked')));
+}
+function salvaPreventivoRapido() {
+  const m = document.querySelector('.modal.prev-rapido'); if (!m) return;
+  const clienteId = h('pCliente') ? h('pCliente').value : m.dataset.clienteAttuale;
+  const scelti = Array.from(document.querySelectorAll('[data-modulo-rapido]:checked')).map(c => (STATE.moduliPreventivo || []).find(x => x.id === c.dataset.id)).filter(Boolean);
+  const importo = h('pImportoRapido').value === '' ? null : Number(h('pImportoRapido').value);
+  if (!clienteId) { toast('Scegli il cliente.', true); return; }
+  if (!scelti.length) { toast('Scegli almeno un servizio da offrire.', true); return; }
+  if (importo == null || !(importo > 0)) { toast('Scrivi l\'importo del preventivo.', true); h('pImportoRapido').focus(); return; }
+  const t = testoModuliPreventivo(scelti);
+  const emittenteId = h('pEmittente') ? h('pEmittente').value : undefined;
+  const sfx = (emittenteById(emittenteId) || {}).suffisso === 'IVA' ? 'IVA' : 'C.P.';
+  const condizioni = h('pPagamentoRapido').value === '5050'
+    ? `1° acconto (50%): ${fmtEuro(importo / 2)} + ${sfx} alla firma del mandato professionale.\n2° saldo (50%): ${fmtEuro(importo / 2)} + ${sfx} al completamento delle attività.`
+    : `Pagamento in unica soluzione: ${fmtEuro(importo)} + ${sfx} alla firma del mandato professionale.`;
+  /* Righe del preventivo: un modulo per riga con le sue attività sotto. Se i compensi dei moduli tornano con l'importo
+     li usa, altrimenti l'importo va sulla prima riga e le altre risultano «Incluso». */
+  const somma = scelti.reduce((s, x) => s + (Number(x.compenso) || 0), 0);
+  const usaCompensi = scelti.every(x => x.compenso != null && x.compenso !== '') && Math.abs(somma - importo) < 0.005;
+  const righe = scelti.map((x, i) => ({ id: x.id, nome: x.nome, dettaglio: (x.attivita || []).map(a => a.titolo).filter(Boolean), prezzo: usaCompensi ? Number(x.compenso) : (i === 0 ? importo : 0), richiedeMandato: false, daModulo: true }));
+  const dataEmissione = h('pDataRapido').value || oggiISO();
+  const gg = Number(h('pValiditaRapido').value) || 30;
+  const vf = new Date(dataEmissione + 'T12:00:00'); vf.setDate(vf.getDate() + gg);
+  const cl = clienteById(clienteId) || {};
+  const em = emittenteById(emittenteId) || {};
+  creaPreventivoDaModello({ clienteId, modelloId: m.dataset.modello, oggetto: t.oggetto || scelti.map(x => x.nome).join(', '), importo, dataEmissione,
+    validoFino: vf.toISOString().slice(0, 10), stato: 'Bozza', note: '', attivitaScelte: righe, emittenteId,
+    valoriCustom: { elencoModuli: t.elenco, richiesta: t.richiesta || t.oggetto, condizioniPagamento: condizioni,
+      appellativo: 'Spett.le', saluto: 'Cliente', firmatario: em.nome || (STATE.meta && STATE.meta.studioNome) || '' } });
+  chiudiModal(); render();
+  toast(`Preventivo creato per ${cl.ragioneSociale || 'il cliente'}: lo trovi anche nella sua cartella in Archivio documenti.`);
+}
 function modalPreventivoSemplice(modello, modelliDisponibili, clienteCorrenteId, clienteBloccato) {
   const clientiAttivi = STATE.clienti.filter(c => c.stato !== 'cessato');
   const catalogo = STATE.catalogoAttivitaStudio || [];
   const selCliente = clienteBloccato
-    ? `<div class="field"><label>Cliente</label><div class="helptext" style="padding-top:6px;">${escapeHtml(nomeCliente(clienteCorrenteId))}</div></div>`
-    : `<div class="field"><label>Cliente *</label><select id="pCliente">${clientiAttivi.map(c => `<option value="${c.id}" ${clienteCorrenteId === c.id ? 'selected' : ''}>${escapeHtml(c.ragioneSociale)}${c.stato === 'potenziale' ? ' (potenziale)' : ''}</option>`).join('')}</select></div>`;
+    ? `<div class="field"><label>Cliente</label><div class="prev-wiz-fisso">${escapeHtml(nomeCliente(clienteCorrenteId))}</div></div>`
+    : `<div class="field"><label>Cliente</label><select id="pCliente">${clientiAttivi.map(c => `<option value="${c.id}" ${clienteCorrenteId === c.id ? 'selected' : ''}>${escapeHtml(c.ragioneSociale)}${c.stato === 'potenziale' ? ' (potenziale)' : ''}</option>`).join('')}</select></div>`;
   const altriModelli = (modelliDisponibili || []).filter(m => m.categoria === 'Preventivo' && /dettaglioAttivita/.test(m.corpo || ''));
+  const passi = ['Per chi', 'Attività e compenso', 'Pagamento e riepilogo'];
   document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" data-action="chiudi-modal-backdrop">
-    <div class="modal" data-contesto-aml="0" data-cliente-bloccato="${clienteBloccato ? '1' : '0'}" data-cliente-attuale="${clienteCorrenteId || ''}" style="max-width:640px;">
+    <div class="modal prev-wiz" data-passo="1" data-contesto-aml="0" data-cliente-bloccato="${clienteBloccato ? '1' : '0'}" data-cliente-attuale="${clienteCorrenteId || ''}" style="max-width:660px;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-        <div><h2>Nuovo preventivo</h2><div class="modal-sub">Il testo si compone dal modello: compili solo attività e compenso.</div></div>
+        <div><h2>Nuovo preventivo</h2><div class="modal-sub">Tre passi: il testo del preventivo si scrive da solo dal modello dello studio.</div></div>
         <button class="icon-x" data-action="chiudi-modal" title="Chiudi">✕</button>
       </div>
+      <ol class="prev-wiz-passi">${passi.map((p, i) => `<li data-passo-ind="${i + 1}" ${i === 0 ? 'class="attivo" aria-current="step"' : ''}><span class="n">${i + 1}</span><span class="t">${p}</span></li>`).join('')}</ol>
       <form id="formPreventivoSemplice" onsubmit="return false;">
-        <div class="grid2">
-          ${selCliente}
-          ${selectEmittenteHtml(emittentePredefinitoPerCliente(clienteCorrenteId), 'pEmittente')}
-          <div class="field"><label>Modello</label><select id="pModelloSemplice">${altriModelli.map(m => `<option value="${m.id}" ${m.id === modello.id ? 'selected' : ''}>${escapeHtml(m.nome)}</option>`).join('')}</select></div>
-          <div class="field full" style="grid-column:1/-1;"><label>Oggetto *</label><input id="pOggetto" placeholder="es. Apertura partita IVA e gestione contabile forfettario"></div>
-        </div>
-        <div class="section-title" style="margin-top:12px;">Attività e compenso</div>
-        <div id="righePreventivo">${rigaPreventivoHtml()}</div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;">
-          <button type="button" class="btn small" data-action="prev-riga-aggiungi">+ Aggiungi riga</button>
-          ${catalogo.length ? `<select id="pDaCatalogo" data-action="prev-riga-da-catalogo" style="max-width:260px;"><option value="">+ Dal catalogo studio…</option>${catalogo.map(a => `<option value="${a.id}">${escapeHtml(a.nome)}${a.prezzo != null ? ' — ' + escapeHtml(fmtEuro(a.prezzo)) : ''}</option>`).join('')}</select>` : ''}
-          <span style="margin-left:auto;font-weight:700;">Totale: <span id="pTotale">${fmtEuro(0)}</span> <span class="helptext" style="display:inline;">+ <span id="pSuffisso">${etichettaSuffissoEmittente(emittentePredefinitoPerCliente(clienteCorrenteId))}</span></span></span>
-        </div>
-        <div class="grid2" style="margin-top:12px;">
-          <div class="field full" style="grid-column:1/-1;"><label>Pagamento</label><select id="pPagamento" data-action="prev-pagamento-cambia">${PAGAMENTI_PREVENTIVO.map(o => `<option value="${o.v}">${escapeHtml(o.l)}</option>`).join('')}</select></div>
-          <div class="field full" id="pPagamentoLiberoWrap" style="grid-column:1/-1;display:none;"><label>Condizioni di pagamento</label><textarea id="pPagamentoLibero" rows="2"></textarea></div>
-          <div class="field"><label>Data emissione</label><input type="date" id="pDataEmissione" value="${oggiISO()}"></div>
-          <div class="field"><label>Validità (giorni)</label><input type="number" id="pValiditaGiorni" value="15" min="1"></div>
-        </div>
+        <section class="prev-wiz-passo" data-passo-corpo="1">
+          <div class="grid2">
+            ${selCliente}
+            <div class="field full" style="grid-column:1/-1;"><label>Di cosa si tratta? (oggetto del preventivo)</label><input id="pOggetto" placeholder="es. Apertura partita IVA e gestione contabile forfettario"><div class="helptext">Compare come titolo del preventivo.</div></div>
+          </div>
+          <details class="prev-wiz-altro"><summary>Altre opzioni (chi emette il preventivo, modello)</summary>
+            <div class="grid2" style="margin-top:10px;">
+              ${selectEmittenteHtml(emittentePredefinitoPerCliente(clienteCorrenteId), 'pEmittente')}
+              <div class="field"><label>Modello</label><select id="pModelloSemplice">${altriModelli.map(m => `<option value="${m.id}" ${m.id === modello.id ? 'selected' : ''}>${escapeHtml(m.nome)}</option>`).join('')}</select></div>
+            </div>
+            <div style="margin-top:10px;"><button type="button" class="btn small ghost" data-action="prev-form-completo" title="Il modulo con tutte le opzioni del modello">Usa il modulo completo</button></div>
+          </details>
+        </section>
+        <section class="prev-wiz-passo" data-passo-corpo="2" hidden>
+          <div class="helptext" style="margin-bottom:10px;">Una riga per ogni attività, con il suo compenso. ${catalogo.length ? 'Puoi prenderle dal catalogo dello studio o scriverle a mano.' : 'Le attività ricorrenti si possono salvare nel catalogo dello studio (Impostazioni › Scadenzario e catalogo).'}</div>
+          ${catalogo.length ? `<div class="field" style="margin-bottom:10px;"><label>Aggiungi dal catalogo dello studio</label><select id="pDaCatalogo" data-action="prev-riga-da-catalogo"><option value="">Scegli un'attività…</option>${catalogo.map(a => `<option value="${a.id}">${escapeHtml(a.nome)}${a.prezzo != null ? ' — ' + escapeHtml(fmtEuro(a.prezzo)) : ''}</option>`).join('')}</select></div>` : ''}
+          <div class="prev-wiz-intesta" aria-hidden="true"><span>Attività</span><span>Compenso (€)</span><span></span></div>
+          <div id="righePreventivo">${rigaPreventivoHtml()}</div>
+          <button type="button" class="btn small" data-action="prev-riga-aggiungi" style="margin-top:4px;">+ Aggiungi una riga a mano</button>
+        </section>
+        <section class="prev-wiz-passo" data-passo-corpo="3" hidden>
+          <div class="grid2">
+            <div class="field full" style="grid-column:1/-1;"><label>Come paga il cliente</label><select id="pPagamento" data-action="prev-pagamento-cambia">${PAGAMENTI_PREVENTIVO.map(o => `<option value="${o.v}">${escapeHtml(o.l)}</option>`).join('')}</select></div>
+            <div class="field full" id="pPagamentoLiberoWrap" style="grid-column:1/-1;display:none;"><label>Condizioni di pagamento</label><textarea id="pPagamentoLibero" rows="2"></textarea></div>
+            <div class="field"><label>Data del preventivo</label><input type="date" id="pDataEmissione" value="${oggiISO()}"></div>
+            <div class="field"><label>Valido per (giorni)</label><input type="number" id="pValiditaGiorni" value="15" min="1"></div>
+          </div>
+          <div class="prev-wiz-riepilogo" id="pRiepilogo"></div>
+        </section>
       </form>
+      <div class="prev-wiz-totale">Totale <b id="pTotale">${fmtEuro(0)}</b> <span class="helptext" style="display:inline;">+ <span id="pSuffisso">${etichettaSuffissoEmittente(emittentePredefinitoPerCliente(clienteCorrenteId))}</span></span></div>
       <div class="modal-actions">
-        <button class="btn small" data-action="prev-form-completo" style="margin-right:auto;" title="Il vecchio modulo con tutte le opzioni">Modulo completo</button>
-        <button class="btn" data-action="chiudi-modal">Annulla</button>
-        <button class="btn primary" data-action="salva-preventivo-semplice">Crea preventivo</button>
+        <button class="btn" data-action="chiudi-modal" data-wiz-annulla>Annulla</button>
+        <button class="btn" data-action="prev-passo" data-verso="-1" data-wiz-indietro hidden>← Indietro</button>
+        <button class="btn primary" data-action="prev-passo" data-verso="1" data-wiz-avanti>Avanti →</button>
+        <button class="btn primary" data-action="salva-preventivo-semplice" data-wiz-crea hidden>Crea preventivo</button>
       </div>
     </div></div>`;
+}
+/* Cambio di passo: controlla il passo corrente prima di andare avanti e prepara il riepilogo all'ultimo. */
+function passoPreventivo(verso) {
+  const m = document.querySelector('.modal.prev-wiz'); if (!m) return;
+  const ora = Number(m.dataset.passo) || 1;
+  if (verso > 0) {
+    if (ora === 1 && !(h('pOggetto').value || '').trim()) { toast('Scrivi di cosa si tratta (oggetto).', true); h('pOggetto').focus(); return; }
+    if (ora === 2 && !Array.from(document.querySelectorAll('.riga-prev-desc')).some(t => t.value.trim())) { toast('Aggiungi almeno un\'attività.', true); const t = document.querySelector('.riga-prev-desc'); if (t) t.focus(); return; }
+  }
+  const nuovo = Math.min(3, Math.max(1, ora + verso));
+  m.dataset.passo = String(nuovo);
+  m.querySelectorAll('[data-passo-corpo]').forEach(s => { s.hidden = Number(s.dataset.passoCorpo) !== nuovo; });
+  m.querySelectorAll('[data-passo-ind]').forEach(li => { const n = Number(li.dataset.passoInd); li.classList.toggle('attivo', n === nuovo); li.classList.toggle('fatto', n < nuovo); if (n === nuovo) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+  m.querySelector('[data-wiz-indietro]').hidden = nuovo === 1;
+  m.querySelector('[data-wiz-avanti]').hidden = nuovo === 3;
+  m.querySelector('[data-wiz-crea]').hidden = nuovo !== 3;
+  if (nuovo === 3) {
+    const cid = h('pCliente') ? h('pCliente').value : m.dataset.clienteAttuale;
+    const righe = Array.from(document.querySelectorAll('.riga-prev')).map(r => ({ d: r.querySelector('.riga-prev-desc').value.trim(), i: r.querySelector('.riga-prev-importo').value })).filter(r => r.d);
+    const em = h('pEmittente') ? emittenteById(h('pEmittente').value) : null;
+    h('pRiepilogo').innerHTML = `<div class="prev-wiz-rtit">Riepilogo</div>
+      <div><span>Cliente</span><b>${escapeHtml(nomeCliente(cid))}</b></div>
+      <div><span>Oggetto</span><b>${escapeHtml(h('pOggetto').value.trim())}</b></div>
+      ${em ? `<div><span>Emesso da</span><b>${escapeHtml(em.nome)}</b></div>` : ''}
+      ${righe.map(r => `<div><span>${escapeHtml(r.d)}</span><b>${r.i === '' ? '—' : escapeHtml(fmtEuro(Number(r.i) || 0))}</b></div>`).join('')}`;
+  }
+  const primo = m.querySelector(`[data-passo-corpo="${nuovo}"] input:not([type=hidden]), [data-passo-corpo="${nuovo}"] select, [data-passo-corpo="${nuovo}"] textarea`);
+  if (primo && !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) { try { primo.focus({ preventScroll: true }); } catch (e) { /* ignora */ } }
 }
 function modalPreventivo(id, clienteIdCorrente, soloAml, modelloIdForzato, clienteBloccatoForzato) {
   const editing = id ? STATE.preventivi.find(x => x.id === id) : null;
@@ -545,6 +689,10 @@ function modalPreventivo(id, clienteIdCorrente, soloAml, modelloIdForzato, clien
     const compatibile = (m) => m.categoria === 'Preventivo' && /dettaglioAttivita/.test(m.corpo || '');
     const modelloId = modelloIdForzato || (modelliDisponibili.find(m => m.predefinito && compatibile(m)) || modelliDisponibili.find(compatibile) || modelliDisponibili.find(m => m.predefinito && m.categoria === 'Preventivo') || modelliDisponibili.find(m => m.categoria === 'Preventivo') || modelliDisponibili.find(m => m.predefinito) || modelliDisponibili[0]).id;
     modello = modelliDisponibili.find(m => m.id === modelloId) || modelliDisponibili[0];
+  }
+  if (!editing && !soloAml && !PREV_FORM_COMPLETO && (STATE.moduliPreventivo || []).some(x => x.attivo !== false)) {
+    const rapido = modelloPreventivoRapido(modelloIdForzato);
+    if (rapido) { modalPreventivoRapido(rapido, clienteCorrenteId, clienteBloccato); return; }
   }
   if (!editing && !soloAml && modello && modello.categoria === 'Preventivo' && /dettaglioAttivita/.test(modello.corpo || '') && !PREV_FORM_COMPLETO) {
     modalPreventivoSemplice(modello, modelliDisponibili, clienteCorrenteId, clienteBloccato);

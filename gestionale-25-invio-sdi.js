@@ -12,7 +12,7 @@ function caricaStatoOpenapi(forza) {
   fetch('/api/openapi-stato').then(r => r.json())
     .then(d => { OPENAPI_STATO = d && d.ok ? d : 'errore'; })
     .catch(() => { OPENAPI_STATO = 'errore'; })
-    .finally(() => { OPENAPI_CARICAMENTO = false; const slot = document.getElementById('slotCompilaPiva'); if (slot) slot.outerHTML = bottoneCompilaDaPiva(); if (VIEW === 'impostazioni' || ((VIEW === 'oggi' || VIEW === 'dashboard' || VIEW === 'portale' || VIEW === 'clienti') && sdiInvioDisponibile())) render(); });
+    .finally(() => { OPENAPI_CARICAMENTO = false; const slot = document.getElementById('slotCompilaPiva'); if (slot) slot.outerHTML = bottoneCompilaDaPiva(); if (VIEW === 'impostazioni' || VIEW === 'fattureelettroniche' || ((VIEW === 'oggi' || VIEW === 'dashboard' || VIEW === 'portale' || VIEW === 'clienti') && sdiInvioDisponibile())) render(); });
 }
 function sdiInvioDisponibile() { return OPENAPI_STATO && OPENAPI_STATO !== 'errore' && OPENAPI_STATO.configurata; }
 function postOpenapi(percorso, corpo) {
@@ -134,7 +134,7 @@ function caricaRegistroSdi(forza) {
   if (typeof HTTP_SYNC_ATTIVO === 'undefined' || !HTTP_SYNC_ATTIVO || OPENAPI_REGISTRO_CARICAMENTO || (OPENAPI_REGISTRO !== null && !forza)) return;
   OPENAPI_REGISTRO_CARICAMENTO = true;
   fetch('/api/openapi-registro').then(r => r.json()).then(riceviRegistroSdi).catch(() => { OPENAPI_REGISTRO = 'errore'; })
-    .finally(() => { OPENAPI_REGISTRO_CARICAMENTO = false; if (VIEW === 'impostazioni' || VIEW === 'clienti' || VIEW === 'dashboard' || VIEW === 'oggi') render(); });
+    .finally(() => { OPENAPI_REGISTRO_CARICAMENTO = false; if (VIEW === 'impostazioni' || VIEW === 'fattureelettroniche' || VIEW === 'clienti' || VIEW === 'dashboard' || VIEW === 'oggi') render(); });
 }
 /* Invii che chiedono un intervento: scartati (vanno corretti e rinviati), non recapitati (avvisare il cliente),
    in errore. Uno è «sistemato» se lo studio lo segna così o se la stessa fattura del portale è stata poi rinviata. */
@@ -207,7 +207,7 @@ function cardRegistroSdi() {
   const tutteRicevute = reg.ricevute.filter(x => x.ambiente === amb);
   const ricevute = tutteRicevute.filter(x => !idStudio.size || !(x.destinatarioPiva || x.destinatarioCf) || idStudio.has(x.destinatarioPiva) || idStudio.has(x.destinatarioCf));
   const ricevuteAltri = tutteRicevute.length - ricevute.length;
-  const daGuardare = inviate.filter(x => ['rejected', 'rejected-pa', 'not-delivered', 'invoice-error'].includes(x.marking)).length;
+  const daGuardare = inviate.filter(x => ESITI_DA_SISTEMARE.includes(x.marking) && !invioSdiSistemato(x, inviate)).length; // quelle già segnate come sistemate non si contano
   const daRegistrare = ricevute.filter(x => !x.registrataIl).length;
   const s = reg.ultimaSync;
   const ultimo = s ? `Ultimo controllo ${fmtDataOraSdi(s.quando)}${s.errore ? ` · <span style="color:var(--rosso,#b00020);">${escapeHtml(s.errore)}</span>` : ''}` : 'Nessun controllo ancora fatto';
@@ -238,6 +238,46 @@ function cardRegistroSdi() {
     ${ricevuteAltri ? `<div class="helptext" style="margin-top:6px;">${ricevuteAltri} fattur${ricevuteAltri === 1 ? 'a ricevuta è intestata' : 'e ricevute sono intestate'} ad altri soggetti registrati su Openapi (non allo studio): non le mostro qui.</div>` : ''}
     ${altre}
   </div>`;
+}
+/* -------------------- PAGINA «FATTURE ELETTRONICHE» (menu Fatturazione) --------------------
+   Prima registro, esiti e fatture ricevute stavano solo in Impostazioni › Studio: qui sono a portata di mano,
+   insieme ai clienti che fatturano dal portale. La chiave Openapi e le tariffe restano in Impostazioni. */
+function renderFattureElettroniche() {
+  const vaiImpostazioni = '<button class="btn small" data-action="fe-impostazioni">Impostazioni dell\'invio allo SdI</button>';
+  const vaiDaFatturare = '<button class="btn small" data-action="nav" data-nav="fatturazione">Prepara le fatture (Da fatturare)</button>';
+  if (typeof HTTP_SYNC_ATTIVO === 'undefined' || !HTTP_SYNC_ATTIVO) {
+    return '<div class="card"><div class="section-title">Fatture elettroniche</div><div class="helptext">Il registro delle fatture elettroniche è disponibile quando Studiofy gira con il server locale acceso.</div></div>';
+  }
+  caricaStatoOpenapi(false);
+  const attivi = (STATE.clienti || []).filter(c => clienteAttivo(c));
+  const elencoPortale = typeof cardElencoFatturazionePortale === 'function' ? cardElencoFatturazionePortale(attivi) : '';
+  if (OPENAPI_STATO === null) return '<div class="card"><div class="helptext">Caricamento…</div></div>';
+  if (!sdiInvioDisponibile()) {
+    return `<div class="card"><div class="section-title">Invio allo SdI non ancora collegato</div>
+      <div class="helptext" style="margin-bottom:10px;">Per inviare le fatture allo SdI da Studiofy, vederne gli esiti e ricevere quelle dei fornitori serve la chiave di Openapi (intermediario accreditato). Si incolla una volta sola in Impostazioni › Studio › Fattura elettronica. Senza chiave le fatture si preparano lo stesso: si scarica l'XML e lo si carica a mano sul sito dell'Agenzia.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">${vaiImpostazioni} ${vaiDaFatturare}</div></div>${elencoPortale}`;
+  }
+  caricaRegistroSdi(false);
+  const amb = OPENAPI_STATO.ambiente || 'sandbox';
+  let kpi = '';
+  if (OPENAPI_REGISTRO && OPENAPI_REGISTRO !== 'errore') {
+    const anno = String(new Date().getFullYear());
+    const inv = OPENAPI_REGISTRO.inviate.filter(x => x.ambiente === amb && String(x.inviataIl || '').slice(0, 4) === anno);
+    const consegnate = inv.filter(x => ['delivered', 'delivered-pa', 'accepted-pa', 'deadline-terms', 'not-delivered'].includes(x.marking)).length;
+    const daSistemare = inviiSdiDaSistemare().length;
+    const ricevute = OPENAPI_REGISTRO.ricevute.filter(x => x.ambiente === amb && !x.registrataIl).length;
+    kpi = `<div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);">
+      <div class="kpi futuri"><div class="n">${inv.length}</div><div class="l">INVIATE NEL ${anno}</div></div>
+      <div class="kpi completati"><div class="n">${consegnate}</div><div class="l">RECAPITATE O A DISPOSIZIONE</div></div>
+      <div class="kpi ${daSistemare ? 'scaduti' : 'completati'}"><div class="n">${daSistemare}</div><div class="l">DA SISTEMARE</div></div>
+      <div class="kpi inscadenza"><div class="n">${ricevute}</div><div class="l">RICEVUTE DA REGISTRARE</div></div>
+    </div>`;
+  }
+  return `${amb === 'produzione' ? '' : '<div class="card" style="border-left:4px solid var(--arancio,#b26a00);"><div class="helptext"><b>Ambiente di prova:</b> gli invii non hanno valore fiscale. Si passa all\'ambiente reale da Impostazioni › Studio › Fattura elettronica.</div></div>'}
+    ${kpi}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;">${vaiDaFatturare} ${vaiImpostazioni}</div>
+    ${cardRegistroSdi()}
+    ${elencoPortale}`;
 }
 function azioneRegistroSdi(azione, el) {
   const uuid = el && el.dataset ? el.dataset.id : '';

@@ -483,7 +483,7 @@ scriviLog('Avvio di Studiofy...');
 const URL_MANIFESTO_AGGIORNAMENTI = 'https://raw.githubusercontent.com/IdleSouls/StudioFY-aggiornamenti/main/versione.json';
 // Cambiala qui a ogni nuova versione pubblicata (deve combaciare con quella scritta nel
 // "versione.json" caricato su GitHub, altrimenti il confronto non ha senso).
-const VERSIONE_LOCALE = '1.29.0';
+const VERSIONE_LOCALE = '1.29.1';
 // Solo questi file possono essere sovrascritti da un aggiornamento - mai un nome libero/a piacere
 // del manifesto, per non correre il rischio (anche solo teorico, es. account GitHub compromesso)
 // di far scrivere un file arbitrario altrove sul PC del cliente.
@@ -3078,6 +3078,32 @@ function gestisciRichiestaInterna(req, res) {
       'Content-Disposition': `inline; filename="${encodeURIComponent(nomeFile)}"`,
     });
     fs.createReadStream(assoluto).pipe(res);
+    return;
+  }
+
+  // Apre in Esplora risorse la cartella di un cliente (creandola con le aree standard se manca) oppure,
+  // senza cliente, la cartella che contiene le cartelle di tutti i clienti. Pulsanti dell'Archivio documenti.
+  if (url === '/api/documenti/apri-cartella-cliente' && req.method === 'POST') {
+    leggiCorpoRichiesta(req, (corpo) => {
+      try {
+        const dati = JSON.parse(corpo || '{}');
+        const idPulito = String(dati.clienteId || '').trim();
+        let cartella = CARTELLA_DOCUMENTI;
+        fs.mkdirSync(CARTELLA_DOCUMENTI, { recursive: true });
+        if (idPulito) {
+          cartella = cartellaBaseCliente(idPulito, dati.clienteNome);
+          fs.mkdirSync(cartella, { recursive: true });
+          try { assicuraStrutturaCliente(cartella, new Date().getFullYear()); } catch (e) { /* non blocca */ }
+        }
+        const comando = process.platform === 'win32' ? `explorer "${cartella}"` : process.platform === 'darwin' ? `open "${cartella}"` : `xdg-open "${cartella}"`;
+        exec(comando, () => {});
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, percorso: cartella }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, errore: err.message }));
+      }
+    });
     return;
   }
 

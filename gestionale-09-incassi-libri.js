@@ -1164,7 +1164,7 @@ function registroIaCsv() {
 let DEON_TAB = 'accettazione', DEON_CLIENTE = null;
 function renderDeontologia() {
   const tabs = [['accettazione', 'Accettazione incarico'], ['ia', 'Registro uso IA'], ['fpc', 'Formazione continua'], ['riservatezza', 'Riservatezza'], ['privacy', 'Privacy e sicurezza'], ['testi', 'Testi standard']];
-  const nav = `<div class="toolbar" style="gap:6px;">${tabs.map(([k, l]) => `<button class="btn ${DEON_TAB === k ? 'primary' : ''}" data-action="deon-tab" data-tab="${k}">${l}</button>`).join('')}</div>`;
+  const nav = `<div class="sez-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" class="sez-tab${DEON_TAB === k ? ' attivo' : ''}" data-action="deon-tab" data-tab="${k}">${l}</button>`).join('')}</div>`;
   const avviso = `<div class="helptext" style="margin-bottom:10px;">Promemoria organizzativi basati sul Codice deontologico dei dottori commercialisti: non sostituiscono la lettura delle fonti ufficiali né il tuo giudizio professionale.</div>`;
   let corpo = '';
   if (DEON_TAB === 'accettazione') {
@@ -1383,17 +1383,79 @@ function aderentiProroga(p) {
   const tutti = clientiDiProroga(p);
   return p.clienteIds ? tutti.filter(id => p.clienteIds.includes(id)) : tutti;
 }
+/* -------------------- PROROGHE (Impostazioni › Proroghe) --------------------
+   Matteo: «ogni scadenza che abbiamo sia selezionabile e ci sia la possibilità di applicarle la proroga, come quest'anno
+   la proroga per il pagamento delle imposte saldo e primo acconto dal 30/06 al 20/07». Stesso dato di prima
+   (STATE.proroghe: una voce per tipo di scadenza e data originale), quindi le scadenze si spostano come prima;
+   cambia solo il modo di sceglierle: elenco di tutte le scadenze con spunta multipla, filtri, anteprima e conferma. */
+let PRO_UI = { sel: new Set(), q: '', mese: '', dataNuova: '', motivo: '' };
+const PRO_ESEMPIO = { da: '06-30', a: '07-20', re: /saldo|acconto|imposte|irpef|ires|irap|redditi|cedolare|ivie|ivafe/i,
+  motivo: 'Versamenti saldo e primo acconto dal 30/06 al 20/07 (esempio: da verificare sul provvedimento dell\'anno)' };
+const chiaveProroga = (o) => o.tipo + '|' + o.dataOriginale;
+function prorogaEsistente(o) { return (STATE.proroghe || []).find(p => p.tipo === o.tipo && p.dataOriginale === o.dataOriginale); }
 function renderProroghe() {
   const opz = opzioniProroga();
+  const chiavi = new Set(opz.map(chiaveProroga));
+  PRO_UI.sel.forEach(k => { if (!chiavi.has(k)) PRO_UI.sel.delete(k); });
+  const q = (PRO_UI.q || '').trim().toLowerCase();
+  const mesi = Array.from(new Set(opz.map(o => o.dataOriginale.slice(0, 7)))).sort();
+  const visibili = opz.filter(o => (!q || o.tipo.toLowerCase().includes(q)) && (!PRO_UI.mese || o.dataOriginale.startsWith(PRO_UI.mese)));
+  const nomeMese = (ym) => { const d = new Date(ym + '-01T12:00:00'); return d.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }); };
+  const righe = visibili.map(o => {
+    const k = chiaveProroga(o); const gia = prorogaEsistente(o);
+    return `<tr class="${PRO_UI.sel.has(k) ? 'pro-scelta' : ''}"><td style="width:34px;"><input type="checkbox" data-action="pro-sel" data-k="${escapeHtml(k)}" ${PRO_UI.sel.has(k) ? 'checked' : ''} aria-label="Scegli ${escapeHtml(o.tipo)}"></td>
+      <td>${escapeHtml(o.tipo)}</td><td style="white-space:nowrap;">${fmtData(o.dataOriginale)}</td><td>${o.clienti.size}</td>
+      <td>${gia ? `<span class="badge stato-da-fare">già prorogata al ${fmtData(gia.dataNuova)}</span>` : ''}</td></tr>`;
+  }).join('');
+  const scelte = opz.filter(o => PRO_UI.sel.has(chiaveProroga(o)));
+  const nClienti = new Set(scelte.flatMap(o => Array.from(o.clienti))).size;
+  const esempio = `<div class="card pro-esempio"><div><b>Esempio pronto:</b> imposte, saldo e primo acconto <b>dal 30/06 al 20/07</b>. Seleziona le scadenze del 30 giugno che riguardano le imposte e precompila la nuova data. <span class="badge stato-da-fare">Da verificare ogni anno</span></div>
+    <button class="btn small" data-action="pro-esempio">Usa l'esempio</button></div>`;
+  const elenco = `<div class="card" style="padding:0;">
+    <div class="toolbar" style="padding:12px 14px 0;">
+      <div class="field grow"><label>Cerca</label><input type="text" data-action="pro-cerca" value="${escapeHtml(PRO_UI.q)}" placeholder="es. IVA, F24, redditi..." autocomplete="off"></div>
+      <div class="field"><label>Mese</label><select data-action="pro-mese"><option value="">Tutti</option>${mesi.map(m => `<option value="${m}" ${PRO_UI.mese === m ? 'selected' : ''}>${escapeHtml(nomeMese(m))}</option>`).join('')}</select></div>
+      <div class="field"><label>&nbsp;</label><div style="display:flex;gap:6px;"><button class="btn small" data-action="pro-sel-visibili" data-val="1">Seleziona tutte</button><button class="btn small" data-action="pro-sel-visibili" data-val="0">Togli selezione</button></div></div>
+    </div>
+    <div style="max-height:52vh;overflow:auto;margin-top:10px;"><table class="compact"><thead><tr><th></th><th>Scadenza</th><th>Data</th><th>Clienti</th><th></th></tr></thead>
+    <tbody>${righe || '<tr><td colspan="5" class="helptext" style="padding:14px;">Nessuna scadenza corrisponde ai filtri.</td></tr>'}</tbody></table></div>
+  </div>`;
+  const anteprima = scelte.length ? `<div class="pro-anteprima"><div class="arch-tit">Cosa cambia</div>${scelte.slice(0, 12).map(o => `<div>${escapeHtml(o.tipo)}: <s>${fmtData(o.dataOriginale)}</s> → <b>${PRO_UI.dataNuova ? fmtData(PRO_UI.dataNuova) : '?'}</b> <span class="helptext">(${o.clienti.size} clienti)</span></div>`).join('')}${scelte.length > 12 ? `<div class="helptext">e altre ${scelte.length - 12}...</div>` : ''}</div>` : '';
+  const pannello = `<div class="card pro-pannello">
+    <div class="section-title" style="margin-top:0;">Applica la proroga</div>
+    <div class="helptext" style="margin-bottom:10px;">${scelte.length ? `Hai scelto <b>${scelte.length}</b> ${scelte.length === 1 ? 'scadenza' : 'scadenze'} di <b>${nClienti}</b> ${nClienti === 1 ? 'cliente' : 'clienti'}.` : 'Spunta nell\'elenco le scadenze da spostare (anche più di una).'}</div>
+    <div class="field"><label>Nuova data</label><input type="date" data-action="pro-campo" data-campo="dataNuova" value="${escapeHtml(PRO_UI.dataNuova)}"></div>
+    <div class="field" style="margin-top:8px;"><label>Motivo o riferimento normativo</label><input type="text" data-action="pro-campo" data-campo="motivo" value="${escapeHtml(PRO_UI.motivo)}" placeholder="es. DPCM del ..."></div>
+    ${anteprima}
+    <button class="btn primary" style="width:100%;margin-top:12px;" data-action="pro-applica" ${scelte.length && PRO_UI.dataNuova ? '' : 'disabled'}>Applica a ${scelte.length || 0} ${scelte.length === 1 ? 'scadenza' : 'scadenze'}</button>
+    <div class="helptext" style="margin-top:8px;">Vale per tutti i clienti che hanno quelle scadenze. Dopo puoi togliere chi non se ne avvale con «Chi aderisce», o annullare la proroga: le scadenze tornano alla data ordinaria.</div>
+  </div>`;
   const attive = STATE.proroghe || [];
-  const form = `<div class="card"><div class="section-title">Nuova proroga</div>
-    <div class="helptext" style="margin-bottom:8px;">Scegli la scadenza e la nuova data. Subito dopo scegli <b>quali clienti aderiscono</b>: non tutti si avvalgono della proroga (chi paga alla data ordinaria, chi alla prima proroga, chi alla seconda). Più proroghe sulla stessa scadenza si sommano: ogni cliente ha la data più avanzata tra quelle a cui aderisce. Stati, note e solleciti già inseriti restano; annullando la proroga la data torna quella precedente. Controlla sempre il testo del decreto (ambiti e soggetti interessati).</div>
-    <div class="toolbar"><div class="field grow"><label>Scadenza</label><select id="prScad">${opz.map((o, i) => `<option value="${i}">${escapeHtml(o.tipo)} — ${fmtData(o.dataOriginale)} (${o.clienti.size} clienti)</option>`).join('')}</select></div>
-    <div class="field"><label>Nuova data</label><input type="date" id="prData"></div>
-    <div class="field grow"><label>Motivo / riferimento</label><input id="prMotivo" placeholder="es. DL n. …"></div>
-    <div class="field"><label>&nbsp;</label><button class="btn primary" data-action="proroga-crea">Applica proroga</button></div></div></div>`;
-  const lista = attive.length ? `<div class="card"><div class="section-title">Proroghe attive <span class="cnt">${attive.length}</span></div><table class="compact"><thead><tr><th>Scadenza</th><th>Da</th><th>A</th><th>Aderiscono</th><th>Motivo</th><th></th></tr></thead><tbody>${attive.map(p => { const tot = clientiDiProroga(p).length; const ad = aderentiProroga(p).length; return `<tr><td>${escapeHtml(p.tipo)}</td><td>${fmtData(p.dataOriginale)}</td><td><strong>${fmtData(p.dataNuova)}</strong></td><td><span class="badge ${ad === tot ? 'info' : 'stato-da-fare'}">${ad} di ${tot}</span></td><td>${escapeHtml(p.motivo || '')}</td><td style="white-space:nowrap;"><button class="btn small" data-action="proroga-clienti" data-id="${p.id}">Chi aderisce</button> <button class="btn small danger" data-action="proroga-elimina" data-id="${p.id}">Annulla</button></td></tr>`; }).join('')}</tbody></table></div>` : '';
-  return form + lista;
+  const lista = attive.length ? `<div class="card"><div class="section-title">Proroghe applicate <span class="cnt">${attive.length}</span></div><div style="overflow-x:auto;"><table class="compact"><thead><tr><th>Scadenza</th><th>Da</th><th>A</th><th>Aderiscono</th><th>Motivo</th><th></th></tr></thead><tbody>${attive.map(p => { const tot = clientiDiProroga(p).length; const ad = aderentiProroga(p).length; return `<tr><td>${escapeHtml(p.tipo)}</td><td>${fmtData(p.dataOriginale)}</td><td><strong>${fmtData(p.dataNuova)}</strong></td><td><span class="badge ${ad === tot ? 'info' : 'stato-da-fare'}">${ad} di ${tot}</span></td><td>${escapeHtml(p.motivo || '')}</td><td style="white-space:nowrap;"><button class="btn small" data-action="proroga-clienti" data-id="${p.id}">Chi aderisce</button> <button class="btn small danger" data-action="proroga-elimina" data-id="${p.id}">Annulla</button></td></tr>`; }).join('')}</tbody></table></div></div>` : '';
+  return esempio + `<div class="pro-layout">${elenco}${pannello}</div>` + lista;
+}
+function applicaProrogheScelte() {
+  const opz = opzioniProrogaScelte();
+  if (!opz.length || !PRO_UI.dataNuova) { toast('Scegli almeno una scadenza e la nuova data.', true); return; }
+  let n = 0;
+  opz.forEach(o => {
+    const gia = prorogaEsistente(o);
+    if (gia) { gia.dataNuova = PRO_UI.dataNuova; if (PRO_UI.motivo) gia.motivo = PRO_UI.motivo; n++; }
+    else { STATE.proroghe.push({ id: uid('pro'), creatoIl: oggiISO(), clienteIds: null, tipo: o.tipo, dataOriginale: o.dataOriginale, dataNuova: PRO_UI.dataNuova, motivo: PRO_UI.motivo.trim() }); n++; }
+  });
+  salvaStato();
+  PRO_UI.sel.clear();
+  render(); toast(`Proroga applicata a ${n} ${n === 1 ? 'scadenza' : 'scadenze'}.`);
+}
+function opzioniProrogaScelte() { return opzioniProroga().filter(o => PRO_UI.sel.has(chiaveProroga(o))); }
+function usaEsempioProroga() {
+  const opz = opzioniProroga().filter(o => o.dataOriginale.slice(5) === PRO_ESEMPIO.da && PRO_ESEMPIO.re.test(o.tipo));
+  if (!opz.length) { toast('Nessuna scadenza delle imposte al 30 giugno nello scadenzario: scegli tu le scadenze dall\'elenco.', true); return; }
+  opz.forEach(o => PRO_UI.sel.add(chiaveProroga(o)));
+  PRO_UI.dataNuova = opz[0].dataOriginale.slice(0, 4) + '-' + PRO_ESEMPIO.a;
+  if (!PRO_UI.motivo) PRO_UI.motivo = PRO_ESEMPIO.motivo;
+  PRO_UI.mese = ''; PRO_UI.q = '';
+  render(); toast(`Selezionate ${opz.length} scadenze del 30 giugno: controlla l'elenco e la data prima di applicare.`);
 }
 /* Scelta dei clienti che aderiscono a una proroga, con la data che ciascuno ha oggi. */
 function modalProrogaClienti(id) {

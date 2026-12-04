@@ -360,9 +360,9 @@ function renderRitenute() {
   if (RIT_FILTRO_CLIENTE !== 'Tutti') listaFiltrata = righe.filter(r => r.clienteId === RIT_FILTRO_CLIENTE);
 
   const clientiConRitenute = Array.from(new Set(righe.map(r => r.clienteId)));
-  const sottomenu = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-    <button class="btn small${!utili ? ' primary' : ''}" data-action="rit-sezione" data-sezione="autonomi">Ritenute d'acconto (lavoro autonomo) <span class="cnt">${nAut}</span></button>
-    <button class="btn small${utili ? ' primary' : ''}" data-action="rit-sezione" data-sezione="utili">Ritenute su utili (distribuzione ai soci) <span class="cnt">${nUtili}</span></button>
+  const sottomenu = `<div class="sez-tabs" role="tablist">
+    <button type="button" role="tab" class="sez-tab${!utili ? ' attivo' : ''}" data-action="rit-sezione" data-sezione="autonomi">Ritenute d'acconto (lavoro autonomo) <span class="cnt">${nAut}</span></button>
+    <button type="button" role="tab" class="sez-tab${utili ? ' attivo' : ''}" data-action="rit-sezione" data-sezione="utili">Ritenute su utili (distribuzione ai soci) <span class="cnt">${nUtili}</span></button>
   </div>`;
   const toolbar = `<div class="toolbar">
     <div class="field"><label>Cliente</label><select data-action="rit-filtro-cliente">
@@ -609,7 +609,7 @@ function renderOnboarding() {
 
   const q = ONBOARD_FILTRO_Q.trim().toLowerCase();
   const filtrati = q ? attivi.filter(c => c.ragioneSociale.toLowerCase().includes(q)) : attivi;
-  const ricerca = `<input type="text" value="${escapeHtml(ONBOARD_FILTRO_Q)}" placeholder="Cerca cliente..." data-action="onboard-filtro-q" autocomplete="off" style="margin-bottom:8px;">`;
+  const ricerca = `<input type="text" value="${escapeHtml(ONBOARD_FILTRO_Q)}" placeholder="Cerca cliente..." data-action="onboard-filtro-q" autocomplete="off" style="margin-bottom:8px;width:100%;">`;
   const listaHtml = filtrati.length ? filtrati.map(c => {
     const pct = percentualeOnboarding(STATE.onboarding[c.id]);
     const sel = c.id === ONBOARD_SELECTED;
@@ -691,7 +691,7 @@ function renderAntiriciclaggio() {
 
   const qAml = AML_FILTRO_Q.trim().toLowerCase();
   const filtratiAml = qAml ? attivi.filter(c => c.ragioneSociale.toLowerCase().includes(qAml)) : attivi;
-  const ricercaAml = `<input type="text" value="${escapeHtml(AML_FILTRO_Q)}" placeholder="Cerca cliente..." data-action="aml-filtro-q" autocomplete="off" style="margin-bottom:8px;">`;
+  const ricercaAml = `<input type="text" value="${escapeHtml(AML_FILTRO_Q)}" placeholder="Cerca cliente..." data-action="aml-filtro-q" autocomplete="off" style="margin-bottom:8px;width:100%;">`;
   const listaHtml = filtratiAml.length ? filtratiAml.map(c => {
     const f = STATE.antiriciclaggio[c.id];
     const pct = percentualeAntiriciclaggio(f);

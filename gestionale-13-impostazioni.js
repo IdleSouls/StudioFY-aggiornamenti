@@ -1387,23 +1387,21 @@ function modalCredenziale(id) {
 const IMP_GRUPPI = [
   { id: 'studio', label: 'Studio' },
   { id: 'persone', label: 'Persone e accessi' },
-  { id: 'portale', label: 'Clienti e portale' },
   { id: 'dati', label: 'Dati e sicurezza' },
   { id: 'avanzate', label: 'Avanzate' },
 ];
 const IMP_SEZIONI = [
-  { id: 'studio', gruppo: 'studio', label: 'Dati dello studio', cerca: 'nome studio logo piè di pagina posizioni fatturanti iban partita iva casella mail posta pec telefono indirizzo polizza' },
-  { id: 'catalogo', gruppo: 'studio', label: 'Scadenzario e catalogo', master: true, cerca: 'catalogo adempimenti scadenze periodiche annuali attività tariffario importi statutari' },
-  { id: 'proroghe', gruppo: 'studio', label: 'Proroghe', tab: 'proroghe', cerca: 'proroghe slittamento scadenze' }, // spostata qui dal menu (richiesta Matteo): serve di rado
-  { id: 'moduli', gruppo: 'studio', label: 'Moduli', master: true, cerca: 'moduli attivi funzioni strumenti file convertitore pdf' },
-  { id: 'team', gruppo: 'persone', label: 'Squadra e accessi', master: true, cerca: 'responsabili collaboratori utenti password accesso individuale referenti rete studio dispositivi' },
-  { id: 'responsabili', gruppo: 'persone', label: 'Responsabili per cliente', master: true, cerca: 'responsabile cliente adempimenti assegnazione carico lavoro' },
-  { id: 'portale', gruppo: 'portale', label: 'Portale clienti', master: true, cerca: 'portale clienti accesso esterno ngrok dominio link pubblico tunnel fiscoyoung' },
-  { id: 'dati', gruppo: 'dati', label: 'Dati e backup', master: true, cerca: 'backup ripristino copia esterna annualità esporta importa dati contabilità terzi' },
-  { id: 'ia', gruppo: 'dati', label: 'Intelligenza artificiale', master: true, cerca: 'ia intelligenza artificiale claude chatgpt gemini mcp privacy azioni registro' },
-  { id: 'assistenza', gruppo: 'avanzate', label: 'Aggiornamenti e assistenza', master: true, cerca: 'aggiornamenti versione log assistenza guide' },
-  { id: 'gestione', gruppo: 'avanzate', label: '🔒 Maestro', master: true, cerca: 'maestro licenza utenze permessi' },
-  { id: 'sviluppatore', gruppo: 'avanzate', label: '🛠 Sviluppatore', dev: true, cerca: 'sviluppatore dati di esempio tecnico' },
+  { id: 'studio', descr: 'Nome e logo dello studio, posizioni fatturanti, fattura elettronica e la tua casella mail', gruppo: 'studio', label: 'Dati dello studio', cerca: 'nome studio logo piè di pagina posizioni fatturanti iban partita iva casella mail posta pec telefono indirizzo polizza' },
+  { id: 'catalogo', descr: 'Adempimenti, scadenze periodiche e tariffario dello studio', gruppo: 'studio', label: 'Scadenzario e catalogo', master: true, cerca: 'catalogo adempimenti scadenze periodiche annuali attività tariffario importi statutari' },
+  { id: 'proroghe', descr: 'Slittamenti delle scadenze fiscali decisi durante l\'anno', gruppo: 'studio', label: 'Proroghe', tab: 'proroghe', cerca: 'proroghe slittamento scadenze' }, // spostata qui dal menu (richiesta Matteo): serve di rado
+  { id: 'moduli', descr: 'Quali funzioni di Studiofy usare nello studio', gruppo: 'studio', label: 'Moduli', master: true, cerca: 'moduli attivi funzioni strumenti file convertitore pdf' },
+  { id: 'team', descr: 'Collaboratori, ruoli, password e accesso da internet per collaboratori e clienti', gruppo: 'persone', label: 'Squadra e accessi', master: true, cerca: 'responsabili collaboratori utenti password accesso individuale referenti rete studio dispositivi portale clienti accesso esterno ngrok dominio link pubblico tunnel richieste sito' },
+  { id: 'responsabili', descr: 'Chi segue ogni cliente e i suoi adempimenti', gruppo: 'persone', label: 'Responsabili per cliente', master: true, cerca: 'responsabile cliente adempimenti assegnazione carico lavoro' },
+  { id: 'dati', descr: 'Backup, ripristino, copia su un altro disco e annualità', gruppo: 'dati', label: 'Dati e backup', master: true, cerca: 'backup ripristino copia esterna annualità esporta importa dati contabilità terzi' },
+  { id: 'ia', descr: 'Collegamento con Claude e altre IA, permessi e registro delle azioni', gruppo: 'dati', label: 'Intelligenza artificiale', master: true, cerca: 'ia intelligenza artificiale claude chatgpt gemini mcp privacy azioni registro' },
+  { id: 'assistenza', descr: 'Aggiornamenti, versione installata e log per l\'assistenza', gruppo: 'avanzate', label: 'Aggiornamenti e assistenza', master: true, cerca: 'aggiornamenti versione log assistenza guide' },
+  { id: 'gestione', descr: 'Licenza, utenze e permessi riservati al maestro', gruppo: 'avanzate', label: '🔒 Maestro', master: true, cerca: 'maestro licenza utenze permessi' },
+  { id: 'sviluppatore', descr: 'Strumenti tecnici e dati di esempio', gruppo: 'avanzate', label: '🛠 Sviluppatore', dev: true, cerca: 'sviluppatore dati di esempio tecnico' },
 ];
 const GUIDE_STUDIO = [
   { id: 'guida-ia-di-studio', titolo: "Guida per l'IA di studio", descrizione: "Allegala alla tua IA (Claude o altra) e scrivile «Aiutami a installare e configurare Studiofy»: contiene installazione, moduli, utenti, portale clienti e collegamento MCP." },
@@ -1439,33 +1437,57 @@ async function apriGuida(id) {
 }
 
 function impGruppoDi(idSezione) { const sz = IMP_SEZIONI.find(x => x.id === idSezione); return sz ? sz.gruppo : 'studio'; }
-function impRisultatiRicercaHtml(q) {
-  q = String(q || '').trim().toLowerCase();
-  if (!q) return '';
-  const trovate = impSezioniVisibili().filter(s => (s.label + ' ' + (s.cerca || '')).toLowerCase().includes(q));
-  if (!trovate.length) return '<span class="helptext">Nessuna sezione trovata.</span>';
-  return trovate.map(s => `<button class="btn small" data-action="imp-sezione" data-sezione="${s.id}">${escapeHtml((IMP_GRUPPI.find(g => g.id === s.gruppo) || {}).label || '')} › ${escapeHtml(s.label)}</button>`).join(' ');
-}
-function impTabBarHtml() {
+/* Navigazione delle Impostazioni (richiesta Matteo: "brutta e poco pratica"). Prima: gruppi in alto + pillole sotto, due
+   clic per arrivare a una sezione e nessuna vista d'insieme. Ora: tutte le sezioni in un menu a sinistra, raggruppate,
+   con una riga che dice cosa contengono; la ricerca filtra il menu mentre scrivi (Invio apre la prima). In cima alla
+   sezione: titolo, descrizione e un indice dei riquadri quando sono più di due. Da telefono il menu diventa un elenco a
+   tendina. Le sezioni e il loro contenuto non cambiano. */
+function impMenuHtml() {
   const vis = impSezioniVisibili();
-  const gruppoAttivo = impGruppoDi(IMP_SEZIONE);
   const gruppi = IMP_GRUPPI.filter(g => vis.some(s => s.gruppo === g.id));
-  const sotto = vis.filter(s => s.gruppo === gruppoAttivo);
-  return `<div class="imp-tabbar imp-nav">
-    <div class="imp-nav-riga">
-      <div class="imp-gruppi" role="tablist">
-        ${gruppi.map(g => { const prima = vis.find(s => s.gruppo === g.id); return `<button type="button" role="tab" class="imp-gruppo${g.id === gruppoAttivo ? ' attivo' : ''}" data-action="imp-sezione" data-sezione="${(g.id === gruppoAttivo ? IMP_SEZIONE : prima.id)}">${escapeHtml(g.label)}</button>`; }).join('')}
-      </div>
-      <input type="search" id="impCerca" class="imp-cerca" placeholder="🔍 Cerca nelle impostazioni…" autocomplete="off">
-    </div>
-    <div id="impCercaRis" class="imp-cerca-ris"></div>
-    ${sotto.length > 1 ? `<div class="imp-sotto">${sotto.map(s => `<button type="button" class="imp-sotto-voce${s.id === IMP_SEZIONE ? ' attivo' : ''}" data-action="imp-sezione" data-sezione="${s.id}">${escapeHtml(s.label)}</button>`).join('')}</div>` : ''}
-  </div>`;
+  const voce = s => `<button type="button" class="imp-menu-voce${s.id === IMP_SEZIONE ? ' attivo' : ''}" data-action="imp-sezione" data-sezione="${s.id}" data-cerca="${escapeHtml((s.label + ' ' + (s.descr || '') + ' ' + (s.cerca || '') + ' ' + ((IMP_GRUPPI.find(g => g.id === s.gruppo) || {}).label || '')).toLowerCase())}"${s.id === IMP_SEZIONE ? ' aria-current="page"' : ''}><span class="imp-menu-nome">${escapeHtml(s.label)}</span>${s.descr ? `<span class="imp-menu-descr">${escapeHtml(s.descr)}</span>` : ''}</button>`;
+  return `<aside class="imp-menu" aria-label="Sezioni delle impostazioni">
+    <input type="search" id="impCerca" class="imp-cerca" placeholder="Cerca un'impostazione…" autocomplete="off" aria-label="Cerca nelle impostazioni">
+    <select id="impMenuTelefono" class="imp-menu-telefono" aria-label="Sezione delle impostazioni">${gruppi.map(g => `<optgroup label="${escapeHtml(g.label)}">${vis.filter(s => s.gruppo === g.id).map(s => `<option value="${s.id}" ${s.id === IMP_SEZIONE ? 'selected' : ''}>${escapeHtml(s.label)}</option>`).join('')}</optgroup>`).join('')}</select>
+    <nav class="imp-menu-lista">${gruppi.map(g => `<div class="imp-menu-gruppo" data-gruppo="${g.id}"><div class="imp-menu-gtit">${escapeHtml(g.label)}</div>${vis.filter(s => s.gruppo === g.id).map(voce).join('')}</div>`).join('')}
+      <div class="imp-menu-vuoto helptext" hidden>Nessuna impostazione trovata.</div></nav>
+  </aside>`;
+}
+/* Titolo della sezione + indice dei riquadri (cerca nel contenuto i riquadri che iniziano con un titolo). */
+function impTestaEIndice(contenuto) {
+  const sz = impSezioniVisibili().find(s => s.id === IMP_SEZIONE) || {};
+  const g = IMP_GRUPPI.find(x => x.id === sz.gruppo) || {};
+  const voci = [];
+  const conAncore = contenuto.replace(/<div class="card"([^>]*)>(\s*)<div class="section-title"([^>]*)>([^<]*)/g, (m, attr, sp, attrT, testo) => {
+    const t = testo.replace(/\s*\([^)]*\)?\s*$/, '').trim(); if (!t || /data-imp-ancora/.test(attr)) return m;
+    voci.push(t); return `<div class="card"${attr} data-imp-ancora="${voci.length - 1}">${sp}<div class="section-title"${attrT}>${testo}`;
+  });
+  const indice = voci.length > 2 ? `<div class="imp-indice" aria-label="In questa sezione">${voci.map((t, i) => `<button type="button" class="imp-indice-voce" data-action="imp-vai-riquadro" data-ancora="${i}">${escapeHtml(t)}</button>`).join('')}</div>` : '';
+  return { testa: `<div class="imp-testa"><div class="imp-testa-gruppo">${escapeHtml(g.label || '')}</div><h2>${escapeHtml(sz.label || '')}</h2>${sz.descr ? `<div class="helptext">${escapeHtml(sz.descr)}</div>` : ''}${indice}</div>`, contenuto: conAncore };
+}
+function impFiltraMenu(q) {
+  q = String(q || '').trim().toLowerCase();
+  const menu = document.querySelector('.imp-menu'); if (!menu) return;
+  menu.classList.toggle('cerca-attiva', !!q);
+  const parole = q.split(/\s+/).filter(Boolean);
+  let visibili = 0;
+  menu.querySelectorAll('.imp-menu-voce').forEach(b => { const ok = parole.every(p => (b.dataset.cerca || '').includes(p)); b.hidden = !ok; if (ok) visibili++; });
+  menu.querySelectorAll('.imp-menu-gruppo').forEach(g => { g.hidden = !g.querySelector('.imp-menu-voce:not([hidden])'); });
+  const vuoto = menu.querySelector('.imp-menu-vuoto'); if (vuoto) vuoto.hidden = visibili > 0;
 }
 document.addEventListener('input', (e) => {
   if (!e.target || e.target.id !== 'impCerca') return;
-  const box = document.getElementById('impCercaRis');
-  if (box) box.innerHTML = impRisultatiRicercaHtml(e.target.value);
+  impFiltraMenu(e.target.value);
+});
+document.addEventListener('keydown', (e) => {
+  if (!e.target || e.target.id !== 'impCerca' || e.key !== 'Enter') return;
+  const primo = document.querySelector('.imp-menu .imp-menu-voce:not([hidden])');
+  if (primo) { e.preventDefault(); IMP_SEZIONE = primo.dataset.sezione; render(); }
+});
+document.addEventListener('change', (e) => {
+  if (!e.target || e.target.id !== 'impMenuTelefono') return;
+  IMP_SEZIONE = e.target.value; render();
+  const c = document.getElementById('content'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'start' });
 });
 
 let MAIL_GOOGLE_LINK = ''; // indirizzo di autorizzazione appena richiesto (mostrato per aprirlo o copiarlo)
@@ -1696,24 +1718,37 @@ function rigaResponsabileConRuolo(r, i) {
     ${pannelloTab}
   </div>`;
 }
+/* Moduli divisi per voce del menu (Matteo: «dobbiamo almeno dividere i moduli per macro tab»): ogni modulo va nel
+   contenitore del menu della sua prima pagina; ogni gruppo si accende o spegne in un colpo. Cosa fanno i moduli non cambia. */
+function moduliPerGruppoMenu() {
+  const gruppi = HUBS.map(h => ({ id: h.id, label: h.label, moduli: [] }));
+  const altri = { id: 'altro', label: 'Altro', moduli: [] };
+  MODULI.forEach(m => { const hub = (m.tabs || []).map(t => hubDiTab(t)).find(Boolean); const g = hub && gruppi.find(x => x.id === hub.id); (g || altri).moduli.push(m); });
+  return gruppi.concat([altri]).filter(g => g.moduli.length);
+}
 function renderImpostazioniModuli() {
-  const righe = MODULI.map(m => `<label style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-weight:400;cursor:pointer;">
-      <input type="checkbox" style="margin-top:3px;" data-action="toggle-modulo" data-modulo="${m.id}" ${moduloAttivo(m.id)?'checked':''}>
+  const riga = (m) => `<label class="mod-imp-riga">
+      <input type="checkbox" data-action="toggle-modulo" data-modulo="${m.id}" ${moduloAttivo(m.id)?'checked':''}>
       <span><strong>${escapeHtml(m.label)}</strong><br><span class="helptext">${escapeHtml(m.desc)}</span></span>
-    </label>`).join('');
+    </label>`;
+  const gruppi = moduliPerGruppoMenu().map(g => {
+    const attivi = g.moduli.filter(m => moduloAttivo(m.id)).length;
+    return `<div class="card mod-imp-gruppo">
+      <div class="mod-imp-testa"><div class="section-title" style="margin:0;">Menu ${escapeHtml(g.label)} <span class="cnt">${attivi} di ${g.moduli.length} ${g.moduli.length === 1 ? 'attivo' : 'attivi'}</span></div>
+        <div style="display:flex;gap:6px;"><button class="btn small" data-action="moduli-gruppo" data-gruppo="${g.id}" data-val="1" ${attivi === g.moduli.length ? 'disabled' : ''}>Accendi tutti</button><button class="btn small" data-action="moduli-gruppo" data-gruppo="${g.id}" data-val="0" ${attivi === 0 ? 'disabled' : ''}>Spegni tutti</button></div></div>
+      ${g.moduli.map(riga).join('')}
+    </div>`;
+  }).join('');
   return `<div class="card">
     <div class="section-title">Moduli attivi nello studio</div>
-    <div class="helptext" style="margin-bottom:6px;">Tieni accesi solo i moduli che usate davvero: quelli spenti spariscono dal menu e dalla home per tutti, così Studiofy resta semplice. I dati già inseriti non si perdono: riaccendendo un modulo ritrovi tutto com'era. Dashboard, clienti, scadenze, adempimenti annuali, documenti e impostazioni sono sempre attivi.</div>
-    ${righe}
-    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <div class="helptext">Tieni accesi solo i moduli che usate davvero: quelli spenti spariscono dal menu e dalla home per tutti, così Studiofy resta semplice. I dati già inseriti non si perdono: riaccendendo un modulo ritrovi tutto com'era. Sono divisi per voce del menu; Home, elenco clienti, scadenze, adempimenti e impostazioni restano sempre attivi.</div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       <button class="btn small" data-action="moduli-tutti" data-val="1">Attiva tutti</button>
       <button class="btn small" data-action="moduli-tutti" data-val="0">Disattiva tutti</button>
-      <span class="helptext">(Dashboard, clienti, scadenze, adempimenti, documenti e impostazioni restano sempre attivi.)</span>
+      <button class="btn primary" data-action="conferma-moduli" style="margin-left:auto;">${STATE.meta.moduliConfermati ? 'Ok, torna a Oggi' : 'Conferma la scelta'}</button>
     </div>
-    <div style="margin-top:14px;"><button class="btn primary" data-action="conferma-moduli">${STATE.meta.moduliConfermati ? 'Ok, torna a Oggi' : 'Conferma la scelta'}</button></div>
-  </div>`;
+  </div>${gruppi}`;
 }
-
 function renderImpostazioniTeam() {
   return `
   <div class="card">
@@ -1723,7 +1758,8 @@ function renderImpostazioniTeam() {
     <button class="btn small" style="margin-top:10px;" data-action="aggiungi-responsabile">+ Aggiungi responsabile</button>
   </div>
   ${cardPasswordResponsabili()}
-  ${cardAccessoRete()}`;
+  ${cardAccessoRete()}
+  ${renderImpostazioniPortale()}`;
 }
 function renderImpostazioniPortale() {
   return cardAccessoEsterno() + (typeof cardRichiesteSito === 'function' ? cardRichiesteSito() : '');
@@ -1982,7 +2018,6 @@ function renderImpostazioni() {
   switch (IMP_SEZIONE) {
     case 'moduli': contenuto = renderImpostazioniModuli(); break;
     case 'team': contenuto = renderImpostazioniTeam(); break;
-    case 'portale': contenuto = renderImpostazioniPortale(); break;
     case 'dati': contenuto = renderImpostazioniDati(); break;
     case 'catalogo': contenuto = renderImpostazioniCatalogo(); break;
     case 'responsabili': contenuto = renderImpostazioniResponsabili(); break;
@@ -1994,7 +2029,8 @@ function renderImpostazioni() {
     case 'studio':
     default: contenuto = renderImpostazioniStudio(); break;
   }
-  return impTabBarHtml() + contenuto;
+  const parti = impTestaEIndice(contenuto);
+  return `<div class="imp-layout">${impMenuHtml()}<div class="imp-corpo">${parti.testa}${parti.contenuto}</div></div>`;
 }
 
 /* -------------------- IMPOSTAZIONI: catalogo attività/tariffario dello studio (task #138) -------------------- */

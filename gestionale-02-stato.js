@@ -1535,9 +1535,13 @@ function sottocartellaArea(area, anno, sotto) {
   if (area === 'pratiche') return [nomeArea, sotto].filter(Boolean).join('/');
   return [nomeArea, String(anno || new Date().getFullYear()), sotto].filter(Boolean).join('/');
 }
-function sottocartellaPerCategoria(categoria, dataISO) {
+// Dentro area e anno il file va nella sottocartella della sua categoria d'archivio (le stesse dell'Archivio
+// documenti: «Anagrafica e atti», «F24 e pagamenti»...), così anche in Esplora risorse è già diviso.
+// Vale per i file caricati da ora in poi: quelli già sul disco restano dove sono.
+function sottocartellaPerCategoria(categoria, dataISO, nomeFile) {
   const anno = String(dataISO || oggiISO()).slice(0, 4);
-  return sottocartellaArea(AREA_PER_CATEGORIA_DOCUMENTO[categoria] || 'documenti', anno);
+  const sotto = typeof archivioCategoria === 'function' ? archivioCategoria(categoria, nomeFile) : '';
+  return sottocartellaArea(AREA_PER_CATEGORIA_DOCUMENTO[categoria] || 'documenti', anno, sotto);
 }
 function uploadFileReale(file, clienteId, clienteNome, sottocartella, cartellaRelativa) {
   return new Promise((resolve, reject) => {
@@ -1569,6 +1573,12 @@ function linkScaricaFileReale(percorso) {
    così dal gestionale si arriva dritti al file vero sul disco, non solo alla sua anteprima nel
    browser. Disponibile solo con server.js attivo (stesso limite di uploadFileReale: solo lì esiste
    un file vero da poter mostrare). */
+function apriCartellaClienteSulDisco(clienteId, clienteNome) {
+  if (!HTTP_SYNC_ATTIVO) { toast('La cartella sul disco si apre solo con Studiofy acceso sul PC dello studio.', true); return; }
+  fetch('/api/documenti/apri-cartella-cliente', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clienteId: clienteId || '', clienteNome: clienteNome || '' }) })
+    .then(r => r.json()).then(esito => { if (esito && esito.ok === false) toast('⚠️ ' + (esito.errore || 'Impossibile aprire la cartella.'), true); else toast('Cartella aperta in Esplora risorse.'); })
+    .catch(() => toast('⚠️ Impossibile contattare il server locale per aprire la cartella.', true));
+}
 function apriCartellaDocumento(percorso) {
   if (!HTTP_SYNC_ATTIVO || !percorso) return;
   fetch('/api/documenti/apri-cartella', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ percorso }) })
